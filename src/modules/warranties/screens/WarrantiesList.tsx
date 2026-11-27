@@ -117,7 +117,7 @@ export function WarrantiesList() {
       <header className="warranties-topbar">
         <div className="warranties-topbar__row">
           <div className="warranties-topbar__title-group">
-            <Logo height={30} loading="lazy" />
+            <Logo height={28} loading="lazy" />
           </div>
           <div className="warranties-topbar__controls">
             <ThemeToggle />

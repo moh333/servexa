@@ -13,20 +13,8 @@ import {
   TasksList,
 } from '../modules/tasks';
 import { WarrantiesList } from '../modules/warranties';
-import { Spinner } from '../shared/components/ui';
+import { SplashScreen } from '../shared/components/ui';
 import { useLocale } from '../shared/context/LocaleContext';
-
-const LOADER_STYLE = {
-  flex: 1,
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 'var(--space-3)',
-  paddingBlock: 'var(--space-10)',
-  paddingInline: 'var(--space-5)',
-  color: 'var(--color-primary)',
-} as const;
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -34,11 +22,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div style={LOADER_STYLE}>
-        <Spinner size="lg" label={t.dashboard.loading} />
-      </div>
-    );
+    return <SplashScreen label={t.dashboard.loading} />;
   }
 
   if (!user) {
@@ -56,6 +40,13 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 }
 
 export function AppRouter() {
+  const { loading } = useAuth();
+  const { t } = useLocale();
+
+  if (loading) {
+    return <SplashScreen label={t.dashboard.loading} />;
+  }
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />

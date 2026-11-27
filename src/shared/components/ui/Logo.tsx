@@ -8,7 +8,7 @@ export interface LogoProps {
 }
 
 export function Logo({
-  height = 44,
+  height = 28,
   className = '',
   loading = 'lazy',
 }: LogoProps) {
@@ -31,6 +31,7 @@ export function Logo({
       alt="Servexa"
       loading={loading}
       decoding="async"
+      style={{ blockSize: `${height}px`, inlineSize: 'auto' }}
       className={`ui-logo-img ${className}`.trim()}
     />
   );

@@ -81,7 +81,7 @@ export function Dashboard() {
       <header className="dashboard-header">
         <div className="dashboard-header__top">
           <div className="dashboard-header__brand">
-            <Logo height={32} loading="lazy" />
+            <Logo height={28} loading="lazy" />
           </div>
           <div className="dashboard-header__actions">
             <ThemeToggle />

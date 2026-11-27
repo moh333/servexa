@@ -116,7 +116,7 @@ export function TasksList() {
       <header className="tasks-topbar">
         <div className="tasks-topbar__row">
           <div className="tasks-topbar__title-group">
-            <Logo height={30} loading="lazy" />
+            <Logo height={28} loading="lazy" />
           </div>
           <div className="tasks-topbar__controls">
             <ThemeToggle />
@@ -250,7 +250,7 @@ export function TasksList() {
         )}
       </main>
 
-      {!isViewer ? (
+      {!isViewer && !currentLoading && !currentError && currentTasks.length > 0 ? (
         <div className="tasks-fab-wrap">
           <div className="tasks-fab-inner">
             <button

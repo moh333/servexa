@@ -23,6 +23,8 @@ import {
   subscribeAuthEvents,
 } from '../lib/storage';
 
+const MIN_SPLASH_DURATION_MS = 600;
+
 export interface AuthContextValue {
   user: User | null;
   loading: boolean;
@@ -34,15 +36,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(() => {
-    const token = getToken();
-    const tenant = getTenant();
-    if (token && !tenant) {
-      clearToken();
-      return false;
-    }
-    return Boolean(token && tenant);
-  });
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const unsubscribe = subscribeAuthEvents((event) => {
@@ -57,29 +51,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const token = getToken();
     const tenant = getTenant();
-
-    if (!token || !tenant) {
-      return;
-    }
-
     let active = true;
 
-    meRequest()
-      .then((fetchedUser) => {
-        if (active) {
-          setUser(fetchedUser);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setUser(null);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
+    const minSplashDelay = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, MIN_SPLASH_DURATION_MS);
+    });
+
+    if (token && !tenant) {
+      clearToken();
+    }
+
+    const authCheckPromise =
+      token && tenant
+        ? meRequest()
+            .then((fetchedUser) => {
+              if (active) {
+                setUser(fetchedUser);
+              }
+            })
+            .catch(() => {
+              if (active) {
+                setUser(null);
+              }
+            })
+        : Promise.resolve();
+
+    void Promise.all([authCheckPromise, minSplashDelay]).finally(() => {
+      if (active) {
+        setLoading(false);
+      }
+    });
 
     return () => {
       active = false;

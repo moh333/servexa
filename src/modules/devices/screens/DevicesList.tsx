@@ -110,7 +110,7 @@ export function DevicesList() {
       <header className="devices-topbar">
         <div className="devices-topbar__row">
           <div className="devices-topbar__title-group">
-            <Logo height={30} loading="lazy" />
+            <Logo height={28} loading="lazy" />
           </div>
           <div className="devices-topbar__controls">
             <ThemeToggle />
@@ -204,19 +204,21 @@ export function DevicesList() {
         )}
       </main>
 
-      <div className="devices-fab-wrap">
-        <div className="devices-fab-inner">
-          <button
-            type="button"
-            className="devices-fab"
-            onClick={() => navigate('/devices/new')}
-            aria-label={t.devices.addDevice}
-          >
-            <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
-            <span>{t.devices.addDevice}</span>
-          </button>
+      {!loading && !error && devices.length > 0 ? (
+        <div className="devices-fab-wrap">
+          <div className="devices-fab-inner">
+            <button
+              type="button"
+              className="devices-fab"
+              onClick={() => navigate('/devices/new')}
+              aria-label={t.devices.addDevice}
+            >
+              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span>{t.devices.addDevice}</span>
+            </button>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <BottomNav items={navItems} ariaLabel={t.nav.ariaLabel} />
     </div>

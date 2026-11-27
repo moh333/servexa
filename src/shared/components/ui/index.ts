@@ -7,6 +7,7 @@ export { LanguageToggle } from './LanguageToggle';
 export { Logo, type LogoProps } from './Logo';
 export { Select, type SelectProps } from './Select';
 export { Spinner, type SpinnerProps } from './Spinner';
+export { SplashScreen, type SplashScreenProps } from './SplashScreen';
 export { StatCard, type StatCardAccent, type StatCardProps } from './StatCard';
 export {
   StatusBadge,
