@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   LanguageToggle,
   Logo,
@@ -10,16 +10,24 @@ import { LoginForm } from '../components/LoginForm';
 import { useAuth } from '../hooks/useAuth';
 import '../auth.css';
 
+interface LoginLocationState {
+  from?: string;
+}
+
 export function Login() {
   const { user } = useAuth();
   const { t } = useLocale();
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as LoginLocationState | null;
+  const redirectTo =
+    state?.from && state.from !== '/login' ? state.from : '/';
 
   useEffect(() => {
     if (user) {
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, redirectTo]);
 
   return (
     <main className="login-screen">

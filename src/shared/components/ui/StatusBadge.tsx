@@ -1,6 +1,14 @@
 import './ui.css';
 
-export type DeviceStatusValue = 'active' | 'under_maintenance' | 'retired' | string;
+export type DeviceStatusValue =
+  | 'active'
+  | 'under_maintenance'
+  | 'retired'
+  | 'pending'
+  | 'in_progress'
+  | 'done'
+  | 'skipped'
+  | string;
 
 export interface StatusBadgeProps {
   status: DeviceStatusValue;
@@ -14,9 +22,9 @@ export function StatusBadge({
   className = '',
 }: StatusBadgeProps) {
   const variant =
-    status === 'active'
+    status === 'active' || status === 'done'
       ? 'active'
-      : status === 'under_maintenance'
+      : status === 'under_maintenance' || status === 'in_progress'
         ? 'maintenance'
         : 'retired';
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ClipboardCheck,
@@ -33,7 +33,6 @@ const SKELETON_KEYS = ['dsk-1', 'dsk-2', 'dsk-3', 'dsk-4'] as const;
 export function DevicesList() {
   const { t } = useLocale();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchInput, setSearchInput] = useState<string>('');
   const [facilityId, setFacilityId] = useState<string>('');
@@ -41,7 +40,6 @@ export function DevicesList() {
   const [status, setStatus] = useState<DeviceStatus | ''>('');
 
   const debouncedSearch = useDebounce(searchInput, 300);
-  const warrantyExpiringOnly = searchParams.get('warranty') === 'expiring';
 
   const {
     devices,
@@ -57,23 +55,13 @@ export function DevicesList() {
     category,
     status,
     search: debouncedSearch,
-    warrantyExpiringOnly,
   });
-
-  const handleClearWarrantyFilter = () => {
-    const next = new URLSearchParams(searchParams);
-    next.delete('warranty');
-    setSearchParams(next, { replace: true });
-  };
 
   const handleClearAll = () => {
     setSearchInput('');
     setFacilityId('');
     setCategory('');
     setStatus('');
-    if (warrantyExpiringOnly) {
-      handleClearWarrantyFilter();
-    }
   };
 
   const handleSelectDevice = (device: Device) => {
@@ -93,6 +81,7 @@ export function DevicesList() {
       label: t.nav.tasks,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/tasks'),
     },
     {
       key: 'devices',
@@ -106,7 +95,7 @@ export function DevicesList() {
       label: t.nav.warranties,
       icon: <ShieldAlert size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/devices?warranty=expiring'),
+      onSelect: () => navigate('/warranties'),
     },
     {
       key: 'more',
@@ -139,13 +128,11 @@ export function DevicesList() {
           facilityId={facilityId}
           category={category}
           status={status}
-          warrantyExpiringOnly={warrantyExpiringOnly}
           facilities={facilities}
           onSearchChange={setSearchInput}
           onFacilityChange={setFacilityId}
           onCategoryChange={setCategory}
           onStatusChange={setStatus}
-          onClearWarrantyFilter={handleClearWarrantyFilter}
           onClearAll={handleClearAll}
         />
 

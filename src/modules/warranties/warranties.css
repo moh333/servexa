@@ -1,0 +1,371 @@
+/* Warranties Module Styles — Logical CSS & Token Colors Only */
+
+.warranties-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-block-size: 100dvh;
+}
+
+.warranties-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-5);
+  background-color: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.warranties-topbar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.warranties-topbar__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.warranties-topbar__title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.warranties-topbar__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* WarrantySummaryBar — three tappable count segments */
+.warranty-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.warranty-summary-segment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-block-size: 68px;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--color-text-muted);
+  text-align: center;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.warranty-summary-segment:hover {
+  border-color: var(--border-strong);
+  color: var(--color-text);
+}
+
+.warranty-summary-segment__count {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.warranty-summary-segment__label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.warranty-summary-segment--active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.warranty-summary-segment--active:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.warranty-summary-segment--active .warranty-summary-segment__count {
+  color: var(--color-on-primary);
+}
+
+.warranties-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block-start: var(--space-4);
+  padding-block-end: var(--space-8);
+  padding-inline: var(--space-5);
+}
+
+/* WarrantyGroup with sticky header */
+.warranty-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.warranty-group__header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-xs);
+}
+
+.warranty-group__header--danger {
+  background-color: var(--color-danger-surface);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.warranty-group__header--warning {
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.warranty-group__header--neutral {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--color-text-muted);
+}
+
+.warranty-group__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 22px;
+  padding-block: 1px;
+  padding-inline: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.warranty-group__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* WarrantyRow — prominent days-remaining figure carries visual weight */
+.warranty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  inline-size: 100%;
+  text-align: start;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-4);
+  box-shadow: var(--shadow-xs);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.warranty-row:hover {
+  background-color: var(--surface-raised);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.warranty-row__details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.warranty-row__name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.warranty-row__serial {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.warranty-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: 2px;
+}
+
+.warranty-row__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.warranty-row__date {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Prominent days-remaining pill on the end side */
+.warranty-row__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 108px;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  flex-shrink: 0;
+}
+
+.warranty-row__figure--danger {
+  background-color: var(--color-danger-surface);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.warranty-row__figure--warning {
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.warranty-row__figure--neutral {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--color-primary);
+}
+
+/* Skeleton & Empty States */
+.warranty-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-4);
+}
+
+.warranty-skeleton__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.warranty-skeleton__line {
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-xs);
+  animation: servexa-pulse 1.4s ease-in-out infinite;
+}
+
+.warranty-skeleton__title {
+  inline-size: 65%;
+  block-size: 18px;
+}
+
+.warranty-skeleton__sub {
+  inline-size: 45%;
+  block-size: 14px;
+}
+
+.warranty-skeleton__figure {
+  inline-size: 104px;
+  block-size: 42px;
+  border-radius: var(--radius-md);
+}
+
+.warranties-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding-block: var(--space-8);
+  padding-inline: var(--space-5);
+}
+
+.warranties-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.warranties-empty__icon--danger {
+  background-color: var(--color-danger-surface);
+  color: var(--color-danger);
+}
+
+.warranties-empty__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.warranties-empty__description {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-inline-size: 280px;
+}

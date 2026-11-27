@@ -35,6 +35,7 @@ export interface Device {
   category_label: string;
   installed_at: string | null;
   warranty_ends_at: string | null;
+  warranty_days_remaining?: number | null;
   status: DeviceStatus;
   status_label: string;
   created_at?: string;
@@ -81,5 +82,6 @@ export interface DevicePayload {
   category: DeviceCategory;
   installed_at: string | null;
   warranty_ends_at: string | null;
+  warranty_days_remaining?: number | null;
   status: DeviceStatus;
 }

@@ -66,6 +66,7 @@ export function DeviceDetail() {
       label: t.nav.tasks,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/tasks'),
     },
     {
       key: 'devices',
@@ -79,7 +80,7 @@ export function DeviceDetail() {
       label: t.nav.warranties,
       icon: <ShieldAlert size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/devices?warranty=expiring'),
+      onSelect: () => navigate('/warranties'),
     },
     {
       key: 'more',
@@ -143,6 +144,7 @@ export function DeviceDetail() {
                 />
                 <WarrantyBadge
                   warrantyEndsAt={device.warranty_ends_at}
+                  warrantyDaysRemaining={device.warranty_days_remaining}
                   showAlways
                 />
               </div>

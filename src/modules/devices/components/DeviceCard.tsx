@@ -36,7 +36,10 @@ export function DeviceCard({ device, onSelect }: DeviceCardProps) {
           </span>
         ) : null}
 
-        <WarrantyBadge warrantyEndsAt={device.warranty_ends_at} />
+        <WarrantyBadge
+          warrantyEndsAt={device.warranty_ends_at}
+          warrantyDaysRemaining={device.warranty_days_remaining}
+        />
       </div>
     </button>
   );

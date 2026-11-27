@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Lock, Mail } from 'lucide-react';
 import { Button, Card, Input } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
@@ -19,6 +19,10 @@ export function LoginForm() {
   const { login } = useAuth();
   const { t } = useLocale();
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as { from?: string } | null;
+  const redirectTo =
+    state?.from && state.from !== '/login' ? state.from : '/';
 
   const [storedTenant, setStoredTenant] = useState<string | null>(() =>
     getTenant(),
@@ -110,7 +114,7 @@ export function LoginForm() {
       });
       setStoredTenant(activeTenant);
       setEditingTenant(false);
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err: unknown) {
       const parsed = apiError(err);
       setServerError(parsed);

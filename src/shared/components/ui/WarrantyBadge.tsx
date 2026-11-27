@@ -4,6 +4,7 @@ import './ui.css';
 
 export interface WarrantyBadgeProps {
   warrantyEndsAt: string | null | undefined;
+  warrantyDaysRemaining?: number | null;
   showAlways?: boolean;
   className?: string;
 }
@@ -16,37 +17,28 @@ export interface WarrantyEvaluation {
 
 // oxlint-disable-next-line react/only-export-components
 export function evaluateWarranty(
-  warrantyEndsAt: string | null | undefined,
+  warrantyDaysRemaining: number | null | undefined,
 ): WarrantyEvaluation | null {
-  if (!warrantyEndsAt) {
+  if (warrantyDaysRemaining === null || warrantyDaysRemaining === undefined) {
     return null;
   }
-
-  const parts = warrantyEndsAt.split('-').map(Number);
-  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
-    return null;
-  }
-
-  const [year, month, day] = parts;
-  const now = new Date();
-  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const targetUtc = Date.UTC(year, month - 1, day);
-  const diffDays = Math.round((targetUtc - todayUtc) / 86_400_000);
 
   return {
-    daysRemaining: diffDays,
-    isExpiringWithin30Days: diffDays >= 0 && diffDays <= 30,
-    isExpired: diffDays < 0,
+    daysRemaining: warrantyDaysRemaining,
+    isExpiringWithin30Days:
+      warrantyDaysRemaining >= 0 && warrantyDaysRemaining <= 30,
+    isExpired: warrantyDaysRemaining < 0,
   };
 }
 
 export function WarrantyBadge({
   warrantyEndsAt,
+  warrantyDaysRemaining,
   showAlways = false,
   className = '',
 }: WarrantyBadgeProps) {
   const { t } = useLocale();
-  const evalResult = evaluateWarranty(warrantyEndsAt);
+  const evalResult = evaluateWarranty(warrantyDaysRemaining);
 
   if (!evalResult) {
     return null;
@@ -68,7 +60,7 @@ export function WarrantyBadge({
   } else if (isExpiringWithin30Days) {
     text = `${t.devices.warranty.expiresInDaysPrefix} ${daysRemaining} ${t.devices.warranty.daysUnit}`;
   } else {
-    text = `${t.devices.warranty.activePrefix} ${warrantyEndsAt}`;
+    text = `${t.devices.warranty.activePrefix} ${warrantyEndsAt ?? ''}`.trim();
   }
 
   return (

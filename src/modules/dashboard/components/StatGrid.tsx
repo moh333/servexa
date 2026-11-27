@@ -18,6 +18,7 @@ export interface StatGridProps {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  onOpenTasks: () => void;
   onOpenDevices: () => void;
   onOpenExpiringWarranties: () => void;
 }
@@ -27,6 +28,7 @@ export function StatGrid({
   loading,
   error,
   onRetry,
+  onOpenTasks,
   onOpenDevices,
   onOpenExpiringWarranties,
 }: StatGridProps) {
@@ -87,6 +89,7 @@ export function StatGrid({
         icon={<ClipboardCheck size={20} strokeWidth={1.75} />}
         value={data.today_tasks}
         label={data.labels.today_tasks}
+        onClick={onOpenTasks}
       />
       <StatCard
         accent="amber"

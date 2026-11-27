@@ -15,9 +15,10 @@ export default defineConfig({
         'brand/servexa-favicon-32x32.png',
         'brand/servexa-apple-touch-icon-180x180.png',
         'brand/servexa-app-icon-512x512.png',
+        'brand/servexa-maskable-512x512.png',
       ],
       manifest: {
-        name: 'Servexa Portal',
+        name: 'Servexa',
         short_name: 'Servexa',
         theme_color: '#205947',
         background_color: '#F7F8FA',
@@ -26,26 +27,22 @@ export default defineConfig({
         scope: base,
         icons: [
           {
-            src: 'brand/servexa-favicon-32x32.png',
-            sizes: '32x32',
-            type: 'image/png',
-          },
-          {
-            src: 'brand/servexa-apple-touch-icon-180x180.png',
-            sizes: '180x180',
-            type: 'image/png',
-          },
-          {
             src: 'brand/servexa-app-icon-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'brand/servexa-app-icon-512x512.png',
+            src: 'brand/servexa-maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
+          },
+          {
+            src: 'brand/servexa-apple-touch-icon-180x180.png',
+            sizes: '180x180',
+            type: 'image/png',
+            purpose: 'any',
           },
         ],
       },

@@ -52,6 +52,7 @@ export function Dashboard() {
       label: t.nav.tasks,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/tasks'),
     },
     {
       key: 'devices',
@@ -65,7 +66,7 @@ export function Dashboard() {
       label: t.nav.warranties,
       icon: <ShieldAlert size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/devices?warranty=expiring'),
+      onSelect: () => navigate('/warranties'),
     },
     {
       key: 'more',
@@ -119,10 +120,9 @@ export function Dashboard() {
           loading={loading}
           error={error}
           onRetry={retry}
+          onOpenTasks={() => navigate('/tasks')}
           onOpenDevices={() => navigate('/devices')}
-          onOpenExpiringWarranties={() =>
-            navigate('/devices?warranty=expiring')
-          }
+          onOpenExpiringWarranties={() => navigate('/warranties')}
         />
       </main>
 

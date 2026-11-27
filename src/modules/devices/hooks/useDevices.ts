@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { evaluateWarranty } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
 import { apiError } from '../../../shared/lib/client';
 import { listDevices, listFacilitiesDropdown } from '../api/devices.api';
@@ -15,7 +14,6 @@ export interface UseDevicesParams {
   category: DeviceCategory | '';
   status: DeviceStatus | '';
   search: string;
-  warrantyExpiringOnly?: boolean;
 }
 
 export interface UseDevicesResult {
@@ -34,10 +32,9 @@ export function useDevices({
   category,
   status,
   search,
-  warrantyExpiringOnly = false,
 }: UseDevicesParams): UseDevicesResult {
   const { locale, t } = useLocale();
-  const [rawDevices, setRawDevices] = useState<Device[]>([]);
+  const [devices, setDevices] = useState<Device[]>([]);
   const [facilities, setFacilities] = useState<FacilityOption[]>([]);
   const [page, setPage] = useState<number>(1);
   const [lastPage, setLastPage] = useState<number>(1);
@@ -56,7 +53,7 @@ export function useDevices({
         }
       })
       .catch(() => {
-        // Facility dropdown is auxiliary; main devices request handles primary error state
+        // Facility dropdown is auxiliary
       });
 
     return () => {
@@ -76,7 +73,7 @@ export function useDevices({
     })
       .then((res) => {
         if (active) {
-          setRawDevices(res.data);
+          setDevices(res.data);
           setPage(res.meta.current_page);
           setLastPage(res.meta.last_page);
           setError(null);
@@ -122,7 +119,7 @@ export function useDevices({
       page: nextPage,
     })
       .then((res) => {
-        setRawDevices((prev) => {
+        setDevices((prev) => {
           const existingIds = new Set(prev.map((d) => d.id));
           const appended = res.data.filter((d) => !existingIds.has(d.id));
           return [...prev, ...appended];
@@ -153,12 +150,6 @@ export function useDevices({
     setError(null);
     setRefreshTick((prev) => prev + 1);
   }, []);
-
-  const devices = warrantyExpiringOnly
-    ? rawDevices.filter(
-        (d) => evaluateWarranty(d.warranty_ends_at)?.isExpiringWithin30Days,
-      )
-    : rawDevices;
 
   return {
     devices,

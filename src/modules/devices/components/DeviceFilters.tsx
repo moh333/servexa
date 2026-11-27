@@ -1,9 +1,4 @@
-import {
-  Building2,
-  Search,
-  ShieldAlert,
-  X,
-} from 'lucide-react';
+import { Building2, Search } from 'lucide-react';
 import { Input, Select } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
 import type {
@@ -32,13 +27,11 @@ export interface DeviceFiltersProps {
   facilityId: string;
   category: DeviceCategory | '';
   status: DeviceStatus | '';
-  warrantyExpiringOnly: boolean;
   facilities: FacilityOption[];
   onSearchChange: (value: string) => void;
   onFacilityChange: (value: string) => void;
   onCategoryChange: (value: DeviceCategory | '') => void;
   onStatusChange: (value: DeviceStatus | '') => void;
-  onClearWarrantyFilter: () => void;
   onClearAll: () => void;
 }
 
@@ -47,23 +40,17 @@ export function DeviceFilters({
   facilityId,
   category,
   status,
-  warrantyExpiringOnly,
   facilities,
   onSearchChange,
   onFacilityChange,
   onCategoryChange,
   onStatusChange,
-  onClearWarrantyFilter,
   onClearAll,
 }: DeviceFiltersProps) {
   const { t } = useLocale();
 
   const hasActiveFilter = Boolean(
-    search.trim() ||
-      facilityId ||
-      category ||
-      status ||
-      warrantyExpiringOnly,
+    search.trim() || facilityId || category || status,
   );
 
   return (
@@ -153,20 +140,7 @@ export function DeviceFilters({
 
       {hasActiveFilter ? (
         <div className="device-filters__footer">
-          {warrantyExpiringOnly ? (
-            <button
-              type="button"
-              className="device-filter-chip device-filter-chip--active"
-              onClick={onClearWarrantyFilter}
-            >
-              <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>{t.devices.warrantyExpiringChip}</span>
-              <X size={16} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          ) : (
-            <span />
-          )}
-
+          <span />
           <button
             type="button"
             className="device-filter-clear"
