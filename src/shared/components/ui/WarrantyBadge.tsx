@@ -1,5 +1,6 @@
 import { ShieldAlert } from 'lucide-react';
 import { useLocale } from '../../context/LocaleContext';
+import { formatDate, interpolate, selectPlural } from '../../lib/format';
 import './ui.css';
 
 export interface WarrantyBadgeProps {
@@ -37,7 +38,7 @@ export function WarrantyBadge({
   showAlways = false,
   className = '',
 }: WarrantyBadgeProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const evalResult = evaluateWarranty(warrantyDaysRemaining);
 
   if (!evalResult) {
@@ -58,9 +59,11 @@ export function WarrantyBadge({
   } else if (daysRemaining === 1) {
     text = t.devices.warranty.expiresTomorrow;
   } else if (isExpiringWithin30Days) {
-    text = `${t.devices.warranty.expiresInDaysPrefix} ${daysRemaining} ${t.devices.warranty.daysUnit}`;
+    text = selectPlural(t.devices.warranty.expiresIn, daysRemaining, locale);
   } else {
-    text = `${t.devices.warranty.activePrefix} ${warrantyEndsAt ?? ''}`.trim();
+    text = interpolate(t.devices.warranty.activeUntil, {
+      date: formatDate(warrantyEndsAt, locale),
+    });
   }
 
   return (

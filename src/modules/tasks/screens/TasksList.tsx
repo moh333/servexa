@@ -37,7 +37,7 @@ export function TasksList() {
   const { isViewer } = useRole();
   const navigate = useNavigate();
 
-  // Default view is today ("مهام اليوم")
+  // Default view is today
   const [activeTab, setActiveTab] = useState<TasksTab>('today');
 
   const [status, setStatus] = useState<TaskStatus | ''>('');
@@ -108,6 +108,7 @@ export function TasksList() {
       label: t.nav.more,
       icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/more'),
     },
   ];
 

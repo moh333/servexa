@@ -102,6 +102,7 @@ export function DevicesList() {
       label: t.nav.more,
       icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/more'),
     },
   ];
 

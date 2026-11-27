@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ClipboardCheck,
   Cpu,
   Home,
-  LogOut,
   MoreHorizontal,
   ShieldAlert,
 } from 'lucide-react';
@@ -12,7 +10,6 @@ import { useAuth } from '../../auth';
 import {
   Avatar,
   BottomNav,
-  Button,
   LanguageToggle,
   Logo,
   ThemeToggle,
@@ -24,20 +21,10 @@ import { useDashboard } from '../hooks/useDashboard';
 import '../dashboard.css';
 
 export function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { t } = useLocale();
   const navigate = useNavigate();
   const { data, loading, error, retry } = useDashboard();
-  const [loggingOut, setLoggingOut] = useState<boolean>(false);
-
-  const handleLogout = async () => {
-    setLoggingOut(true);
-    try {
-      await logout();
-    } finally {
-      setLoggingOut(false);
-    }
-  };
 
   const navItems: BottomNavProps['items'] = [
     {
@@ -73,6 +60,7 @@ export function Dashboard() {
       label: t.nav.more,
       icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/more'),
     },
   ];
 
@@ -86,15 +74,6 @@ export function Dashboard() {
           <div className="dashboard-header__actions">
             <ThemeToggle />
             <LanguageToggle />
-            <Button
-              variant="ghost"
-              onClick={handleLogout}
-              loading={loggingOut}
-              icon={<LogOut size={16} strokeWidth={1.75} />}
-              aria-label={t.auth.logout}
-            >
-              {t.auth.logout}
-            </Button>
           </div>
         </div>
 

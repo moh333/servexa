@@ -7,6 +7,7 @@ import {
   Select,
 } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
+import { formatNumber } from '../../../shared/lib/format';
 import type {
   DeviceCategory,
   DeviceStatus,
@@ -41,14 +42,6 @@ export interface DeviceFiltersProps {
   onClearAll: () => void;
 }
 
-function formatArabicCount(count: number): string {
-  try {
-    return new Intl.NumberFormat('ar-EG').format(count);
-  } catch {
-    return String(count);
-  }
-}
-
 export function DeviceFilters({
   search,
   facilityId,
@@ -61,10 +54,10 @@ export function DeviceFilters({
   onStatusChange,
   onClearAll,
 }: DeviceFiltersProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [sheetOpen, setSheetOpen] = useState<boolean>(false);
 
-  // Local draft state inside the sheet, applied when tapping "تطبيق"
+  // Local draft state inside the sheet, applied when tapping Apply
   const [draftFacilityId, setDraftFacilityId] = useState<string>(facilityId);
   const [draftCategory, setDraftCategory] = useState<DeviceCategory | ''>(
     category,
@@ -125,7 +118,7 @@ export function DeviceFilters({
           <span>{t.controls.filterButton}</span>
           {activeSheetCount > 0 ? (
             <span className="ui-filter-trigger__badge">
-              {formatArabicCount(activeSheetCount)}
+              {formatNumber(activeSheetCount, locale)}
             </span>
           ) : null}
         </button>

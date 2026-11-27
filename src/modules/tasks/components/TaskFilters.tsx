@@ -7,6 +7,7 @@ import {
   Select,
 } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
+import { formatNumber } from '../../../shared/lib/format';
 import { useRole } from '../../../shared/lib/useRole';
 import type {
   TaskAssigneeSummary,
@@ -43,14 +44,6 @@ export interface TaskFiltersProps {
   onClearAll: () => void;
 }
 
-function formatArabicCount(count: number): string {
-  try {
-    return new Intl.NumberFormat('ar-EG').format(count);
-  } catch {
-    return String(count);
-  }
-}
-
 export function TaskFilters({
   status,
   type,
@@ -65,7 +58,7 @@ export function TaskFilters({
   onAssignedToChange,
   onClearAll,
 }: TaskFiltersProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const { isAdmin } = useRole();
   const [sheetOpen, setSheetOpen] = useState<boolean>(false);
 
@@ -129,7 +122,7 @@ export function TaskFilters({
           <span>{t.controls.filterButton}</span>
           {activeCount > 0 ? (
             <span className="ui-filter-trigger__badge">
-              {formatArabicCount(activeCount)}
+              {formatNumber(activeCount, locale)}
             </span>
           ) : null}
         </button>

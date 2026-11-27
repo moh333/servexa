@@ -1,3 +1,5 @@
+import { useLocale } from '../../../shared/context/LocaleContext';
+import { formatNumber } from '../../../shared/lib/format';
 import type { WarrantyDevice, WarrantyUrgencyTone } from '../types';
 import { WarrantyRow } from './WarrantyRow';
 import '../warranties.css';
@@ -15,6 +17,8 @@ export function WarrantyGroup({
   devices,
   onSelectDevice,
 }: WarrantyGroupProps) {
+  const { locale } = useLocale();
+
   if (devices.length === 0) {
     return null;
   }
@@ -25,7 +29,9 @@ export function WarrantyGroup({
         className={`warranty-group__header warranty-group__header--${tone}`}
       >
         <span>{title}</span>
-        <span className="warranty-group__count">{devices.length}</span>
+        <span className="warranty-group__count">
+          {formatNumber(devices.length, locale)}
+        </span>
       </header>
 
       <div className="warranty-group__list">

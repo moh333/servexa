@@ -1,20 +1,21 @@
-import { Globe } from 'lucide-react';
 import { useLocale } from '../../context/LocaleContext';
 import './ui.css';
 
 export function LanguageToggle() {
-  const { toggleLocale, t } = useLocale();
+  const { locale, toggleLocale, t } = useLocale();
+  const targetLocale = locale === 'ar' ? 'en' : 'ar';
 
   return (
     <button
       type="button"
-      className="ui-icon-toggle"
+      className="ui-icon-toggle ui-icon-toggle--square ui-icon-toggle--lang"
       onClick={toggleLocale}
       aria-label={t.controls.languageToggleLabel}
       title={t.controls.languageToggleLabel}
     >
-      <Globe size={16} aria-hidden="true" />
-      <span className="ui-icon-toggle__label">{t.controls.languageToggleText}</span>
+      <span lang={targetLocale} aria-hidden="true">
+        {t.controls.languageTargetShort}
+      </span>
     </button>
   );
 }

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && cp dist/index.html dist/404.html",
-    "lint": "oxlint",
+    "lint": "oxlint && node scripts/check-no-arabic.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

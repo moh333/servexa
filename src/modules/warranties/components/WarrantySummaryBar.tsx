@@ -1,6 +1,9 @@
 import { useLocale } from '../../../shared/context/LocaleContext';
+import { formatNumber, interpolate } from '../../../shared/lib/format';
 import type { WarrantySegment, WarrantySummaryCounts } from '../types';
 import '../warranties.css';
+
+const EXPIRING_WINDOW_DAYS = 30;
 
 export interface WarrantySummaryBarProps {
   selected: WarrantySegment;
@@ -21,14 +24,7 @@ export function WarrantySummaryBar({
     if (loading && summary === null) {
       return '—';
     }
-    const val = n ?? 0;
-    try {
-      return new Intl.NumberFormat(
-        locale === 'ar' ? 'ar-EG' : 'en-US',
-      ).format(val);
-    } catch {
-      return String(val);
-    }
+    return formatNumber(n ?? 0, locale);
   };
 
   const segments: readonly {
@@ -43,7 +39,9 @@ export function WarrantySummaryBar({
     },
     {
       key: 'expiring',
-      label: t.warranties.segments.expiring,
+      label: interpolate(t.warranties.segments.expiring, {
+        n: formatNumber(EXPIRING_WINDOW_DAYS, locale),
+      }),
       count: formatCount(summary?.expiring_30),
     },
     {

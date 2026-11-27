@@ -8,6 +8,13 @@ import {
   DevicesList,
 } from '../modules/devices';
 import {
+  About,
+  More,
+  Privacy,
+  Profile,
+  Settings,
+} from '../modules/more';
+import {
   TaskDetail,
   TaskForm,
   TasksList,
@@ -127,6 +134,46 @@ export function AppRouter() {
         element={
           <ProtectedRoute>
             <WarrantiesList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/more"
+        element={
+          <ProtectedRoute>
+            <More />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/more/profile"
+        element={
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/more/settings"
+        element={
+          <ProtectedRoute>
+            <Settings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/more/about"
+        element={
+          <ProtectedRoute>
+            <About />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/more/privacy"
+        element={
+          <ProtectedRoute>
+            <Privacy />
           </ProtectedRoute>
         }
       />

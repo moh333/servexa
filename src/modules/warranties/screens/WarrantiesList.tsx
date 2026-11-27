@@ -19,6 +19,7 @@ import {
   type BottomNavProps,
 } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
+import { formatNumber, interpolate } from '../../../shared/lib/format';
 import { WarrantyGroup } from '../components/WarrantyGroup';
 import { WarrantyRow } from '../components/WarrantyRow';
 import { WarrantySummaryBar } from '../components/WarrantySummaryBar';
@@ -28,9 +29,10 @@ import type { WarrantyDevice, WarrantySegment } from '../types';
 import '../warranties.css';
 
 const SKELETON_KEYS = ['wsk-1', 'wsk-2', 'wsk-3', 'wsk-4'] as const;
+const EXPIRING_WINDOW_DAYS = 30;
 
 export function WarrantiesList() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const navigate = useNavigate();
 
   // The expiring segment is selected on entry
@@ -61,6 +63,8 @@ export function WarrantiesList() {
     return days > 7 && days <= 30;
   });
 
+  const formattedWindowDays = formatNumber(EXPIRING_WINDOW_DAYS, locale);
+
   const emptyTitle =
     segment === 'expiring'
       ? t.warranties.empty.expiringTitle
@@ -70,10 +74,16 @@ export function WarrantiesList() {
 
   const emptyDescription =
     segment === 'expiring'
-      ? t.warranties.empty.expiringDescription
+      ? interpolate(t.warranties.empty.expiringDescription, {
+          n: formattedWindowDays,
+        })
       : segment === 'expired'
         ? t.warranties.empty.expiredDescription
         : t.warranties.empty.activeDescription;
+
+  const withinMonthGroupTitle = interpolate(t.warranties.groups.withinMonth, {
+    n: formattedWindowDays,
+  });
 
   const navItems: BottomNavProps['items'] = [
     {
@@ -109,6 +119,7 @@ export function WarrantiesList() {
       label: t.nav.more,
       icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/more'),
     },
   ];
 
@@ -208,7 +219,7 @@ export function WarrantiesList() {
                   onSelectDevice={handleSelectDevice}
                 />
                 <WarrantyGroup
-                  title={t.warranties.groups.withinMonth}
+                  title={withinMonthGroupTitle}
                   tone="neutral"
                   devices={withinMonthGroup}
                   onSelectDevice={handleSelectDevice}
