@@ -18,9 +18,18 @@ export interface StatGridProps {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  onOpenDevices: () => void;
+  onOpenExpiringWarranties: () => void;
 }
 
-export function StatGrid({ data, loading, error, onRetry }: StatGridProps) {
+export function StatGrid({
+  data,
+  loading,
+  error,
+  onRetry,
+  onOpenDevices,
+  onOpenExpiringWarranties,
+}: StatGridProps) {
   const { t } = useLocale();
 
   if (loading) {
@@ -84,12 +93,14 @@ export function StatGrid({ data, loading, error, onRetry }: StatGridProps) {
         icon={<ShieldAlert size={22} />}
         value={data.warranties_expiring_within_30_days}
         label={data.labels.warranties_expiring_within_30_days}
+        onClick={onOpenExpiringWarranties}
       />
       <StatCard
         accent="teal"
         icon={<Cpu size={22} />}
         value={data.total_devices}
         label={data.labels.total_devices}
+        onClick={onOpenDevices}
       />
     </div>
   );

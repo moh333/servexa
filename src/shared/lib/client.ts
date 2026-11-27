@@ -20,6 +20,11 @@ export interface ApiErrorBody {
   meta?: ApiMeta;
 }
 
+export interface ParsedApiError {
+  message: string;
+  errors: Record<string, string[]>;
+}
+
 const baseURL =
   (import.meta.env.VITE_API_URL as string | undefined) ||
   'https://servexa.nabda.care/api';
@@ -72,7 +77,6 @@ client.interceptors.response.use(
       clearAllAuth();
       notifyAuthEvent('bad_tenant');
     } else if (status === 403 && isLoginRequest) {
-      // Inactive tenant or rejected tenant on login: clear stored tenant and reveal field
       clearTenant();
       notifyAuthEvent('bad_tenant');
     }
@@ -81,38 +85,61 @@ client.interceptors.response.use(
   },
 );
 
-export function extractApiErrorMessage(
-  err: unknown,
-  fallback?: string,
-): string {
+export function apiError(err: unknown, fallback?: string): ParsedApiError {
   const dict = dictionaries[currentLocale];
   const resolvedFallback = fallback ?? dict.errors.unexpectedError;
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    return dict.errors.offlineError;
+    return {
+      message: dict.errors.offlineError,
+      errors: {},
+    };
   }
 
   if (axios.isAxiosError<ApiErrorBody>(err)) {
     if (!err.response) {
-      return dict.errors.offlineError;
+      return {
+        message: dict.errors.offlineError,
+        errors: {},
+      };
     }
 
     const data = err.response.data;
+    const fieldErrors =
+      data?.errors && typeof data.errors === 'object' ? data.errors : {};
+
     if (data?.message && typeof data.message === 'string') {
-      return data.message;
+      return {
+        message: data.message,
+        errors: fieldErrors,
+      };
     }
 
-    if (data?.errors) {
-      const firstFieldErrors = Object.values(data.errors)[0];
-      if (Array.isArray(firstFieldErrors) && firstFieldErrors[0]) {
-        return firstFieldErrors[0];
-      }
+    const firstFieldErrors = Object.values(fieldErrors)[0];
+    if (Array.isArray(firstFieldErrors) && firstFieldErrors[0]) {
+      return {
+        message: firstFieldErrors[0],
+        errors: fieldErrors,
+      };
     }
   }
 
   if (err instanceof Error && err.message) {
-    return err.message;
+    return {
+      message: err.message,
+      errors: {},
+    };
   }
 
-  return resolvedFallback;
+  return {
+    message: resolvedFallback,
+    errors: {},
+  };
+}
+
+export function extractApiErrorMessage(
+  err: unknown,
+  fallback?: string,
+): string {
+  return apiError(err, fallback).message;
 }

@@ -13,8 +13,11 @@ import {
   type ThemeMode,
 } from '../lib/storage';
 
+export type ResolvedTheme = 'light' | 'dark';
+
 export interface ThemeContextValue {
   theme: ThemeMode;
+  resolvedTheme: ResolvedTheme;
   setTheme: (theme: ThemeMode) => void;
   cycleTheme: () => void;
 }
@@ -26,6 +29,13 @@ const THEME_CYCLE: Record<ThemeMode, ThemeMode> = {
   dark: 'system',
   system: 'light',
 };
+
+function getSystemDarkPreference(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
 
 function applyDocumentTheme(theme: ThemeMode): void {
   if (typeof document === 'undefined') {
@@ -45,6 +55,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return initial;
   });
 
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
+    getSystemDarkPreference(),
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setSystemPrefersDark(event.matches);
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+    };
+  }, []);
+
   useEffect(() => {
     setStoredTheme(theme);
     applyDocumentTheme(theme);
@@ -60,13 +90,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setTheme(THEME_CYCLE[theme]);
   }, [theme, setTheme]);
 
+  const resolvedTheme: ResolvedTheme =
+    theme === 'system' ? (systemPrefersDark ? 'dark' : 'light') : theme;
+
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme,
+      resolvedTheme,
       setTheme,
       cycleTheme,
     }),
-    [theme, setTheme, cycleTheme],
+    [theme, resolvedTheme, setTheme, cycleTheme],
   );
 
   return (

@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Login, useAuth } from '../modules/auth';
 import { Dashboard } from '../modules/dashboard';
+import {
+  DeviceDetail,
+  DeviceForm,
+  DevicesList,
+} from '../modules/devices';
 import { Spinner } from '../shared/components/ui';
 import { useLocale } from '../shared/context/LocaleContext';
 
@@ -45,6 +50,38 @@ export function AppRouter() {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/devices"
+        element={
+          <ProtectedRoute>
+            <DevicesList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/devices/new"
+        element={
+          <ProtectedRoute>
+            <DeviceForm />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/devices/:id"
+        element={
+          <ProtectedRoute>
+            <DeviceDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/devices/:id/edit"
+        element={
+          <ProtectedRoute>
+            <DeviceForm />
           </ProtectedRoute>
         }
       />

@@ -8,11 +8,18 @@ export interface StatCardProps {
   label: string;
   value: number | string;
   accent: StatCardAccent;
+  onClick?: () => void;
 }
 
-export function StatCard({ icon, label, value, accent }: StatCardProps) {
-  return (
-    <article className={`ui-stat-card ui-stat-card--${accent}`}>
+export function StatCard({
+  icon,
+  label,
+  value,
+  accent,
+  onClick,
+}: StatCardProps) {
+  const content = (
+    <>
       <div className="ui-stat-card__top">
         <span className="ui-stat-card__icon" aria-hidden="true">
           {icon}
@@ -22,6 +29,24 @@ export function StatCard({ icon, label, value, accent }: StatCardProps) {
         <div className="ui-stat-card__value">{value}</div>
         <div className="ui-stat-card__label">{label}</div>
       </div>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`ui-stat-card ui-stat-card--${accent} ui-stat-card--interactive`}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <article className={`ui-stat-card ui-stat-card--${accent}`}>
+      {content}
     </article>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ClipboardCheck,
   Cpu,
@@ -25,6 +26,7 @@ import '../dashboard.css';
 export function Dashboard() {
   const { user, logout } = useAuth();
   const { t } = useLocale();
+  const navigate = useNavigate();
   const { data, loading, error, retry } = useDashboard();
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
@@ -43,6 +45,7 @@ export function Dashboard() {
       label: t.nav.home,
       icon: <Home size={20} />,
       active: true,
+      onSelect: () => navigate('/'),
     },
     {
       key: 'tasks',
@@ -55,12 +58,14 @@ export function Dashboard() {
       label: t.nav.devices,
       icon: <Cpu size={20} />,
       active: false,
+      onSelect: () => navigate('/devices'),
     },
     {
       key: 'warranties',
       label: t.nav.warranties,
       icon: <ShieldAlert size={20} />,
       active: false,
+      onSelect: () => navigate('/devices?warranty=expiring'),
     },
     {
       key: 'more',
@@ -75,8 +80,7 @@ export function Dashboard() {
       <header className="dashboard-header">
         <div className="dashboard-header__top">
           <div className="dashboard-header__brand">
-            <Logo size={32} variant="mark" />
-            <span className="dashboard-header__wordmark">Servexa</span>
+            <Logo height={32} loading="lazy" />
           </div>
           <div className="dashboard-header__actions">
             <ThemeToggle />
@@ -115,6 +119,10 @@ export function Dashboard() {
           loading={loading}
           error={error}
           onRetry={retry}
+          onOpenDevices={() => navigate('/devices')}
+          onOpenExpiringWarranties={() =>
+            navigate('/devices?warranty=expiring')
+          }
         />
       </main>
 

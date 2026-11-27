@@ -7,4 +7,15 @@ export { LanguageToggle } from './LanguageToggle';
 export { Logo, type LogoProps } from './Logo';
 export { Spinner, type SpinnerProps } from './Spinner';
 export { StatCard, type StatCardAccent, type StatCardProps } from './StatCard';
+export {
+  StatusBadge,
+  type DeviceStatusValue,
+  type StatusBadgeProps,
+} from './StatusBadge';
 export { ThemeToggle } from './ThemeToggle';
+export {
+  WarrantyBadge,
+  evaluateWarranty,
+  type WarrantyBadgeProps,
+  type WarrantyEvaluation,
+} from './WarrantyBadge';

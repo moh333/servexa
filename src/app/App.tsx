@@ -41,7 +41,7 @@ export function App() {
   return (
     <ThemeProvider>
       <LocaleProvider>
-        <BrowserRouter basename="/servexa">
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <AuthProvider>
             <div className="app-shell">
               <OfflineBanner />

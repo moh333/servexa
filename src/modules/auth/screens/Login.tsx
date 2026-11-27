@@ -5,12 +5,14 @@ import {
   Logo,
   ThemeToggle,
 } from '../../../shared/components/ui';
+import { useLocale } from '../../../shared/context/LocaleContext';
 import { LoginForm } from '../components/LoginForm';
 import { useAuth } from '../hooks/useAuth';
 import '../auth.css';
 
 export function Login() {
   const { user } = useAuth();
+  const { t } = useLocale();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -28,7 +30,8 @@ export function Login() {
 
       <div className="login-body">
         <header className="login-brand">
-          <Logo size={60} variant="full" />
+          <Logo height={64} loading="eager" />
+          <p className="login-brand__tagline">{t.brand.tagline}</p>
         </header>
 
         <LoginForm />
