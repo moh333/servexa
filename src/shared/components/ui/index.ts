@@ -5,6 +5,7 @@ export { Card, type CardProps } from './Card';
 export { Input, type InputProps } from './Input';
 export { LanguageToggle } from './LanguageToggle';
 export { Logo, type LogoProps } from './Logo';
+export { Select, type SelectProps } from './Select';
 export { Spinner, type SpinnerProps } from './Spinner';
 export { StatCard, type StatCardAccent, type StatCardProps } from './StatCard';
 export {

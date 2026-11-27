@@ -16,11 +16,11 @@ export function ThemeToggle() {
 
   const icon =
     theme === 'light' ? (
-      <Sun size={18} aria-hidden="true" />
+      <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
     ) : theme === 'dark' ? (
-      <Moon size={18} aria-hidden="true" />
+      <Moon size={16} strokeWidth={1.75} aria-hidden="true" />
     ) : (
-      <Monitor size={18} aria-hidden="true" />
+      <Monitor size={16} strokeWidth={1.75} aria-hidden="true" />
     );
 
   return (

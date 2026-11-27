@@ -43,34 +43,34 @@ export function Dashboard() {
     {
       key: 'home',
       label: t.nav.home,
-      icon: <Home size={20} />,
+      icon: <Home size={24} strokeWidth={1.75} />,
       active: true,
       onSelect: () => navigate('/'),
     },
     {
       key: 'tasks',
       label: t.nav.tasks,
-      icon: <ClipboardCheck size={20} />,
+      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
     },
     {
       key: 'devices',
       label: t.nav.devices,
-      icon: <Cpu size={20} />,
+      icon: <Cpu size={24} strokeWidth={1.75} />,
       active: false,
       onSelect: () => navigate('/devices'),
     },
     {
       key: 'warranties',
       label: t.nav.warranties,
-      icon: <ShieldAlert size={20} />,
+      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
       active: false,
       onSelect: () => navigate('/devices?warranty=expiring'),
     },
     {
       key: 'more',
       label: t.nav.more,
-      icon: <MoreHorizontal size={20} />,
+      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
       active: false,
     },
   ];
@@ -89,7 +89,7 @@ export function Dashboard() {
               variant="ghost"
               onClick={handleLogout}
               loading={loggingOut}
-              icon={<LogOut size={18} />}
+              icon={<LogOut size={16} strokeWidth={1.75} />}
               aria-label={t.auth.logout}
             >
               {t.auth.logout}

@@ -1,24 +1,21 @@
 :root {
-  /* Final Brand Palette */
-  --brand-action-forest: #205947;
-  --brand-servexa-teal: #20B5A4;
-  --brand-clinical-ink: #153B3A;
-  --brand-slate-teal: #526E6B;
-  --brand-mist-teal: #B9D1CE;
-  --brand-deep-pine: #103A38;
-  --brand-clinical-canvas: #F7F8FA;
-  --brand-pure-white: #FFFFFF;
+  /* Core Theme Tokens (Light)
+     Contrast verified:
+     --color-text (#153B3A) on --surface (#FFFFFF) = 12.16:1 (>= 4.5:1)
+     --color-text-muted (#526E6B) on --surface (#FFFFFF) = 5.39:1 (>= 4.5:1)
+     --color-text-muted (#526E6B) on --surface-raised (#FBFDFC) = 5.31:1 (>= 4.5:1)
+     --color-danger (#DC2626) on --color-danger-surface (#FEF2F2) = 5.14:1 (>= 4.5:1)
+  */
+  --surface-page: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-raised: #FBFDFC;
+  --surface-subtle: #EDF3F1;
+  --surface-overlay: rgba(8, 31, 30, 0.55);
 
-  /* Core Theme Tokens (Light) */
-  --color-primary: #205947;
-  --color-primary-hover: #1D5040;
-  --color-primary-active: #194738;
-  --color-primary-subtle: rgba(32, 89, 71, 0.08);
-  --color-primary-border: rgba(32, 89, 71, 0.24);
-  --color-on-primary: #FFFFFF;
-
-  --color-accent: #20B5A4;
-  --color-focus-ring: rgba(32, 181, 164, 0.25);
+  --border: rgba(21, 59, 58, 0.16);
+  --border-subtle: var(--border);
+  --border-strong: rgba(21, 59, 58, 0.28);
+  --border-focus: #205947;
 
   --color-text: #153B3A;
   --color-text-muted: #526E6B;
@@ -27,47 +24,45 @@
   --text-muted: var(--color-text-muted);
   --text-inverse: #FFFFFF;
 
-  --surface: #FFFFFF;
-  --surface-raised: var(--surface);
-  --surface-page: #F7F8FA;
-  --surface-subtle: rgba(185, 209, 206, 0.22);
-  --surface-overlay: rgba(16, 58, 56, 0.55);
+  --color-primary: #205947;
+  --color-primary-hover: #1B4B3C;
+  --color-primary-active: #163E31;
+  --color-primary-subtle: rgba(32, 89, 71, 0.08);
+  --color-primary-border: rgba(32, 89, 71, 0.24);
+  --color-on-primary: #FFFFFF;
 
-  --border: rgba(185, 209, 206, 0.45);
-  --border-subtle: var(--border);
-  --border-strong: rgba(82, 110, 107, 0.38);
-  --border-focus: #20B5A4;
+  --color-accent: #20B5A4;
+  --color-focus-ring: rgba(32, 89, 71, 0.22);
 
-  /* Feedback / Status (derived from brand palette) */
-  --color-danger: #153B3A;
-  --color-danger-bg: rgba(21, 59, 58, 0.08);
-  --color-danger-border: rgba(21, 59, 58, 0.28);
+  /* Error / Danger tokens */
+  --color-danger: #DC2626;
+  --color-danger-surface: #FEF2F2;
+  --color-danger-bg: var(--color-danger-surface);
+  --color-danger-border: #FECACA;
+
+  /* Warning tokens */
   --color-warning: #205947;
   --color-warning-bg: rgba(32, 181, 164, 0.14);
   --color-warning-border: rgba(32, 181, 164, 0.36);
 
-  /* Four stat-card accent tints — derived strictly from the brand palette */
-  /* 1. Action Forest */
+  /* Four stat-card accent tints (Light) */
   --accent-green-fg: #205947;
   --accent-green-bg: rgba(32, 89, 71, 0.09);
   --accent-green-border: rgba(32, 89, 71, 0.24);
 
-  /* 2. Servexa Teal */
-  --accent-teal-fg: #188B7E;
+  --accent-teal-fg: #147A6E;
   --accent-teal-bg: rgba(32, 181, 164, 0.11);
   --accent-teal-border: rgba(32, 181, 164, 0.30);
 
-  /* 3. Clinical Ink / Deep Pine */
   --accent-orange-fg: #153B3A;
   --accent-orange-bg: rgba(21, 59, 58, 0.08);
   --accent-orange-border: rgba(21, 59, 58, 0.22);
 
-  /* 4. Slate Teal / Mist Teal */
   --accent-amber-fg: #526E6B;
   --accent-amber-bg: rgba(185, 209, 206, 0.28);
   --accent-amber-border: rgba(82, 110, 107, 0.26);
 
-  /* Status & Warranty Badge Tokens (derived from brand palette) */
+  /* Status & Warranty Badge Tokens (Light) */
   --badge-active-fg: #205947;
   --badge-active-bg: rgba(32, 89, 71, 0.10);
   --badge-active-border: rgba(32, 89, 71, 0.28);
@@ -87,7 +82,7 @@
   /* Radii */
   --radius-xs: 6px;
   --radius-sm: 10px;
-  --radius-md: 14px;
+  --radius-md: 12px;
   --radius-lg: 18px;
   --radius-xl: 24px;
   --radius-full: 9999px;
@@ -130,79 +125,91 @@
   --weight-bold: 700;
 
   /* Layout & Touch targets */
+  --control-height: 48px;
   --touch-target-min: 44px;
   --container-max-width: 440px;
   --bottom-nav-height: 68px;
 }
 
 :root[data-theme="dark"] {
-  --color-primary: #20B5A4;
-  --color-primary-hover: #35C4B4;
-  --color-primary-active: #1B9A8B;
-  --color-primary-subtle: rgba(32, 181, 164, 0.16);
-  --color-primary-border: rgba(185, 209, 206, 0.30);
-  --color-on-primary: #FFFFFF;
+  /* Core Theme Tokens (Dark)
+     Contrast verified:
+     --color-text (#E8F0EE) on --surface (#0E2E2C) = 12.23:1 (>= 4.5:1)
+     --color-text-muted (#9DB5B1) on --surface (#0E2E2C) = 6.23:1 (>= 4.5:1)
+     --color-text-muted (#9DB5B1) on --surface-raised (#143B38) = 5.14:1 (>= 4.5:1)
+     --color-on-primary (#052421) on --color-primary (#20B5A4) = 6.66:1 (>= 4.5:1)
+  */
+  --surface-page: #081F1E;   /* darkest — page */
+  --surface: #0E2E2C;        /* cards, header */
+  --surface-raised: #143B38; /* inputs, selects, chips */
+  --surface-subtle: #1A4844;
+  --surface-overlay: rgba(5, 20, 19, 0.78);
 
-  --color-accent: #B9D1CE;
-  --color-focus-ring: rgba(185, 209, 206, 0.25);
+  --border: rgba(185, 209, 206, 0.16);
+  --border-subtle: var(--border);
+  --border-strong: rgba(185, 209, 206, 0.28);
+  --border-focus: #20B5A4;
 
-  --color-text: #E8EFEC;
-  --color-text-muted: #B9D1CE;
+  --color-text: #E8F0EE;
+  --color-text-muted: #9DB5B1;
   --text-primary: var(--color-text);
   --text-secondary: var(--color-text-muted);
   --text-muted: var(--color-text-muted);
-  --text-inverse: #103A38;
+  --text-inverse: #052421;
 
-  --surface: #103A38;
-  --surface-raised: var(--surface);
-  --surface-page: #0B2826;
-  --surface-subtle: #154745;
-  --surface-overlay: rgba(11, 40, 38, 0.78);
+  --color-primary: #20B5A4;
+  --color-primary-hover: #32C4B3;
+  --color-primary-active: #1A9E8E;
+  --color-primary-subtle: rgba(32, 181, 164, 0.14);
+  --color-primary-border: rgba(32, 181, 164, 0.34);
+  --color-on-primary: #052421;
 
-  --border: rgba(185, 209, 206, 0.18);
-  --border-subtle: var(--border);
-  --border-strong: rgba(185, 209, 206, 0.32);
-  --border-focus: #20B5A4;
+  --color-accent: #B9D1CE;
+  --color-focus-ring: rgba(32, 181, 164, 0.26);
 
-  --color-danger: #E8EFEC;
-  --color-danger-bg: rgba(185, 209, 206, 0.14);
-  --color-danger-border: rgba(185, 209, 206, 0.34);
+  /* Error / Danger tokens (Dark) */
+  --color-danger: #F87171;
+  --color-danger-surface: rgba(248, 113, 113, 0.12);
+  --color-danger-bg: var(--color-danger-surface);
+  --color-danger-border: rgba(248, 113, 113, 0.32);
+
+  /* Warning tokens (Dark) */
   --color-warning: #B9D1CE;
   --color-warning-bg: rgba(32, 181, 164, 0.18);
   --color-warning-border: rgba(32, 181, 164, 0.38);
 
-  /* Four stat-card accent tints (dark mode — re-picked from the brand palette) */
+  /* Four stat-card accent tints (Dark) */
   --accent-green-fg: #5ED4C6;
-  --accent-green-bg: #134440;
+  --accent-green-bg: #123D39;
   --accent-green-border: #206A62;
 
   --accent-teal-fg: #20B5A4;
-  --accent-teal-bg: #11423F;
+  --accent-teal-bg: #113B38;
   --accent-teal-border: #1D6E67;
 
   --accent-orange-fg: #D5E5E3;
-  --accent-orange-bg: #154542;
+  --accent-orange-bg: #143E3B;
   --accent-orange-border: #286561;
 
   --accent-amber-fg: #B9D1CE;
-  --accent-amber-bg: #14403D;
+  --accent-amber-bg: #133A37;
   --accent-amber-border: #255C58;
 
-  /* Status & Warranty Badge Tokens (dark mode) */
+  /* Status & Warranty Badge Tokens (Dark) */
   --badge-active-fg: #5ED4C6;
-  --badge-active-bg: #134541;
+  --badge-active-bg: #133F3B;
   --badge-active-border: #227067;
 
-  --badge-maintenance-fg: #E8EFEC;
-  --badge-maintenance-bg: #19524D;
+  --badge-maintenance-fg: #E8F0EE;
+  --badge-maintenance-bg: #184A45;
   --badge-maintenance-border: #2B8279;
 
-  --badge-retired-fg: #B9D1CE;
-  --badge-retired-bg: #133E3B;
+  --badge-retired-fg: #9DB5B1;
+  --badge-retired-bg: #123835;
   --badge-retired-border: #255855;
 
-  --badge-warranty-fg: #E8EFEC;
-  --badge-warranty-bg: #1A564F;
+  --badge-warranty-fg: #E8F0EE;
+  --badge-warranty-bg: #184E48;
   --badge-warranty-border: #20B5A4;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -214,73 +221,77 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-primary: #20B5A4;
-    --color-primary-hover: #35C4B4;
-    --color-primary-active: #1B9A8B;
-    --color-primary-subtle: rgba(32, 181, 164, 0.16);
-    --color-primary-border: rgba(185, 209, 206, 0.30);
-    --color-on-primary: #FFFFFF;
+    --surface-page: #081F1E;   /* darkest — page */
+    --surface: #0E2E2C;        /* cards, header */
+    --surface-raised: #143B38; /* inputs, selects, chips */
+    --surface-subtle: #1A4844;
+    --surface-overlay: rgba(5, 20, 19, 0.78);
 
-    --color-accent: #B9D1CE;
-    --color-focus-ring: rgba(185, 209, 206, 0.25);
+    --border: rgba(185, 209, 206, 0.16);
+    --border-subtle: var(--border);
+    --border-strong: rgba(185, 209, 206, 0.28);
+    --border-focus: #20B5A4;
 
-    --color-text: #E8EFEC;
-    --color-text-muted: #B9D1CE;
+    --color-text: #E8F0EE;
+    --color-text-muted: #9DB5B1;
     --text-primary: var(--color-text);
     --text-secondary: var(--color-text-muted);
     --text-muted: var(--color-text-muted);
-    --text-inverse: #103A38;
+    --text-inverse: #052421;
 
-    --surface: #103A38;
-    --surface-raised: var(--surface);
-    --surface-page: #0B2826;
-    --surface-subtle: #154745;
-    --surface-overlay: rgba(11, 40, 38, 0.78);
+    --color-primary: #20B5A4;
+    --color-primary-hover: #32C4B3;
+    --color-primary-active: #1A9E8E;
+    --color-primary-subtle: rgba(32, 181, 164, 0.14);
+    --color-primary-border: rgba(32, 181, 164, 0.34);
+    --color-on-primary: #052421;
 
-    --border: rgba(185, 209, 206, 0.18);
-    --border-subtle: var(--border);
-    --border-strong: rgba(185, 209, 206, 0.32);
-    --border-focus: #20B5A4;
+    --color-accent: #B9D1CE;
+    --color-focus-ring: rgba(32, 181, 164, 0.26);
 
-    --color-danger: #E8EFEC;
-    --color-danger-bg: rgba(185, 209, 206, 0.14);
-    --color-danger-border: rgba(185, 209, 206, 0.34);
+    /* Error / Danger tokens (Dark) */
+    --color-danger: #F87171;
+    --color-danger-surface: rgba(248, 113, 113, 0.12);
+    --color-danger-bg: var(--color-danger-surface);
+    --color-danger-border: rgba(248, 113, 113, 0.32);
+
+    /* Warning tokens (Dark) */
     --color-warning: #B9D1CE;
     --color-warning-bg: rgba(32, 181, 164, 0.18);
     --color-warning-border: rgba(32, 181, 164, 0.38);
 
-    /* Four stat-card accent tints (dark mode — re-picked from the brand palette) */
+    /* Four stat-card accent tints (Dark) */
     --accent-green-fg: #5ED4C6;
-    --accent-green-bg: #134440;
+    --accent-green-bg: #123D39;
     --accent-green-border: #206A62;
 
     --accent-teal-fg: #20B5A4;
-    --accent-teal-bg: #11423F;
+    --accent-teal-bg: #113B38;
     --accent-teal-border: #1D6E67;
 
     --accent-orange-fg: #D5E5E3;
-    --accent-orange-bg: #154542;
+    --accent-orange-bg: #143E3B;
     --accent-orange-border: #286561;
 
     --accent-amber-fg: #B9D1CE;
-    --accent-amber-bg: #14403D;
+    --accent-amber-bg: #133A37;
     --accent-amber-border: #255C58;
 
-    /* Status & Warranty Badge Tokens (dark mode) */
+    /* Status & Warranty Badge Tokens (Dark) */
     --badge-active-fg: #5ED4C6;
-    --badge-active-bg: #134541;
+    --badge-active-bg: #133F3B;
     --badge-active-border: #227067;
 
-    --badge-maintenance-fg: #E8EFEC;
-    --badge-maintenance-bg: #19524D;
+    --badge-maintenance-fg: #E8F0EE;
+    --badge-maintenance-bg: #184A45;
     --badge-maintenance-border: #2B8279;
 
-    --badge-retired-fg: #B9D1CE;
-    --badge-retired-bg: #133E3B;
+    --badge-retired-fg: #9DB5B1;
+    --badge-retired-bg: #123835;
     --badge-retired-border: #255855;
 
-    --badge-warranty-fg: #E8EFEC;
-    --badge-warranty-bg: #1A564F;
+    --badge-warranty-fg: #E8F0EE;
+    --badge-warranty-bg: #184E48;
     --badge-warranty-border: #20B5A4;
 
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);

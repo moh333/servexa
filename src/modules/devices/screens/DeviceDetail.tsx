@@ -57,33 +57,34 @@ export function DeviceDetail() {
     {
       key: 'home',
       label: t.nav.home,
-      icon: <Home size={20} />,
+      icon: <Home size={24} strokeWidth={1.75} />,
       active: false,
       onSelect: () => navigate('/'),
     },
     {
       key: 'tasks',
       label: t.nav.tasks,
-      icon: <ClipboardCheck size={20} />,
+      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
     },
     {
       key: 'devices',
       label: t.nav.devices,
-      icon: <Cpu size={20} />,
+      icon: <Cpu size={24} strokeWidth={1.75} />,
       active: true,
       onSelect: () => navigate('/devices'),
     },
     {
       key: 'warranties',
       label: t.nav.warranties,
-      icon: <ShieldAlert size={20} />,
+      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/devices?warranty=expiring'),
     },
     {
       key: 'more',
       label: t.nav.more,
-      icon: <MoreHorizontal size={20} />,
+      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
       active: false,
     },
   ];
@@ -96,7 +97,7 @@ export function DeviceDetail() {
             <Button
               variant="ghost"
               onClick={() => navigate('/devices')}
-              icon={<BackIcon size={18} />}
+              icon={<BackIcon size={16} strokeWidth={1.75} />}
             >
               {t.devices.actions.back}
             </Button>
@@ -118,8 +119,8 @@ export function DeviceDetail() {
           </Card>
         ) : error || !device ? (
           <Card className="devices-empty" role="alert">
-            <span className="devices-empty__icon" aria-hidden="true">
-              <AlertTriangle size={24} />
+            <span className="devices-empty__icon devices-empty__icon--danger" aria-hidden="true">
+              <AlertTriangle size={24} strokeWidth={1.75} />
             </span>
             <p className="devices-empty__title">
               {error ?? t.errors.deviceLoadFailed}
@@ -127,7 +128,7 @@ export function DeviceDetail() {
             <Button
               variant="secondary"
               onClick={reload}
-              icon={<RefreshCw size={16} />}
+              icon={<RefreshCw size={16} strokeWidth={1.75} />}
             >
               {t.dashboard.retry}
             </Button>
@@ -257,14 +258,14 @@ export function DeviceDetail() {
                 <div className="device-detail-actions__row">
                   <Button
                     variant="primary"
-                    icon={<Edit3 size={18} />}
+                    icon={<Edit3 size={16} strokeWidth={1.75} />}
                     onClick={() => navigate(`/devices/${device.id}/edit`)}
                   >
                     {t.devices.actions.edit}
                   </Button>
                   <Button
                     variant="secondary"
-                    icon={<Trash2 size={18} />}
+                    icon={<Trash2 size={16} strokeWidth={1.75} />}
                     onClick={() => setConfirmingDelete(true)}
                   >
                     {t.devices.actions.delete}

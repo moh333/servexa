@@ -73,7 +73,7 @@ export function WarrantyBadge({
 
   return (
     <span className={`ui-warranty-badge ${className}`.trim()}>
-      <ShieldAlert size={14} aria-hidden="true" />
+      <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
       <span>{text}</span>
     </span>
   );

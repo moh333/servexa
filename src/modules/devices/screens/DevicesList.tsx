@@ -84,33 +84,34 @@ export function DevicesList() {
     {
       key: 'home',
       label: t.nav.home,
-      icon: <Home size={20} />,
+      icon: <Home size={24} strokeWidth={1.75} />,
       active: false,
       onSelect: () => navigate('/'),
     },
     {
       key: 'tasks',
       label: t.nav.tasks,
-      icon: <ClipboardCheck size={20} />,
+      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
     },
     {
       key: 'devices',
       label: t.nav.devices,
-      icon: <Cpu size={20} />,
+      icon: <Cpu size={24} strokeWidth={1.75} />,
       active: true,
       onSelect: () => navigate('/devices'),
     },
     {
       key: 'warranties',
       label: t.nav.warranties,
-      icon: <ShieldAlert size={20} />,
+      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
       active: false,
+      onSelect: () => navigate('/devices?warranty=expiring'),
     },
     {
       key: 'more',
       label: t.nav.more,
-      icon: <MoreHorizontal size={20} />,
+      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
       active: false,
     },
   ];
@@ -166,14 +167,14 @@ export function DevicesList() {
           </div>
         ) : error ? (
           <Card className="devices-empty" role="alert">
-            <span className="devices-empty__icon" aria-hidden="true">
-              <AlertTriangle size={24} />
+            <span className="devices-empty__icon devices-empty__icon--danger" aria-hidden="true">
+              <AlertTriangle size={24} strokeWidth={1.75} />
             </span>
             <p className="devices-empty__title">{error}</p>
             <Button
               variant="secondary"
               onClick={refresh}
-              icon={<RefreshCw size={16} />}
+              icon={<RefreshCw size={16} strokeWidth={1.75} />}
             >
               {t.dashboard.retry}
             </Button>
@@ -186,7 +187,7 @@ export function DevicesList() {
               <Button
                 variant="primary"
                 onClick={() => navigate('/devices/new')}
-                icon={<Plus size={18} />}
+                icon={<Plus size={16} strokeWidth={1.75} />}
               >
                 {t.devices.addDevice}
               </Button>
@@ -224,7 +225,7 @@ export function DevicesList() {
             onClick={() => navigate('/devices/new')}
             aria-label={t.devices.addDevice}
           >
-            <Plus size={20} aria-hidden="true" />
+            <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
             <span>{t.devices.addDevice}</span>
           </button>
         </div>

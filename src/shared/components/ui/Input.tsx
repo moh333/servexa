@@ -62,7 +62,11 @@ export function Input({
         </label>
       ) : null}
       <div className={wrapperClasses}>
-        {leadingIcon ? <span className="ui-input__icon">{leadingIcon}</span> : null}
+        {leadingIcon ? (
+          <span className="ui-input__icon" aria-hidden="true">
+            {leadingIcon}
+          </span>
+        ) : null}
         <input
           id={inputId}
           type={effectiveType}
@@ -78,7 +82,11 @@ export function Input({
             onClick={() => setVisible((prev) => !prev)}
             aria-label={visible ? hidePasswordLabel : showPasswordLabel}
           >
-            {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+            {visible ? (
+              <EyeOff size={20} strokeWidth={1.75} />
+            ) : (
+              <Eye size={20} strokeWidth={1.75} />
+            )}
           </button>
         ) : null}
       </div>

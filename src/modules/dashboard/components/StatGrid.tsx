@@ -56,13 +56,13 @@ export function StatGrid({
     return (
       <Card className="dashboard-error" role="alert">
         <span className="dashboard-error__icon" aria-hidden="true">
-          <AlertTriangle size={24} />
+          <AlertTriangle size={24} strokeWidth={1.75} />
         </span>
         <p className="dashboard-error__message">{error}</p>
         <Button
           variant="secondary"
           onClick={onRetry}
-          icon={<RefreshCw size={16} />}
+          icon={<RefreshCw size={16} strokeWidth={1.75} />}
         >
           {t.dashboard.retry}
         </Button>
@@ -78,26 +78,26 @@ export function StatGrid({
     <div className="dashboard-grid">
       <StatCard
         accent="orange"
-        icon={<Wrench size={22} />}
+        icon={<Wrench size={20} strokeWidth={1.75} />}
         value={data.open_service_requests}
         label={data.labels.open_service_requests}
       />
       <StatCard
         accent="green"
-        icon={<ClipboardCheck size={22} />}
+        icon={<ClipboardCheck size={20} strokeWidth={1.75} />}
         value={data.today_tasks}
         label={data.labels.today_tasks}
       />
       <StatCard
         accent="amber"
-        icon={<ShieldAlert size={22} />}
+        icon={<ShieldAlert size={20} strokeWidth={1.75} />}
         value={data.warranties_expiring_within_30_days}
         label={data.labels.warranties_expiring_within_30_days}
         onClick={onOpenExpiringWarranties}
       />
       <StatCard
         accent="teal"
-        icon={<Cpu size={22} />}
+        icon={<Cpu size={20} strokeWidth={1.75} />}
         value={data.total_devices}
         label={data.labels.total_devices}
         onClick={onOpenDevices}

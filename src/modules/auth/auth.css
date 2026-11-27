@@ -37,7 +37,7 @@
 
 .login-brand__tagline {
   font-size: var(--text-sm);
-  color: var(--text-secondary);
+  color: var(--color-text-muted);
   font-weight: var(--weight-medium);
 }
 
@@ -51,12 +51,12 @@
 .login-card__title {
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  color: var(--text-primary);
+  color: var(--color-text);
 }
 
 .login-card__subtitle {
   font-size: var(--text-sm);
-  color: var(--text-secondary);
+  color: var(--color-text-muted);
 }
 
 .login-tenant-chip {
@@ -64,10 +64,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  min-block-size: var(--control-height);
   padding-block: var(--space-2);
   padding-inline: var(--space-4);
-  background-color: var(--color-primary-subtle);
-  border: 1px solid var(--color-primary-border);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
 
@@ -75,12 +76,12 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--text-primary);
+  color: var(--color-text);
   font-size: var(--text-sm);
 }
 
 .login-tenant-chip__icon {
-  color: var(--color-primary);
+  color: var(--color-text-muted);
   display: inline-flex;
 }
 
@@ -113,13 +114,38 @@
 .login-error-alert {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-3);
   padding-block: var(--space-3);
   padding-inline: var(--space-4);
-  background-color: var(--color-danger-bg);
+  background-color: var(--color-danger-surface);
   border: 1px solid var(--color-danger-border);
   border-radius: var(--radius-md);
   color: var(--color-danger);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+}
+
+.login-error-alert__icon {
+  color: var(--color-danger);
+  margin-block-start: 2px;
+  flex-shrink: 0;
+}
+
+.login-error-alert__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.login-error-alert__title {
+  font-weight: var(--weight-semibold);
+  color: var(--color-danger);
+}
+
+.login-error-alert__list {
+  margin-inline-start: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-danger);
 }

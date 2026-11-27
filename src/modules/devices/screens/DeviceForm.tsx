@@ -96,7 +96,7 @@ export function DeviceFormScreen() {
             <Button
               variant="ghost"
               onClick={handleCancel}
-              icon={<BackIcon size={18} />}
+              icon={<BackIcon size={16} strokeWidth={1.75} />}
             >
               {t.devices.actions.back}
             </Button>
@@ -120,8 +120,8 @@ export function DeviceFormScreen() {
           </Card>
         ) : isEdit && (deviceError || !device) ? (
           <Card className="devices-empty" role="alert">
-            <span className="devices-empty__icon" aria-hidden="true">
-              <AlertTriangle size={24} />
+            <span className="devices-empty__icon devices-empty__icon--danger" aria-hidden="true">
+              <AlertTriangle size={24} strokeWidth={1.75} />
             </span>
             <p className="devices-empty__title">
               {deviceError ?? t.errors.deviceLoadFailed}
@@ -129,7 +129,7 @@ export function DeviceFormScreen() {
             <Button
               variant="secondary"
               onClick={reload}
-              icon={<RefreshCw size={16} />}
+              icon={<RefreshCw size={16} strokeWidth={1.75} />}
             >
               {t.dashboard.retry}
             </Button>

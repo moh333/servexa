@@ -1,6 +1,6 @@
 import { Building2, Cpu } from 'lucide-react';
-import type { Device } from '../types';
 import { StatusBadge, WarrantyBadge } from '../../../shared/components/ui';
+import type { Device } from '../types';
 import '../devices.css';
 
 export interface DeviceCardProps {
@@ -25,13 +25,13 @@ export function DeviceCard({ device, onSelect }: DeviceCardProps) {
 
       <div className="device-card__meta">
         <span className="device-card__category">
-          <Cpu size={13} aria-hidden="true" />
+          <Cpu size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>{device.category_label}</span>
         </span>
 
         {device.facility ? (
           <span className="device-card__category">
-            <Building2 size={13} aria-hidden="true" />
+            <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>{device.facility.name}</span>
           </span>
         ) : null}

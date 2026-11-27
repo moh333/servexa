@@ -1,6 +1,17 @@
-import { useId, useState, type FormEvent } from 'react';
-import { AlertCircle } from 'lucide-react';
-import { Button, Card, Input } from '../../../shared/components/ui';
+import { useState, type FormEvent } from 'react';
+import {
+  Activity,
+  AlertCircle,
+  Box,
+  Building2,
+  Calendar,
+  Cpu,
+  Factory,
+  Hash,
+  Layers,
+  ShieldCheck,
+} from 'lucide-react';
+import { Button, Card, Input, Select } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
 import type { ParsedApiError } from '../../../shared/lib/client';
 import type {
@@ -26,6 +37,18 @@ const STATUS_VALUES: readonly DeviceStatus[] = [
   'retired',
 ];
 
+const KNOWN_FORM_FIELDS = new Set([
+  'facility_id',
+  'name',
+  'serial_number',
+  'category',
+  'status',
+  'model',
+  'manufacturer',
+  'installed_at',
+  'warranty_ends_at',
+]);
+
 export interface DeviceFormProps {
   initialDevice?: Device | null;
   facilities: FacilityOption[];
@@ -44,7 +67,6 @@ export function DeviceForm({
   onCancel,
 }: DeviceFormProps) {
   const { t } = useLocale();
-  const baseId = useId();
 
   const [facilityId, setFacilityId] = useState<string>(() =>
     initialDevice?.facility_id
@@ -74,10 +96,25 @@ export function DeviceForm({
     () => initialDevice?.warranty_ends_at ?? '',
   );
 
+  // Join all messages for a given field so every entry in errors renders under its own field untruncated
   const fieldError = (key: string): string | undefined => {
     const list = apiError?.errors?.[key];
-    return Array.isArray(list) && list.length > 0 ? list[0] : undefined;
+    return Array.isArray(list) && list.length > 0 ? list.join(' ') : undefined;
   };
+
+  // Any error key that has no matching form field is listed in the banner as a bullet
+  const unmatchedErrors: string[] = [];
+  if (apiError?.errors) {
+    for (const [key, messages] of Object.entries(apiError.errors)) {
+      if (!KNOWN_FORM_FIELDS.has(key) && Array.isArray(messages)) {
+        for (const msg of messages) {
+          if (msg) {
+            unmatchedErrors.push(msg);
+          }
+        }
+      }
+    }
+  }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -99,58 +136,54 @@ export function DeviceForm({
     });
   };
 
-  const facilitySelectId = `${baseId}-facility`;
-  const categorySelectId = `${baseId}-category`;
-  const statusSelectId = `${baseId}-status`;
-
-  const facilityErr = fieldError('facility_id');
-  const categoryErr = fieldError('category');
-  const statusErr = fieldError('status');
-
   return (
     <Card>
       <form className="device-form" onSubmit={handleSubmit} noValidate>
-        {apiError?.message ? (
+        {apiError?.message || unmatchedErrors.length > 0 ? (
           <div className="device-error-alert" role="alert">
             <AlertCircle
-              size={18}
-              style={{ flexShrink: 0, marginBlockStart: 2 }}
+              size={20}
+              strokeWidth={1.75}
+              className="device-error-alert__icon"
             />
-            <span>{apiError.message}</span>
+            <div className="device-error-alert__content">
+              {apiError?.message ? (
+                <p className="device-error-alert__title">{apiError.message}</p>
+              ) : null}
+              {unmatchedErrors.length > 0 ? (
+                <ul className="device-error-alert__list">
+                  {unmatchedErrors.map((msg, idx) => (
+                    <li key={`${idx}-${msg}`}>{msg}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           </div>
         ) : null}
 
-        <div className="ui-field">
-          <label htmlFor={facilitySelectId} className="ui-field__label">
-            {t.devices.fields.facility}
-          </label>
-          <select
-            id={facilitySelectId}
-            className={`device-form-select ${facilityErr ? 'device-form-select--error' : ''}`.trim()}
-            value={facilityId}
-            onChange={(e) => setFacilityId(e.target.value)}
-            disabled={saving}
-            aria-invalid={Boolean(facilityErr) || undefined}
-          >
-            <option value="">{t.devices.fields.selectFacility}</option>
-            {facilities.map((fac) => (
-              <option key={fac.id} value={String(fac.id)}>
-                {fac.name} ({fac.city})
-              </option>
-            ))}
-          </select>
-          {facilityErr ? (
-            <span className="ui-field__error" role="alert">
-              {facilityErr}
-            </span>
-          ) : null}
-        </div>
+        <Select
+          label={t.devices.fields.facility}
+          value={facilityId}
+          onChange={(e) => setFacilityId(e.target.value)}
+          leadingIcon={<Building2 size={20} strokeWidth={1.75} />}
+          error={fieldError('facility_id')}
+          disabled={saving}
+          required
+        >
+          <option value="">{t.devices.fields.selectFacility}</option>
+          {facilities.map((fac) => (
+            <option key={fac.id} value={String(fac.id)}>
+              {fac.name} ({fac.city})
+            </option>
+          ))}
+        </Select>
 
         <Input
           label={t.devices.fields.name}
           placeholder={t.devices.fields.namePlaceholder}
           value={name}
           onChange={(e) => setName(e.target.value)}
+          leadingIcon={<Cpu size={20} strokeWidth={1.75} />}
           error={fieldError('name')}
           disabled={saving}
           required
@@ -161,67 +194,49 @@ export function DeviceForm({
           placeholder={t.devices.fields.serialNumberPlaceholder}
           value={serialNumber}
           onChange={(e) => setSerialNumber(e.target.value)}
+          leadingIcon={<Hash size={20} strokeWidth={1.75} />}
           error={fieldError('serial_number')}
           dir="ltr"
           disabled={saving}
           required
         />
 
-        <div className="ui-field">
-          <label htmlFor={categorySelectId} className="ui-field__label">
-            {t.devices.fields.category}
-          </label>
-          <select
-            id={categorySelectId}
-            className={`device-form-select ${categoryErr ? 'device-form-select--error' : ''}`.trim()}
-            value={category}
-            onChange={(e) => setCategory(e.target.value as DeviceCategory)}
-            disabled={saving}
-            aria-invalid={Boolean(categoryErr) || undefined}
-          >
-            {CATEGORY_VALUES.map((cat) => (
-              <option key={cat} value={cat}>
-                {t.devices.categories[cat]}
-              </option>
-            ))}
-          </select>
-          {categoryErr ? (
-            <span className="ui-field__error" role="alert">
-              {categoryErr}
-            </span>
-          ) : null}
-        </div>
+        <Select
+          label={t.devices.fields.category}
+          value={category}
+          onChange={(e) => setCategory(e.target.value as DeviceCategory)}
+          leadingIcon={<Layers size={20} strokeWidth={1.75} />}
+          error={fieldError('category')}
+          disabled={saving}
+        >
+          {CATEGORY_VALUES.map((cat) => (
+            <option key={cat} value={cat}>
+              {t.devices.categories[cat]}
+            </option>
+          ))}
+        </Select>
 
-        <div className="ui-field">
-          <label htmlFor={statusSelectId} className="ui-field__label">
-            {t.devices.fields.status}
-          </label>
-          <select
-            id={statusSelectId}
-            className={`device-form-select ${statusErr ? 'device-form-select--error' : ''}`.trim()}
-            value={status}
-            onChange={(e) => setStatus(e.target.value as DeviceStatus)}
-            disabled={saving}
-            aria-invalid={Boolean(statusErr) || undefined}
-          >
-            {STATUS_VALUES.map((st) => (
-              <option key={st} value={st}>
-                {t.devices.statuses[st]}
-              </option>
-            ))}
-          </select>
-          {statusErr ? (
-            <span className="ui-field__error" role="alert">
-              {statusErr}
-            </span>
-          ) : null}
-        </div>
+        <Select
+          label={t.devices.fields.status}
+          value={status}
+          onChange={(e) => setStatus(e.target.value as DeviceStatus)}
+          leadingIcon={<Activity size={20} strokeWidth={1.75} />}
+          error={fieldError('status')}
+          disabled={saving}
+        >
+          {STATUS_VALUES.map((st) => (
+            <option key={st} value={st}>
+              {t.devices.statuses[st]}
+            </option>
+          ))}
+        </Select>
 
         <Input
           label={t.devices.fields.model}
           placeholder={t.devices.fields.modelPlaceholder}
           value={model}
           onChange={(e) => setModel(e.target.value)}
+          leadingIcon={<Box size={20} strokeWidth={1.75} />}
           error={fieldError('model')}
           disabled={saving}
         />
@@ -231,6 +246,7 @@ export function DeviceForm({
           placeholder={t.devices.fields.manufacturerPlaceholder}
           value={manufacturer}
           onChange={(e) => setManufacturer(e.target.value)}
+          leadingIcon={<Factory size={20} strokeWidth={1.75} />}
           error={fieldError('manufacturer')}
           disabled={saving}
         />
@@ -240,6 +256,7 @@ export function DeviceForm({
           type="date"
           value={installedAt}
           onChange={(e) => setInstalledAt(e.target.value)}
+          leadingIcon={<Calendar size={20} strokeWidth={1.75} />}
           error={fieldError('installed_at')}
           dir="ltr"
           disabled={saving}
@@ -250,6 +267,7 @@ export function DeviceForm({
           type="date"
           value={warrantyEndsAt}
           onChange={(e) => setWarrantyEndsAt(e.target.value)}
+          leadingIcon={<ShieldCheck size={20} strokeWidth={1.75} />}
           error={fieldError('warranty_ends_at')}
           dir="ltr"
           disabled={saving}

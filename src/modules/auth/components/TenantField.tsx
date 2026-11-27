@@ -30,7 +30,7 @@ export function TenantField({
       <div className="login-tenant-chip">
         <div className="login-tenant-chip__info">
           <span className="login-tenant-chip__icon" aria-hidden="true">
-            <Building2 size={18} />
+            <Building2 size={20} strokeWidth={1.75} />
           </span>
           <span>{t.auth.currentTenantLabel}</span>
           <span className="login-tenant-chip__code">{storedTenant}</span>
@@ -54,7 +54,7 @@ export function TenantField({
       helperText={t.auth.tenantCodeHelper}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      leadingIcon={<Building2 size={18} />}
+      leadingIcon={<Building2 size={20} strokeWidth={1.75} />}
       error={error}
       autoComplete="organization"
       dir="ltr"

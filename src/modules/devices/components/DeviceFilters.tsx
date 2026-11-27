@@ -1,6 +1,10 @@
-import { useId } from 'react';
-import { Search, ShieldAlert, X } from 'lucide-react';
-import { Input } from '../../../shared/components/ui';
+import {
+  Building2,
+  Search,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
+import { Input, Select } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
 import type {
   DeviceCategory,
@@ -53,10 +57,6 @@ export function DeviceFilters({
   onClearAll,
 }: DeviceFiltersProps) {
   const { t } = useLocale();
-  const baseId = useId();
-  const facilitySelectId = `${baseId}-facility`;
-  const categorySelectId = `${baseId}-category`;
-  const statusSelectId = `${baseId}-status`;
 
   const hasActiveFilter = Boolean(
     search.trim() ||
@@ -74,89 +74,94 @@ export function DeviceFilters({
         aria-label={t.devices.searchPlaceholder}
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        leadingIcon={<Search size={18} />}
+        leadingIcon={<Search size={20} strokeWidth={1.75} />}
       />
 
-      <div className="device-filters__grid">
-        <div className="device-select-field">
-          <label
-            htmlFor={facilitySelectId}
-            className="device-select-field__label"
-          >
-            {t.devices.filterFacility}
-          </label>
-          <select
-            id={facilitySelectId}
-            className="device-select"
-            value={facilityId}
-            onChange={(e) => onFacilityChange(e.target.value)}
-          >
-            <option value="">{t.devices.allFacilities}</option>
-            {facilities.map((fac) => (
-              <option key={fac.id} value={String(fac.id)}>
-                {fac.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      {facilities.length > 0 ? (
+        <Select
+          aria-label={t.devices.filterFacility}
+          value={facilityId}
+          onChange={(e) => onFacilityChange(e.target.value)}
+          leadingIcon={<Building2 size={20} strokeWidth={1.75} />}
+        >
+          <option value="">{t.devices.allFacilities}</option>
+          {facilities.map((fac) => (
+            <option key={fac.id} value={String(fac.id)}>
+              {fac.name}
+            </option>
+          ))}
+        </Select>
+      ) : null}
 
-        <div className="device-select-field">
-          <label
-            htmlFor={categorySelectId}
-            className="device-select-field__label"
-          >
-            {t.devices.filterCategory}
-          </label>
-          <select
-            id={categorySelectId}
-            className="device-select"
-            value={category}
-            onChange={(e) =>
-              onCategoryChange(e.target.value as DeviceCategory | '')
-            }
-          >
-            <option value="">{t.devices.allCategories}</option>
-            {CATEGORY_VALUES.map((cat) => (
-              <option key={cat} value={cat}>
-                {t.devices.categories[cat]}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div
+        className="device-filter-chips-row"
+        role="group"
+        aria-label={t.devices.filterStatus}
+      >
+        <button
+          type="button"
+          className={`device-filter-chip ${status === '' ? 'device-filter-chip--active' : ''}`.trim()}
+          onClick={() => onStatusChange('')}
+          aria-pressed={status === ''}
+        >
+          <span>{t.devices.allStatuses}</span>
+        </button>
+        {STATUS_VALUES.map((st) => {
+          const isActive = status === st;
+          return (
+            <button
+              key={st}
+              type="button"
+              className={`device-filter-chip ${isActive ? 'device-filter-chip--active' : ''}`.trim()}
+              onClick={() => onStatusChange(isActive ? '' : st)}
+              aria-pressed={isActive}
+            >
+              <span>{t.devices.statuses[st]}</span>
+            </button>
+          );
+        })}
+      </div>
 
-        <div className="device-select-field">
-          <label htmlFor={statusSelectId} className="device-select-field__label">
-            {t.devices.filterStatus}
-          </label>
-          <select
-            id={statusSelectId}
-            className="device-select"
-            value={status}
-            onChange={(e) =>
-              onStatusChange(e.target.value as DeviceStatus | '')
-            }
-          >
-            <option value="">{t.devices.allStatuses}</option>
-            {STATUS_VALUES.map((st) => (
-              <option key={st} value={st}>
-                {t.devices.statuses[st]}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div
+        className="device-filter-chips-row"
+        role="group"
+        aria-label={t.devices.filterCategory}
+      >
+        <button
+          type="button"
+          className={`device-filter-chip ${category === '' ? 'device-filter-chip--active' : ''}`.trim()}
+          onClick={() => onCategoryChange('')}
+          aria-pressed={category === ''}
+        >
+          <span>{t.devices.allCategories}</span>
+        </button>
+        {CATEGORY_VALUES.map((cat) => {
+          const isActive = category === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              className={`device-filter-chip ${isActive ? 'device-filter-chip--active' : ''}`.trim()}
+              onClick={() => onCategoryChange(isActive ? '' : cat)}
+              aria-pressed={isActive}
+            >
+              <span>{t.devices.categories[cat]}</span>
+            </button>
+          );
+        })}
       </div>
 
       {hasActiveFilter ? (
-        <div className="device-filters__chips">
+        <div className="device-filters__footer">
           {warrantyExpiringOnly ? (
             <button
               type="button"
-              className="device-filter-chip"
+              className="device-filter-chip device-filter-chip--active"
               onClick={onClearWarrantyFilter}
             >
-              <ShieldAlert size={14} aria-hidden="true" />
+              <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>{t.devices.warrantyExpiringChip}</span>
-              <X size={14} aria-hidden="true" />
+              <X size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           ) : (
             <span />

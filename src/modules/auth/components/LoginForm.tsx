@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle, Lock, Mail } from 'lucide-react';
 import { Button, Card, Input } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
-import { extractApiErrorMessage } from '../../../shared/lib/client';
+import { apiError, type ParsedApiError } from '../../../shared/lib/client';
 import {
   clearTenant,
   getTenant,
@@ -12,6 +12,8 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { TenantField } from './TenantField';
 import '../auth.css';
+
+const KNOWN_LOGIN_FIELDS = new Set(['tenant', 'email', 'password']);
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -31,7 +33,7 @@ export function LoginForm() {
   const [password, setPassword] = useState<string>('');
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<ParsedApiError | null>(null);
 
   useEffect(() => {
     const unsubscribe = subscribeAuthEvents((event) => {
@@ -48,7 +50,7 @@ export function LoginForm() {
     setStoredTenant(null);
     setTenantInput('');
     setEditingTenant(true);
-    setApiError(null);
+    setServerError(null);
     setHasSubmitted(false);
   };
 
@@ -56,18 +58,39 @@ export function LoginForm() {
     editingTenant ? tenantInput : (storedTenant ?? tenantInput)
   ).trim();
 
+  const serverFieldError = (key: string): string | undefined => {
+    const list = serverError?.errors?.[key];
+    return Array.isArray(list) && list.length > 0 ? list.join(' ') : undefined;
+  };
+
   // Validation errors appear only after the first submit attempt, never on mount
   const tenantFieldError =
-    hasSubmitted && !activeTenant ? t.errors.tenantRequired : undefined;
+    serverFieldError('tenant') ??
+    (hasSubmitted && !activeTenant ? t.errors.tenantRequired : undefined);
   const emailFieldError =
-    hasSubmitted && !email.trim() ? t.errors.emailRequired : undefined;
+    serverFieldError('email') ??
+    (hasSubmitted && !email.trim() ? t.errors.emailRequired : undefined);
   const passwordFieldError =
-    hasSubmitted && !password ? t.errors.passwordRequired : undefined;
+    serverFieldError('password') ??
+    (hasSubmitted && !password ? t.errors.passwordRequired : undefined);
+
+  const unmatchedErrors: string[] = [];
+  if (serverError?.errors) {
+    for (const [key, messages] of Object.entries(serverError.errors)) {
+      if (!KNOWN_LOGIN_FIELDS.has(key) && Array.isArray(messages)) {
+        for (const msg of messages) {
+          if (msg) {
+            unmatchedErrors.push(msg);
+          }
+        }
+      }
+    }
+  }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setHasSubmitted(true);
-    setApiError(null);
+    setServerError(null);
 
     if (!activeTenant) {
       setEditingTenant(true);
@@ -89,11 +112,9 @@ export function LoginForm() {
       setEditingTenant(false);
       navigate('/', { replace: true });
     } catch (err: unknown) {
-      // Display API's own message verbatim
-      const message = extractApiErrorMessage(err);
-      setApiError(message);
+      const parsed = apiError(err);
+      setServerError(parsed);
 
-      // If the API rejected the tenant (400, 404, 403), storage was cleared — reveal field
       const currentStored = getTenant();
       if (!currentStored) {
         setStoredTenant(null);
@@ -112,13 +133,27 @@ export function LoginForm() {
       </div>
 
       <form className="login-form" onSubmit={handleSubmit} noValidate>
-        {apiError ? (
+        {serverError?.message || unmatchedErrors.length > 0 ? (
           <div className="login-error-alert" role="alert">
             <AlertCircle
-              size={18}
-              style={{ flexShrink: 0, marginBlockStart: 2 }}
+              size={20}
+              strokeWidth={1.75}
+              className="login-error-alert__icon"
             />
-            <span>{apiError}</span>
+            <div className="login-error-alert__content">
+              {serverError?.message ? (
+                <p className="login-error-alert__title">
+                  {serverError.message}
+                </p>
+              ) : null}
+              {unmatchedErrors.length > 0 ? (
+                <ul className="login-error-alert__list">
+                  {unmatchedErrors.map((msg, idx) => (
+                    <li key={`${idx}-${msg}`}>{msg}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           </div>
         ) : null}
 
@@ -138,7 +173,7 @@ export function LoginForm() {
           placeholder={t.auth.emailPlaceholder}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          leadingIcon={<Mail size={18} />}
+          leadingIcon={<Mail size={20} strokeWidth={1.75} />}
           error={emailFieldError}
           autoComplete="email"
           dir="ltr"
@@ -151,7 +186,7 @@ export function LoginForm() {
           placeholder={t.auth.passwordPlaceholder}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          leadingIcon={<Lock size={18} />}
+          leadingIcon={<Lock size={20} strokeWidth={1.75} />}
           showPasswordLabel={t.auth.showPassword}
           hidePasswordLabel={t.auth.hidePassword}
           error={passwordFieldError}

@@ -12,7 +12,7 @@ html {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: var(--leading-normal);
-  color: var(--text-primary);
+  color: var(--color-text);
   background-color: var(--surface-page);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -22,7 +22,7 @@ html {
 body {
   min-block-size: 100dvh;
   background-color: var(--surface-page);
-  color: var(--text-primary);
+  color: var(--color-text);
   font-family: var(--font-sans);
   overflow-x: hidden;
   transition: background-color 150ms ease, color 150ms ease;
@@ -50,7 +50,7 @@ body {
 @media (min-width: 520px) {
   .app-shell {
     box-shadow: var(--shadow-md);
-    border-inline: 1px solid var(--border-subtle);
+    border-inline: 1px solid var(--border);
   }
 }
 
@@ -77,10 +77,20 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Accessible focus-visible rings */
+/* Accessible focus-visible rings: 2px ring in --color-primary at low alpha, never browser default outline */
+:focus {
+  outline: none;
+}
+
 :focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+/* Global Lucide SVG stroke-width normalization */
+svg.lucide {
+  stroke-width: 1.75;
+  flex-shrink: 0;
 }
 
 /* Offline banner */
