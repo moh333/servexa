@@ -227,6 +227,11 @@ export const en: Dictionary = {
     themeLight: 'Light theme',
     themeDark: 'Dark theme',
     themeSystem: 'System theme',
+    filterButton: 'تصفية',
+    clearShort: 'مسح',
+    applyFilters: 'تطبيق',
+    resetFilters: 'إعادة تعيين',
+    closeSheet: 'Close',
   },
 
   errors: {

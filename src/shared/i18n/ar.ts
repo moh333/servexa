@@ -225,6 +225,11 @@ export const ar = {
     themeLight: 'المظهر الفاتح',
     themeDark: 'المظهر الداكن',
     themeSystem: 'مظهر النظام التلقائي',
+    filterButton: 'تصفية',
+    clearShort: 'مسح',
+    applyFilters: 'تطبيق',
+    resetFilters: 'إعادة تعيين',
+    closeSheet: 'إغلاق',
   },
 
   errors: {

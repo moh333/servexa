@@ -14,7 +14,6 @@ export default defineConfig({
         'brand/servexa-favicon.svg',
         'brand/servexa-favicon-32x32.png',
         'brand/servexa-apple-touch-icon-180x180.png',
-        'brand/servexa-splash-512x512.png',
         'brand/servexa-app-icon-512x512.png',
         'brand/servexa-maskable-512x512.png',
       ],
@@ -28,7 +27,7 @@ export default defineConfig({
         scope: base,
         icons: [
           {
-            src: 'brand/servexa-splash-512x512.png',
+            src: 'brand/servexa-app-icon-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
@@ -38,12 +37,6 @@ export default defineConfig({
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
-          },
-          {
-            src: 'brand/servexa-app-icon-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any',
           },
           {
             src: 'brand/servexa-apple-touch-icon-180x180.png',
