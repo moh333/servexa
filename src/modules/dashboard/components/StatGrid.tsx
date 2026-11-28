@@ -18,9 +18,10 @@ export interface StatGridProps {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
-  onOpenTasks: () => void;
+  onOpenTodayVisits: () => void;
+  onOpenExpiringContracts: () => void;
   onOpenDevices: () => void;
-  onOpenExpiringWarranties: () => void;
+  onOpenCorrectiveVisits: () => void;
 }
 
 export function StatGrid({
@@ -28,9 +29,10 @@ export function StatGrid({
   loading,
   error,
   onRetry,
-  onOpenTasks,
+  onOpenTodayVisits,
+  onOpenExpiringContracts,
   onOpenDevices,
-  onOpenExpiringWarranties,
+  onOpenCorrectiveVisits,
 }: StatGridProps) {
   const { t } = useLocale();
 
@@ -79,31 +81,32 @@ export function StatGrid({
   return (
     <div className="dashboard-grid">
       <StatCard
-        accent="orange"
-        icon={<Wrench size={20} strokeWidth={1.75} />}
-        value={data.open_service_requests}
-        label={data.labels.open_service_requests}
-      />
-      <StatCard
         accent="green"
         icon={<ClipboardCheck size={20} strokeWidth={1.75} />}
-        value={data.today_tasks}
-        label={data.labels.today_tasks}
-        onClick={onOpenTasks}
+        value={data.today_visits}
+        label={data.labels.today_visits}
+        onClick={onOpenTodayVisits}
       />
       <StatCard
         accent="amber"
         icon={<ShieldAlert size={20} strokeWidth={1.75} />}
-        value={data.warranties_expiring_within_30_days}
-        label={data.labels.warranties_expiring_within_30_days}
-        onClick={onOpenExpiringWarranties}
+        value={data.contracts_expiring_within_30_days}
+        label={data.labels.contracts_expiring_within_30_days}
+        onClick={onOpenExpiringContracts}
       />
       <StatCard
         accent="teal"
         icon={<Cpu size={20} strokeWidth={1.75} />}
-        value={data.total_devices}
-        label={data.labels.total_devices}
+        value={data.devices_under_active_contract}
+        label={data.labels.devices_under_active_contract}
         onClick={onOpenDevices}
+      />
+      <StatCard
+        accent="orange"
+        icon={<Wrench size={20} strokeWidth={1.75} />}
+        value={data.open_corrective_visits}
+        label={data.labels.open_corrective_visits}
+        onClick={onOpenCorrectiveVisits}
       />
     </div>
   );

@@ -1,17 +1,17 @@
 import { client } from '../../../shared/lib/client';
 import type {
+  CustomerOption,
+  CustomersDropdownResponse,
   Device,
   DeviceCategory,
   DevicePayload,
   DeviceResponse,
   DeviceStatus,
-  FacilitiesDropdownResponse,
-  FacilityOption,
   PaginatedDevicesResponse,
 } from '../types';
 
 export interface ListDevicesParams {
-  facility_id?: number | string;
+  customer_id?: number | string;
   category?: DeviceCategory | '';
   status?: DeviceStatus | '';
   search?: string;
@@ -23,8 +23,8 @@ export async function listDevices(
 ): Promise<PaginatedDevicesResponse> {
   const query: Record<string, string | number> = {};
 
-  if (params.facility_id) {
-    query.facility_id = params.facility_id;
+  if (params.customer_id) {
+    query.customer_id = params.customer_id;
   }
   if (params.category) {
     query.category = params.category;
@@ -68,9 +68,9 @@ export async function deleteDevice(id: number): Promise<void> {
   await client.delete(`/devices/${id}`);
 }
 
-export async function listFacilitiesDropdown(): Promise<FacilityOption[]> {
-  const response = await client.get<FacilitiesDropdownResponse>(
-    '/facilities/dropdown',
+export async function listCustomersDropdown(): Promise<CustomerOption[]> {
+  const response = await client.get<CustomersDropdownResponse>(
+    '/customers/dropdown',
   );
   return response.data.data;
 }

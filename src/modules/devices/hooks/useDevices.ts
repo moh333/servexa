@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from '../../../shared/context/LocaleContext';
 import { apiError } from '../../../shared/lib/client';
-import { listDevices, listFacilitiesDropdown } from '../api/devices.api';
+import { listCustomersDropdown, listDevices } from '../api/devices.api';
 import type {
+  CustomerOption,
   Device,
   DeviceCategory,
   DeviceStatus,
-  FacilityOption,
 } from '../types';
 
 export interface UseDevicesParams {
-  facility_id: string;
+  customer_id: string;
   category: DeviceCategory | '';
   status: DeviceStatus | '';
   search: string;
@@ -18,7 +18,7 @@ export interface UseDevicesParams {
 
 export interface UseDevicesResult {
   devices: Device[];
-  facilities: FacilityOption[];
+  customers: CustomerOption[];
   loading: boolean;
   loadingMore: boolean;
   error: string | null;
@@ -28,14 +28,14 @@ export interface UseDevicesResult {
 }
 
 export function useDevices({
-  facility_id,
+  customer_id,
   category,
   status,
   search,
 }: UseDevicesParams): UseDevicesResult {
   const { locale, t } = useLocale();
   const [devices, setDevices] = useState<Device[]>([]);
-  const [facilities, setFacilities] = useState<FacilityOption[]>([]);
+  const [customers, setCustomers] = useState<CustomerOption[]>([]);
   const [page, setPage] = useState<number>(1);
   const [lastPage, setLastPage] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
@@ -46,14 +46,14 @@ export function useDevices({
   useEffect(() => {
     let active = true;
 
-    listFacilitiesDropdown()
+    listCustomersDropdown()
       .then((items) => {
         if (active) {
-          setFacilities(items);
+          setCustomers(items);
         }
       })
       .catch(() => {
-        // Facility dropdown is auxiliary
+        // Customer dropdown is auxiliary
       });
 
     return () => {
@@ -65,7 +65,7 @@ export function useDevices({
     let active = true;
 
     listDevices({
-      facility_id,
+      customer_id,
       category,
       status,
       search,
@@ -94,7 +94,7 @@ export function useDevices({
       active = false;
     };
   }, [
-    facility_id,
+    customer_id,
     category,
     status,
     search,
@@ -112,7 +112,7 @@ export function useDevices({
     setLoadingMore(true);
 
     listDevices({
-      facility_id,
+      customer_id,
       category,
       status,
       search,
@@ -138,7 +138,7 @@ export function useDevices({
     loadingMore,
     page,
     lastPage,
-    facility_id,
+    customer_id,
     category,
     status,
     search,
@@ -153,7 +153,7 @@ export function useDevices({
 
   return {
     devices,
-    facilities,
+    customers,
     loading,
     loadingMore,
     error,

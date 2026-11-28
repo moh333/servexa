@@ -14,11 +14,11 @@ import {
   ThemeToggle,
 } from '../../../shared/components/ui';
 import { useLocale } from '../../../shared/context/LocaleContext';
-import { listFacilitiesDropdown } from '../api/devices.api';
+import { listCustomersDropdown } from '../api/devices.api';
 import { DeviceForm as DeviceFormComponent } from '../components/DeviceForm';
 import { useDevice } from '../hooks/useDevice';
 import { useDeviceMutations } from '../hooks/useDeviceMutations';
-import type { DevicePayload, FacilityOption } from '../types';
+import type { CustomerOption, DevicePayload } from '../types';
 import '../devices.css';
 
 export function DeviceFormScreen() {
@@ -36,16 +36,16 @@ export function DeviceFormScreen() {
   } = useDevice(deviceId);
 
   const { saving, mutationError, create, update } = useDeviceMutations();
-  const [facilities, setFacilities] = useState<FacilityOption[]>([]);
-  const [loadingFacilities, setLoadingFacilities] = useState<boolean>(true);
+  const [customers, setCustomers] = useState<CustomerOption[]>([]);
+  const [loadingCustomers, setLoadingCustomers] = useState<boolean>(true);
 
   useEffect(() => {
     let active = true;
 
-    listFacilitiesDropdown()
+    listCustomersDropdown()
       .then((items) => {
         if (active) {
-          setFacilities(items);
+          setCustomers(items);
         }
       })
       .catch(() => {
@@ -53,7 +53,7 @@ export function DeviceFormScreen() {
       })
       .finally(() => {
         if (active) {
-          setLoadingFacilities(false);
+          setLoadingCustomers(false);
         }
       });
 
@@ -86,7 +86,7 @@ export function DeviceFormScreen() {
     }
   };
 
-  const isLoading = loadingFacilities || (isEdit && loadingDevice);
+  const isLoading = loadingCustomers || (isEdit && loadingDevice);
 
   return (
     <div className="devices-screen">
@@ -138,7 +138,7 @@ export function DeviceFormScreen() {
           <DeviceFormComponent
             key={device ? `edit-${device.id}` : 'create'}
             initialDevice={device}
-            facilities={facilities}
+            customers={customers}
             saving={saving}
             apiError={mutationError}
             onSubmit={handleSubmit}

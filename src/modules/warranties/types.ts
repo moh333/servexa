@@ -4,16 +4,30 @@ export type WarrantySegment = 'expired' | 'expiring' | 'active';
 
 export type WarrantyUrgencyTone = 'danger' | 'warning' | 'neutral';
 
-export interface WarrantyFacilitySummary {
+export interface WarrantyCustomerSummary {
   id: number;
+  code?: string | null;
   name: string;
   city: string;
+  governorate?: string | null;
+}
+
+export interface WarrantyActiveContract {
+  id: number;
+  reference: string;
+  coverage_basis: string;
+  starts_at: string;
+  ends_at: string;
+  coverage_notes?: string | null;
+  status: string;
+  status_label: string;
 }
 
 export interface WarrantyDevice {
   id: number;
-  facility_id: number;
-  facility: WarrantyFacilitySummary | null;
+  customer_id: number;
+  customer: WarrantyCustomerSummary | null;
+  active_contract: WarrantyActiveContract | null;
   serial_number: string;
   name: string;
   model: string | null;

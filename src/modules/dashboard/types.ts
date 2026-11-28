@@ -1,17 +1,17 @@
 import type { ApiMeta } from '../../shared/lib/client';
 
 export interface DashboardLabels {
-  open_service_requests: string;
-  today_tasks: string;
-  warranties_expiring_within_30_days: string;
-  total_devices: string;
+  today_visits: string;
+  contracts_expiring_within_30_days: string;
+  devices_under_active_contract: string;
+  open_corrective_visits: string;
 }
 
 export interface DashboardData {
-  open_service_requests: number;
-  today_tasks: number;
-  warranties_expiring_within_30_days: number;
-  total_devices: number;
+  today_visits: number;
+  contracts_expiring_within_30_days: number;
+  devices_under_active_contract: number;
+  open_corrective_visits: number;
   labels: DashboardLabels;
 }
 

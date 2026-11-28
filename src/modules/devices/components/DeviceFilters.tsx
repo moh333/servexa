@@ -9,9 +9,9 @@ import {
 import { useLocale } from '../../../shared/context/LocaleContext';
 import { formatNumber } from '../../../shared/lib/format';
 import type {
+  CustomerOption,
   DeviceCategory,
   DeviceStatus,
-  FacilityOption,
 } from '../types';
 import '../devices.css';
 
@@ -31,12 +31,12 @@ const STATUS_VALUES: readonly DeviceStatus[] = [
 
 export interface DeviceFiltersProps {
   search: string;
-  facilityId: string;
+  customerId: string;
   category: DeviceCategory | '';
   status: DeviceStatus | '';
-  facilities: FacilityOption[];
+  customers: CustomerOption[];
   onSearchChange: (value: string) => void;
-  onFacilityChange: (value: string) => void;
+  onCustomerChange: (value: string) => void;
   onCategoryChange: (value: DeviceCategory | '') => void;
   onStatusChange: (value: DeviceStatus | '') => void;
   onClearAll: () => void;
@@ -44,12 +44,12 @@ export interface DeviceFiltersProps {
 
 export function DeviceFilters({
   search,
-  facilityId,
+  customerId,
   category,
   status,
-  facilities,
+  customers,
   onSearchChange,
-  onFacilityChange,
+  onCustomerChange,
   onCategoryChange,
   onStatusChange,
   onClearAll,
@@ -57,43 +57,42 @@ export function DeviceFilters({
   const { locale, t } = useLocale();
   const [sheetOpen, setSheetOpen] = useState<boolean>(false);
 
-  // Local draft state inside the sheet, applied when tapping Apply
-  const [draftFacilityId, setDraftFacilityId] = useState<string>(facilityId);
+  const [draftCustomerId, setDraftCustomerId] = useState<string>(customerId);
   const [draftCategory, setDraftCategory] = useState<DeviceCategory | ''>(
     category,
   );
   const [draftStatus, setDraftStatus] = useState<DeviceStatus | ''>(status);
 
   const handleOpenSheet = () => {
-    setDraftFacilityId(facilityId);
+    setDraftCustomerId(customerId);
     setDraftCategory(category);
     setDraftStatus(status);
     setSheetOpen(true);
   };
 
   const handleApplySheet = () => {
-    onFacilityChange(draftFacilityId);
+    onCustomerChange(draftCustomerId);
     onCategoryChange(draftCategory);
     onStatusChange(draftStatus);
     setSheetOpen(false);
   };
 
   const handleResetSheet = () => {
-    setDraftFacilityId('');
+    setDraftCustomerId('');
     setDraftCategory('');
     setDraftStatus('');
-    onFacilityChange('');
+    onCustomerChange('');
     onCategoryChange('');
     onStatusChange('');
     setSheetOpen(false);
   };
 
-  const activeFacility = facilities.find(
-    (f) => String(f.id) === facilityId,
+  const activeCustomer = customers.find(
+    (c) => String(c.id) === customerId,
   );
 
   const activeSheetCount =
-    (facilityId ? 1 : 0) + (category ? 1 : 0) + (status ? 1 : 0);
+    (customerId ? 1 : 0) + (category ? 1 : 0) + (status ? 1 : 0);
 
   const hasAnyActive = activeSheetCount > 0 || Boolean(search.trim());
 
@@ -145,13 +144,13 @@ export function DeviceFilters({
           </button>
         ) : null}
 
-        {activeFacility ? (
+        {activeCustomer ? (
           <button
             type="button"
             className="ui-filter-tag"
-            onClick={() => onFacilityChange('')}
+            onClick={() => onCustomerChange('')}
           >
-            <span>{activeFacility.name}</span>
+            <span>{activeCustomer.name}</span>
             <X size={14} strokeWidth={1.75} aria-hidden="true" />
           </button>
         ) : null}
@@ -259,17 +258,17 @@ export function DeviceFilters({
           </div>
         </div>
 
-        {facilities.length > 0 ? (
+        {customers.length > 0 ? (
           <Select
-            label={t.devices.filterFacility}
-            value={draftFacilityId}
-            onChange={(e) => setDraftFacilityId(e.target.value)}
+            label={t.devices.filterCustomer}
+            value={draftCustomerId}
+            onChange={(e) => setDraftCustomerId(e.target.value)}
             leadingIcon={<Building2 size={20} strokeWidth={1.75} />}
           >
-            <option value="">{t.devices.allFacilities}</option>
-            {facilities.map((fac) => (
-              <option key={fac.id} value={String(fac.id)}>
-                {fac.name}
+            <option value="">{t.devices.allCustomers}</option>
+            {customers.map((cust) => (
+              <option key={cust.id} value={String(cust.id)}>
+                {cust.name}
               </option>
             ))}
           </Select>

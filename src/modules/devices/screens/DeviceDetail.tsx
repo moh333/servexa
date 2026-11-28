@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   Cpu,
   Edit3,
+  FileText,
   Home,
   MoreHorizontal,
   RefreshCw,
@@ -62,11 +63,11 @@ export function DeviceDetail() {
       onSelect: () => navigate('/'),
     },
     {
-      key: 'tasks',
-      label: t.nav.tasks,
+      key: 'visits',
+      label: t.nav.visits,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/tasks'),
+      onSelect: () => navigate('/visits'),
     },
     {
       key: 'devices',
@@ -164,12 +165,42 @@ export function DeviceDetail() {
 
               <div className="device-detail-row">
                 <span className="device-detail-row__label">
-                  {t.devices.fields.facility}
+                  {t.devices.fields.customer}
                 </span>
                 <span className="device-detail-row__value">
-                  {device.facility
-                    ? `${device.facility.name} (${device.facility.city})`
-                    : t.devices.fields.notSpecified}
+                  {device.customer ? (
+                    <Link
+                      to={`/customers/${device.customer.id}`}
+                      className="device-detail-link"
+                    >
+                      <span>
+                        {device.customer.name} ({device.customer.city})
+                      </span>
+                    </Link>
+                  ) : (
+                    t.devices.fields.notSpecified
+                  )}
+                </span>
+              </div>
+
+              <div className="device-detail-row">
+                <span className="device-detail-row__label">
+                  {t.devices.fields.activeContract}
+                </span>
+                <span className="device-detail-row__value">
+                  {device.active_contract ? (
+                    <Link
+                      to={`/contracts/${device.active_contract.id}`}
+                      className="device-detail-link"
+                    >
+                      <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span>
+                        {device.active_contract.reference} ({device.active_contract.coverage_basis})
+                      </span>
+                    </Link>
+                  ) : (
+                    t.devices.fields.noActiveContract
+                  )}
                 </span>
               </div>
 

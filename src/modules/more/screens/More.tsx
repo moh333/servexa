@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   Cpu,
+  FileText,
   Globe,
   Home,
   Info,
@@ -89,11 +90,11 @@ export function More() {
       onSelect: () => navigate('/'),
     },
     {
-      key: 'tasks',
-      label: t.nav.tasks,
+      key: 'visits',
+      label: t.nav.visits,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/tasks'),
+      onSelect: () => navigate('/visits'),
     },
     {
       key: 'devices',
@@ -221,13 +222,29 @@ export function More() {
             <button
               type="button"
               className="more-row"
-              onClick={() => navigate('/facilities')}
+              onClick={() => navigate('/customers')}
             >
               <span className="more-row__lead">
                 <span className="more-row__icon" aria-hidden="true">
                   <Building2 size={20} strokeWidth={1.75} />
                 </span>
-                <span className="more-row__label">{t.more.facilities}</span>
+                <span className="more-row__label">{t.more.customers}</span>
+              </span>
+              <span className="more-row__trail">
+                <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="more-row"
+              onClick={() => navigate('/contracts')}
+            >
+              <span className="more-row__lead">
+                <span className="more-row__icon" aria-hidden="true">
+                  <FileText size={20} strokeWidth={1.75} />
+                </span>
+                <span className="more-row__label">{t.more.contracts}</span>
               </span>
               <span className="more-row__trail">
                 <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />

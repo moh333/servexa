@@ -389,6 +389,17 @@
   unicode-bidi: isolate;
 }
 
+.device-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .device-detail-actions {
   display: flex;
   flex-direction: column;

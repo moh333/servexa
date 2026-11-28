@@ -35,11 +35,11 @@ export function Dashboard() {
       onSelect: () => navigate('/'),
     },
     {
-      key: 'tasks',
-      label: t.nav.tasks,
+      key: 'visits',
+      label: t.nav.visits,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/tasks'),
+      onSelect: () => navigate('/visits'),
     },
     {
       key: 'devices',
@@ -99,9 +99,10 @@ export function Dashboard() {
           loading={loading}
           error={error}
           onRetry={retry}
-          onOpenTasks={() => navigate('/tasks')}
+          onOpenTodayVisits={() => navigate('/visits')}
+          onOpenExpiringContracts={() => navigate('/warranties')}
           onOpenDevices={() => navigate('/devices')}
-          onOpenExpiringWarranties={() => navigate('/warranties')}
+          onOpenCorrectiveVisits={() => navigate('/visits?type=corrective')}
         />
       </main>
 

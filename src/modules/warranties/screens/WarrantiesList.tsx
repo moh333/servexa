@@ -51,9 +51,13 @@ export function WarrantiesList() {
   };
 
   // Group by urgency within expiring and expired views; active view is a flat list sorted by date
-  const expiredGroup = listQuery.devices.filter(
-    (d) => (d.warranty_days_remaining ?? 0) < 0,
-  );
+  const expiredGroup = listQuery.devices.filter((d) => {
+    const days = d.warranty_days_remaining;
+    if (days !== null && days !== undefined) {
+      return days < 0;
+    }
+    return segment === 'expired' && !d.active_contract && Boolean(d.warranty_ends_at);
+  });
   const withinWeekGroup = listQuery.devices.filter((d) => {
     const days = d.warranty_days_remaining ?? 0;
     return days >= 0 && days <= 7;
@@ -94,11 +98,11 @@ export function WarrantiesList() {
       onSelect: () => navigate('/'),
     },
     {
-      key: 'tasks',
-      label: t.nav.tasks,
+      key: 'visits',
+      label: t.nav.visits,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/tasks'),
+      onSelect: () => navigate('/visits'),
     },
     {
       key: 'devices',

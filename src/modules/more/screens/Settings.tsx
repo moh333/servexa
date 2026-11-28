@@ -39,11 +39,11 @@ export function Settings() {
       onSelect: () => navigate('/'),
     },
     {
-      key: 'tasks',
-      label: t.nav.tasks,
+      key: 'visits',
+      label: t.nav.visits,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/tasks'),
+      onSelect: () => navigate('/visits'),
     },
     {
       key: 'devices',

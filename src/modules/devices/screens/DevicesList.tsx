@@ -35,7 +35,7 @@ export function DevicesList() {
   const navigate = useNavigate();
 
   const [searchInput, setSearchInput] = useState<string>('');
-  const [facilityId, setFacilityId] = useState<string>('');
+  const [customerId, setCustomerId] = useState<string>('');
   const [category, setCategory] = useState<DeviceCategory | ''>('');
   const [status, setStatus] = useState<DeviceStatus | ''>('');
 
@@ -43,7 +43,7 @@ export function DevicesList() {
 
   const {
     devices,
-    facilities,
+    customers,
     loading,
     loadingMore,
     error,
@@ -51,7 +51,7 @@ export function DevicesList() {
     loadMore,
     refresh,
   } = useDevices({
-    facility_id: facilityId,
+    customer_id: customerId,
     category,
     status,
     search: debouncedSearch,
@@ -59,7 +59,7 @@ export function DevicesList() {
 
   const handleClearAll = () => {
     setSearchInput('');
-    setFacilityId('');
+    setCustomerId('');
     setCategory('');
     setStatus('');
   };
@@ -77,11 +77,11 @@ export function DevicesList() {
       onSelect: () => navigate('/'),
     },
     {
-      key: 'tasks',
-      label: t.nav.tasks,
+      key: 'visits',
+      label: t.nav.visits,
       icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
       active: false,
-      onSelect: () => navigate('/tasks'),
+      onSelect: () => navigate('/visits'),
     },
     {
       key: 'devices',
@@ -126,12 +126,12 @@ export function DevicesList() {
       <main className="devices-body">
         <DeviceFilters
           search={searchInput}
-          facilityId={facilityId}
+          customerId={customerId}
           category={category}
           status={status}
-          facilities={facilities}
+          customers={customers}
           onSearchChange={setSearchInput}
-          onFacilityChange={setFacilityId}
+          onCustomerChange={setCustomerId}
           onCategoryChange={setCategory}
           onStatusChange={setStatus}
           onClearAll={handleClearAll}

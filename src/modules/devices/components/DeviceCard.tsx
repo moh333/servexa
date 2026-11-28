@@ -29,10 +29,10 @@ export function DeviceCard({ device, onSelect }: DeviceCardProps) {
           <span>{device.category_label}</span>
         </span>
 
-        {device.facility ? (
+        {device.customer ? (
           <span className="device-card__category">
             <Building2 size={16} strokeWidth={1.75} aria-hidden="true" />
-            <span>{device.facility.name}</span>
+            <span>{device.customer.name}</span>
           </span>
         ) : null}
 

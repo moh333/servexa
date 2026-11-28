@@ -2,8 +2,8 @@ export {
   createDevice,
   deleteDevice,
   getDevice,
+  listCustomersDropdown,
   listDevices,
-  listFacilitiesDropdown,
   updateDevice,
   type ListDevicesParams,
 } from './api/devices.api';
@@ -40,15 +40,16 @@ export { DeviceDetail } from './screens/DeviceDetail';
 export { DeviceFormScreen as DeviceForm } from './screens/DeviceForm';
 export { DevicesList } from './screens/DevicesList';
 export type {
+  ActiveContractSummary,
+  CustomerOption,
+  CustomerSummary,
   Device,
   DeviceCategory,
   DeviceFiltersState,
   DevicePayload,
   DeviceResponse,
   DeviceStatus,
-  FacilitiesDropdownResponse,
-  FacilityOption,
-  FacilitySummary,
+  CustomersDropdownResponse,
   PaginatedDevicesResponse,
   PaginationMeta,
 } from './types';

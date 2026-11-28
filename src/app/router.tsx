@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Login, useAuth } from '../modules/auth';
+import {
+  ContractDetail,
+  ContractForm,
+  ContractsList,
+} from '../modules/contracts';
+import {
+  CustomerDetail,
+  CustomerForm,
+  CustomersList,
+} from '../modules/customers';
 import { Dashboard } from '../modules/dashboard';
 import {
   DeviceDetail,
@@ -15,10 +25,10 @@ import {
   Settings,
 } from '../modules/more';
 import {
-  TaskDetail,
-  TaskForm,
-  TasksList,
-} from '../modules/tasks';
+  VisitDetail,
+  VisitForm,
+  VisitsList,
+} from '../modules/visits';
 import { WarrantiesList } from '../modules/warranties';
 import { SplashScreen } from '../shared/components/ui';
 import { useLocale } from '../shared/context/LocaleContext';
@@ -66,6 +76,70 @@ export function AppRouter() {
         }
       />
       <Route
+        path="/customers"
+        element={
+          <ProtectedRoute>
+            <CustomersList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/customers/new"
+        element={
+          <ProtectedRoute>
+            <CustomerForm />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/customers/:id"
+        element={
+          <ProtectedRoute>
+            <CustomerDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/customers/:id/edit"
+        element={
+          <ProtectedRoute>
+            <CustomerForm />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/contracts"
+        element={
+          <ProtectedRoute>
+            <ContractsList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/contracts/new"
+        element={
+          <ProtectedRoute>
+            <ContractForm />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/contracts/:id"
+        element={
+          <ProtectedRoute>
+            <ContractDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/contracts/:id/edit"
+        element={
+          <ProtectedRoute>
+            <ContractForm />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/devices"
         element={
           <ProtectedRoute>
@@ -98,34 +172,34 @@ export function AppRouter() {
         }
       />
       <Route
-        path="/tasks"
+        path="/visits"
         element={
           <ProtectedRoute>
-            <TasksList />
+            <VisitsList />
           </ProtectedRoute>
         }
       />
       <Route
-        path="/tasks/new"
+        path="/visits/new"
         element={
           <ProtectedRoute>
-            <TaskForm />
+            <VisitForm />
           </ProtectedRoute>
         }
       />
       <Route
-        path="/tasks/:id"
+        path="/visits/:id"
         element={
           <ProtectedRoute>
-            <TaskDetail />
+            <VisitDetail />
           </ProtectedRoute>
         }
       />
       <Route
-        path="/tasks/:id/edit"
+        path="/visits/:id/edit"
         element={
           <ProtectedRoute>
-            <TaskForm />
+            <VisitForm />
           </ProtectedRoute>
         }
       />

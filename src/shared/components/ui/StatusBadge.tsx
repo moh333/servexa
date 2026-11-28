@@ -4,10 +4,12 @@ export type DeviceStatusValue =
   | 'active'
   | 'under_maintenance'
   | 'retired'
-  | 'pending'
+  | 'scheduled'
   | 'in_progress'
-  | 'done'
+  | 'completed'
   | 'skipped'
+  | 'expired'
+  | 'cancelled'
   | string;
 
 export interface StatusBadgeProps {
@@ -22,9 +24,11 @@ export function StatusBadge({
   className = '',
 }: StatusBadgeProps) {
   const variant =
-    status === 'active' || status === 'done'
+    status === 'active' || status === 'completed'
       ? 'active'
-      : status === 'under_maintenance' || status === 'in_progress'
+      : status === 'under_maintenance' ||
+          status === 'in_progress' ||
+          status === 'scheduled'
         ? 'maintenance'
         : 'retired';
 
