@@ -374,6 +374,14 @@
   line-height: var(--leading-normal);
 }
 
+.ui-stat-card__hint {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+  line-height: var(--leading-tight);
+  opacity: 0.85;
+}
+
 /* StatusBadge */
 .ui-status-badge {
   display: inline-flex;
@@ -529,7 +537,7 @@
   background-color: var(--color-primary-subtle);
 }
 
-/* Logo (PNG Wordmark) */
+/* Logo (PNG Wordmark & Text Fallback) */
 .ui-logo-img {
   display: block;
   block-size: 28px;
@@ -537,6 +545,20 @@
   max-inline-size: 100%;
   aspect-ratio: 2 / 1;
   object-fit: contain;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.ui-logo-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  line-height: 1;
+  direction: ltr;
+  unicode-bidi: isolate;
   flex-shrink: 0;
   user-select: none;
 }
@@ -549,6 +571,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-block-size: 100vh;
   min-block-size: 100dvh;
   inline-size: 100%;
   background-color: var(--surface-page);
@@ -656,6 +679,7 @@
 .ui-sheet {
   inline-size: 100%;
   max-inline-size: var(--container-max-width);
+  max-block-size: 85vh;
   max-block-size: 85dvh;
   display: flex;
   flex-direction: column;

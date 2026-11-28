@@ -28,6 +28,12 @@ export const ar = {
     sectionTitle: 'ملخص العمليات',
     retry: 'إعادة المحاولة',
     loading: 'جاري التحميل...',
+    zeroHints: {
+      today_visits: 'لا توجد زيارات مجدولة اليوم',
+      contracts_expiring_within_30_days: 'لا توجد عقود تنتهي قريبًا',
+      devices_under_active_contract: 'لا توجد أجهزة تحت عقد نشط',
+      open_corrective_visits: 'لا توجد أعطال مفتوحة',
+    },
   },
 
   customers: {

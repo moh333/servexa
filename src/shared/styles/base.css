@@ -20,6 +20,7 @@ html {
 }
 
 body {
+  min-block-size: 100vh;
   min-block-size: 100dvh;
   background-color: var(--surface-page);
   color: var(--color-text);
@@ -29,6 +30,7 @@ body {
 }
 
 #root {
+  min-block-size: 100vh;
   min-block-size: 100dvh;
   display: flex;
   flex-direction: column;
@@ -37,8 +39,10 @@ body {
 
 /* Mobile-first centered max-width container on desktop */
 .app-shell {
+  flex: 1;
   inline-size: 100%;
   max-inline-size: var(--container-max-width);
+  min-block-size: 100vh;
   min-block-size: 100dvh;
   background-color: var(--surface-page);
   display: flex;

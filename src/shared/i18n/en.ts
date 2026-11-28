@@ -30,6 +30,12 @@ export const en: Dictionary = {
     sectionTitle: 'Operations Overview',
     retry: 'Retry',
     loading: 'Loading...',
+    zeroHints: {
+      today_visits: 'No visits scheduled for today',
+      contracts_expiring_within_30_days: 'No contracts expiring soon',
+      devices_under_active_contract: 'No devices under active contract',
+      open_corrective_visits: 'No open corrective visits',
+    },
   },
 
   customers: {

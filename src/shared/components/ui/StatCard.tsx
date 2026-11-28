@@ -7,6 +7,7 @@ export interface StatCardProps {
   icon: ReactNode;
   label: string;
   value: number | string;
+  hint?: string;
   accent: StatCardAccent;
   onClick?: () => void;
 }
@@ -15,6 +16,7 @@ export function StatCard({
   icon,
   label,
   value,
+  hint,
   accent,
   onClick,
 }: StatCardProps) {
@@ -28,6 +30,7 @@ export function StatCard({
       <div className="ui-stat-card__body">
         <div className="ui-stat-card__value">{value}</div>
         <div className="ui-stat-card__label">{label}</div>
+        {hint ? <div className="ui-stat-card__hint">{hint}</div> : null}
       </div>
     </>
   );

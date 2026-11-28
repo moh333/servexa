@@ -24,6 +24,10 @@ export default defineConfig({
         'brand/servexa-apple-touch-icon-180x180.png',
         'brand/servexa-app-icon-512x512.png',
         'brand/servexa-maskable-512x512.png',
+        'brand/servexa-transparent-light-800x400.png',
+        'brand/servexa-transparent-dark-800x400.png',
+        'brand/servexa-transparent-light-2400x1200.png',
+        'brand/servexa-transparent-dark-2400x1200.png',
       ],
       manifest: {
         name: 'Servexa',

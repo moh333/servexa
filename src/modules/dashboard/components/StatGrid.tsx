@@ -85,6 +85,11 @@ export function StatGrid({
         icon={<ClipboardCheck size={20} strokeWidth={1.75} />}
         value={data.today_visits}
         label={data.labels.today_visits}
+        hint={
+          data.today_visits === 0
+            ? t.dashboard.zeroHints.today_visits
+            : undefined
+        }
         onClick={onOpenTodayVisits}
       />
       <StatCard
@@ -92,6 +97,11 @@ export function StatGrid({
         icon={<ShieldAlert size={20} strokeWidth={1.75} />}
         value={data.contracts_expiring_within_30_days}
         label={data.labels.contracts_expiring_within_30_days}
+        hint={
+          data.contracts_expiring_within_30_days === 0
+            ? t.dashboard.zeroHints.contracts_expiring_within_30_days
+            : undefined
+        }
         onClick={onOpenExpiringContracts}
       />
       <StatCard
@@ -99,6 +109,11 @@ export function StatGrid({
         icon={<Cpu size={20} strokeWidth={1.75} />}
         value={data.devices_under_active_contract}
         label={data.labels.devices_under_active_contract}
+        hint={
+          data.devices_under_active_contract === 0
+            ? t.dashboard.zeroHints.devices_under_active_contract
+            : undefined
+        }
         onClick={onOpenDevices}
       />
       <StatCard
@@ -106,6 +121,11 @@ export function StatGrid({
         icon={<Wrench size={20} strokeWidth={1.75} />}
         value={data.open_corrective_visits}
         label={data.labels.open_corrective_visits}
+        hint={
+          data.open_corrective_visits === 0
+            ? t.dashboard.zeroHints.open_corrective_visits
+            : undefined
+        }
         onClick={onOpenCorrectiveVisits}
       />
     </div>
