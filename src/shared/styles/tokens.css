@@ -128,6 +128,7 @@
   --control-height: 48px;
   --touch-target-min: 44px;
   --container-max-width: 440px;
+  --header-height: 112px;
   --bottom-nav-height: 68px;
 }
 

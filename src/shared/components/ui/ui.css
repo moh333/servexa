@@ -479,14 +479,19 @@
 
 /* BottomNav */
 .ui-bottom-nav {
-  position: sticky;
+  position: fixed;
   inset-block-end: 0;
-  inset-inline: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  inline-size: 100%;
+  max-inline-size: var(--container-max-width);
+  margin-inline: auto;
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
-  min-block-size: var(--bottom-nav-height);
+  block-size: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  min-block-size: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
   padding-block-start: var(--space-1);
   padding-block-end: calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
   padding-inline: var(--space-2);

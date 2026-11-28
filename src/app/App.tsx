@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { BrowserRouter, useLocation } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
 import { AuthProvider } from '../shared/context/AuthContext';
 import { LocaleProvider, useLocale } from '../shared/context/LocaleContext';
@@ -37,16 +37,60 @@ function OfflineBanner() {
   );
 }
 
+function AppShell() {
+  const location = useLocation();
+  const shellRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) {
+      return;
+    }
+
+    shell.removeAttribute('data-scrolled');
+
+    const handleScroll = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      if (target.tagName !== 'MAIN') {
+        return;
+      }
+      if (target.scrollTop > 0) {
+        shell.setAttribute('data-scrolled', 'true');
+      } else {
+        shell.removeAttribute('data-scrolled');
+      }
+    };
+
+    shell.addEventListener('scroll', handleScroll, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      shell.removeEventListener('scroll', handleScroll, {
+        capture: true,
+      });
+    };
+  }, [location.pathname]);
+
+  return (
+    <div ref={shellRef} className="app-shell">
+      <OfflineBanner />
+      <AppRouter />
+    </div>
+  );
+}
+
 export function App() {
   return (
     <ThemeProvider>
       <LocaleProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <AuthProvider>
-            <div className="app-shell">
-              <OfflineBanner />
-              <AppRouter />
-            </div>
+            <AppShell />
           </AuthProvider>
         </BrowserRouter>
       </LocaleProvider>

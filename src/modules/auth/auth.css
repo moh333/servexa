@@ -10,6 +10,7 @@
   padding-inline: var(--space-5);
   gap: var(--space-6);
   min-block-size: 0;
+  overflow-y: auto;
 }
 
 .login-topbar {

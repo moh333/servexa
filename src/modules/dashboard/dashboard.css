@@ -4,19 +4,37 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   min-block-size: 0;
+  overflow: hidden;
 }
 
 .dashboard-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  inline-size: 100%;
+  max-inline-size: var(--container-max-width);
+  margin-inline: auto;
+  z-index: 30;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding-block-start: calc(var(--space-4) + env(safe-area-inset-top, 0px));
-  padding-block-end: var(--space-4);
+  justify-content: center;
+  gap: var(--space-2);
+  block-size: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  min-block-size: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  padding-block-start: env(safe-area-inset-top, 0px);
+  padding-block-end: 0;
   padding-inline: var(--space-5);
   background-color: var(--surface);
   border-block-end: 1px solid var(--border);
+  box-shadow: none;
+  transition: box-shadow 150ms ease;
+}
+
+.app-shell[data-scrolled="true"] .dashboard-header,
+.dashboard-header--scrolled {
+  box-shadow: var(--shadow-sm);
 }
 
 .dashboard-header__top {
@@ -92,10 +110,13 @@
 
 .dashboard-content {
   flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding-block: var(--space-5);
+  padding-block-start: calc(var(--header-height) + env(safe-area-inset-top, 0px) + var(--space-4));
+  padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-4));
   padding-inline: var(--space-5);
 }
 

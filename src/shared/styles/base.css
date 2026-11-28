@@ -20,21 +20,26 @@ html {
 }
 
 body {
+  block-size: 100vh;
+  block-size: 100dvh;
   min-block-size: 100vh;
   min-block-size: 100dvh;
   background-color: var(--surface-page);
   color: var(--color-text);
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow: hidden;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
 #root {
+  block-size: 100vh;
+  block-size: 100dvh;
   min-block-size: 100vh;
   min-block-size: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow: hidden;
 }
 
 /* Mobile-first centered max-width container on desktop */
@@ -42,13 +47,15 @@ body {
   flex: 1;
   inline-size: 100%;
   max-inline-size: var(--container-max-width);
-  min-block-size: 100vh;
-  min-block-size: 100dvh;
+  block-size: 100vh;
+  block-size: 100dvh;
+  min-block-size: 0;
   background-color: var(--surface-page);
   display: flex;
   flex-direction: column;
   position: relative;
   margin-inline: auto;
+  overflow: hidden;
 }
 
 @media (min-width: 520px) {
