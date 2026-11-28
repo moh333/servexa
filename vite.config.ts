@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import pkg from './package.json' with { type: 'json' };
 
 const base = process.env.DEPLOY_TARGET === 'production' ? '/app/' : '/';
 const apiUrl = process.env.DEPLOY_TARGET === 'production'
@@ -10,7 +11,8 @@ const apiUrl = process.env.DEPLOY_TARGET === 'production'
 export default defineConfig({
   base,
   define: {
-     'import.meta.env.VITE_API_URL': JSON.stringify(apiUrl),
+    'import.meta.env.VITE_API_URL': JSON.stringify(apiUrl),
+    __APP_VERSION__: JSON.stringify(pkg.version),
   },
   plugins: [
     react(),
