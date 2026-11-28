@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
-const base = process.env.GITHUB_ACTIONS ? '/servexa/' : '/';
+const base = process.env.DEPLOY_TARGET === 'production' ? '/app/' : '/';
 
 export default defineConfig({
   base,
