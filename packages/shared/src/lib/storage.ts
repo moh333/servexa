@@ -5,6 +5,26 @@ export const TENANT_STORAGE_KEY = 'servexa_tenant';
 export const LOCALE_STORAGE_KEY = 'servexa_locale';
 export const THEME_STORAGE_KEY = 'servexa_theme';
 
+export interface ConfigureStorageOptions {
+  tokenKey?: string;
+  tenantKey?: string;
+}
+
+let activeTokenKey = TOKEN_STORAGE_KEY;
+let activeTenantKey = TENANT_STORAGE_KEY;
+
+export function configureStorage({
+  tokenKey,
+  tenantKey,
+}: ConfigureStorageOptions): void {
+  if (tokenKey) {
+    activeTokenKey = tokenKey;
+  }
+  if (tenantKey) {
+    activeTenantKey = tenantKey;
+  }
+}
+
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 export type AuthEventType = 'unauthorized' | 'bad_tenant';
@@ -25,7 +45,7 @@ export function notifyAuthEvent(event: AuthEventType): void {
 
 export function getToken(): string | null {
   try {
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
+    return localStorage.getItem(activeTokenKey);
   } catch {
     return null;
   }
@@ -33,7 +53,7 @@ export function getToken(): string | null {
 
 export function setToken(token: string): void {
   try {
-    localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    localStorage.setItem(activeTokenKey, token);
   } catch {
     // ignore storage errors
   }
@@ -41,7 +61,7 @@ export function setToken(token: string): void {
 
 export function clearToken(): void {
   try {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(activeTokenKey);
   } catch {
     // ignore storage errors
   }
@@ -49,7 +69,7 @@ export function clearToken(): void {
 
 export function getTenant(): string | null {
   try {
-    const val = localStorage.getItem(TENANT_STORAGE_KEY);
+    const val = localStorage.getItem(activeTenantKey);
     return val && val.trim() ? val.trim() : null;
   } catch {
     return null;
@@ -58,7 +78,7 @@ export function getTenant(): string | null {
 
 export function setTenant(tenant: string): void {
   try {
-    localStorage.setItem(TENANT_STORAGE_KEY, tenant.trim());
+    localStorage.setItem(activeTenantKey, tenant.trim());
   } catch {
     // ignore storage errors
   }
@@ -66,7 +86,7 @@ export function setTenant(tenant: string): void {
 
 export function clearTenant(): void {
   try {
-    localStorage.removeItem(TENANT_STORAGE_KEY);
+    localStorage.removeItem(activeTenantKey);
   } catch {
     // ignore storage errors
   }

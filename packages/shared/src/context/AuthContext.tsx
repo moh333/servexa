@@ -26,7 +26,13 @@ export interface AuthUser {
   role: string;
   role_label: string;
   phone: string | null;
+  employee_code?: string | null;
+  specialization?: string | null;
+  hired_at?: string | null;
   is_active: boolean;
+  password_changed_at?: string | null;
+  can_access_portal?: boolean;
+  can_access_app?: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -53,7 +59,7 @@ interface AuthMeResponse {
 export interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
-  login: (credentials: AuthLoginCredentials) => Promise<void>;
+  login: (credentials: AuthLoginCredentials) => Promise<AuthUser>;
   logout: () => Promise<void>;
   setUser: (user: AuthUser | null) => void;
 }
@@ -115,7 +121,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async ({ tenant, email, password }: AuthLoginCredentials) => {
+    async ({
+      tenant,
+      email,
+      password,
+    }: AuthLoginCredentials): Promise<AuthUser> => {
       const cleanTenant = tenant.trim();
       setTenant(cleanTenant);
 
@@ -136,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setToken(token);
       setUser(loggedInUser);
+      return loggedInUser;
     },
     [],
   );

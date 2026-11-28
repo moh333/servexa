@@ -32,6 +32,7 @@ body {
 }
 
 #root {
+  inline-size: 100%;
   block-size: 100vh;
   block-size: 100dvh;
   min-block-size: 100vh;
@@ -42,7 +43,7 @@ body {
   overflow: hidden;
 }
 
-/* Mobile-first centered max-width container on desktop */
+/* Mobile-first centered max-width container on desktop (used by engineer PWA) */
 .app-shell {
   flex: 1;
   inline-size: 100%;
@@ -55,6 +56,19 @@ body {
   flex-direction: column;
   position: relative;
   margin-inline: auto;
+  overflow: hidden;
+}
+
+.portal-root-shell {
+  flex: 1;
+  inline-size: 100%;
+  block-size: 100vh;
+  block-size: 100dvh;
+  min-block-size: 0;
+  background-color: var(--surface-page);
+  display: flex;
+  flex-direction: column;
+  position: relative;
   overflow: hidden;
 }
 

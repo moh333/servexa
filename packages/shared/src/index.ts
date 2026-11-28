@@ -53,6 +53,7 @@ export {
   clearAllAuth,
   clearTenant,
   clearToken,
+  configureStorage,
   getStoredLocale,
   getStoredTheme,
   getTenant,
@@ -64,8 +65,15 @@ export {
   setToken,
   subscribeAuthEvents,
   type AuthEventType,
+  type ConfigureStorageOptions,
   type ThemeMode,
 } from './lib/storage';
 export { captureTenantFromUrl } from './lib/tenantFromUrl';
 export { useDebounce } from './lib/useDebounce';
-export { useRole, type UseRoleResult } from './lib/useRole';
+export {
+  hasRoleAbility,
+  useRole,
+  type StaffAbility,
+  type StaffRole,
+  type UseRoleResult,
+} from './lib/useRole';

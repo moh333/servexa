@@ -921,3 +921,190 @@
 .ui-icon-toggle--lang {
   line-height: 1;
 }
+
+/* DataTable — sticky header, zebra-free rows, logical properties */
+.ui-datatable-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.ui-datatable-scroll {
+  inline-size: 100%;
+  overflow-x: auto;
+}
+
+.ui-datatable {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.ui-datatable__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  background-color: var(--surface-raised);
+  border-block-end: 1px solid var(--border);
+}
+
+.ui-datatable__th {
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ui-datatable__th-label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+}
+
+.ui-datatable__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 32px;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-2));
+  border-radius: var(--radius-xs);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.ui-datatable__sort-btn:hover {
+  color: var(--color-text);
+  background-color: var(--surface-subtle);
+}
+
+.ui-datatable__sort-btn--active {
+  color: var(--color-primary);
+}
+
+.ui-datatable__sort-icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.75;
+}
+
+.ui-datatable__sort-btn--active .ui-datatable__sort-icon {
+  opacity: 1;
+}
+
+.ui-datatable__row {
+  border-block-end: 1px solid var(--border);
+  background-color: var(--surface);
+  transition: background-color 150ms ease;
+}
+
+.ui-datatable__row:last-child {
+  border-block-end: none;
+}
+
+.ui-datatable__row:hover {
+  background-color: var(--surface-raised);
+}
+
+.ui-datatable__td {
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  vertical-align: middle;
+}
+
+.ui-datatable__cell--start {
+  text-align: start;
+}
+
+.ui-datatable__cell--center {
+  text-align: center;
+}
+
+.ui-datatable__cell--end {
+  text-align: end;
+}
+
+.ui-datatable__skeleton {
+  inline-size: 75%;
+  block-size: 16px;
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-subtle);
+  animation: servexa-pulse 1.4s ease-in-out infinite;
+}
+
+.ui-datatable__empty-cell {
+  padding-block: var(--space-8);
+  padding-inline: var(--space-5);
+  text-align: center;
+}
+
+.ui-datatable__empty-default {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.ui-datatable__pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  background-color: var(--surface-raised);
+  border-block-start: 1px solid var(--border);
+}
+
+.ui-datatable__page-info {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.ui-datatable__page-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ui-datatable__page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: var(--touch-target-min);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.ui-datatable__page-btn:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.ui-datatable__page-btn:disabled {
+  opacity: 0.5;
+}

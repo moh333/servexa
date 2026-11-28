@@ -1,0 +1,178 @@
+import { useEffect, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  Card,
+  SplashScreen,
+  useAuthContext,
+  useLocale,
+  useRole,
+  type StaffAbility,
+} from '@servexa/shared';
+import { PortalLogin } from '../modules/auth/PortalLogin';
+import { UsersList } from '../modules/users';
+import { PortalChangePassword, PortalProfile } from './PortalProfile';
+import { PortalShell } from './PortalShell';
+
+function PortalSectionPlaceholder({ title }: { title: string }) {
+  const { t } = useLocale();
+  return (
+    <div className="portal-users-screen">
+      <header className="portal-page-header">
+        <div>
+          <h1 className="portal-page-header__title">{title}</h1>
+        </div>
+      </header>
+      <Card>
+        <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
+          {t.portal.placeholders.comingSoonDesc}
+        </p>
+      </Card>
+    </div>
+  );
+}
+
+export function PortalProtectedRoute({
+  children,
+  ability,
+}: {
+  children: ReactNode;
+  ability?: StaffAbility;
+}) {
+  const { user, loading, logout } = useAuthContext();
+  const { t } = useLocale();
+  const { canAccessPortal, can } = useRole();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!loading && user && !canAccessPortal) {
+      void logout();
+    }
+  }, [loading, user, canAccessPortal, logout]);
+
+  if (loading) {
+    return <SplashScreen label={t.dashboard.loading} />;
+  }
+
+  if (!user) {
+    const intendedDestination = `${location.pathname}${location.search}`;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: intendedDestination }}
+      />
+    );
+  }
+
+  if (!canAccessPortal) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ portalDenied: true }}
+      />
+    );
+  }
+
+  if (ability && !can(ability)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <PortalShell>{children}</PortalShell>;
+}
+
+export function PortalRouter() {
+  const { loading } = useAuthContext();
+  const { t } = useLocale();
+
+  if (loading) {
+    return <SplashScreen label={t.dashboard.loading} />;
+  }
+
+  return (
+    <Routes>
+      <Route path="/login" element={<PortalLogin />} />
+      <Route
+        path="/"
+        element={
+          <PortalProtectedRoute>
+            <PortalSectionPlaceholder title={t.portal.nav.dashboard} />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/customers"
+        element={
+          <PortalProtectedRoute ability="manage_customers">
+            <PortalSectionPlaceholder title={t.portal.nav.customers} />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/contracts"
+        element={
+          <PortalProtectedRoute ability="manage_contracts">
+            <PortalSectionPlaceholder title={t.portal.nav.contracts} />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/devices"
+        element={
+          <PortalProtectedRoute ability="manage_devices">
+            <PortalSectionPlaceholder title={t.portal.nav.devices} />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/visits"
+        element={
+          <PortalProtectedRoute ability="view_all_visits">
+            <PortalSectionPlaceholder title={t.portal.nav.visits} />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/warranties"
+        element={
+          <PortalProtectedRoute ability="view_reports">
+            <PortalSectionPlaceholder title={t.portal.nav.warranties} />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/users"
+        element={
+          <PortalProtectedRoute ability="manage_users">
+            <UsersList />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <PortalProtectedRoute ability="manage_settings">
+            <PortalSectionPlaceholder title={t.portal.nav.settings} />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile"
+        element={
+          <PortalProtectedRoute>
+            <PortalProfile />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile/password"
+        element={
+          <PortalProtectedRoute>
+            <PortalChangePassword />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
