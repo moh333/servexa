@@ -11,6 +11,7 @@ import {
   Globe,
   Home,
   Info,
+  KeyRound,
   LogOut,
   MoreHorizontal,
   Palette,
@@ -151,6 +152,22 @@ export function More() {
                   <User size={20} strokeWidth={1.75} />
                 </span>
                 <span className="more-row__label">{t.more.profile}</span>
+              </span>
+              <span className="more-row__trail">
+                <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="more-row"
+              onClick={() => navigate('/more/password')}
+            >
+              <span className="more-row__lead">
+                <span className="more-row__icon" aria-hidden="true">
+                  <KeyRound size={20} strokeWidth={1.75} />
+                </span>
+                <span className="more-row__label">{t.more.changePassword}</span>
               </span>
               <span className="more-row__trail">
                 <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />

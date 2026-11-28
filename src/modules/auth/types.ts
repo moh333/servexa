@@ -18,6 +18,17 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface UpdateProfilePayload {
+  name: string;
+  phone: string | null;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
 export interface LoginResponse {
   data: {
     token: string;
@@ -28,6 +39,11 @@ export interface LoginResponse {
 
 export interface MeResponse {
   data: User;
+  meta?: ApiMeta;
+}
+
+export interface ChangePasswordResponse {
+  message?: string;
   meta?: ApiMeta;
 }
 

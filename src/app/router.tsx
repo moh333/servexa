@@ -19,6 +19,7 @@ import {
 } from '../modules/devices';
 import {
   About,
+  ChangePassword,
   More,
   Privacy,
   Profile,
@@ -224,6 +225,14 @@ export function AppRouter() {
         element={
           <ProtectedRoute>
             <Profile />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/more/password"
+        element={
+          <ProtectedRoute>
+            <ChangePassword />
           </ProtectedRoute>
         }
       />
