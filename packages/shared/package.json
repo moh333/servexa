@@ -1,0 +1,14 @@
+{
+  "name": "@servexa/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/styles/tokens.css": "./src/styles/tokens.css",
+    "./src/styles/base.css": "./src/styles/base.css"
+  },
+  "scripts": {
+    "lint": "oxlint src"
+  }
+}

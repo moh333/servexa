@@ -1,0 +1,112 @@
+import { useNavigate } from 'react-router-dom';
+import {
+  ClipboardCheck,
+  Cpu,
+  Home,
+  MoreHorizontal,
+  ShieldAlert,
+} from 'lucide-react';
+import { useAuth } from '../../auth';
+import {
+  Avatar,
+  BottomNav,
+  LanguageToggle,
+  Logo,
+  ThemeToggle,
+  type BottomNavProps,
+} from '@servexa/shared';
+import { useLocale } from '@servexa/shared';
+import { StatGrid } from '../components/StatGrid';
+import { useDashboard } from '../hooks/useDashboard';
+import '../dashboard.css';
+
+export function Dashboard() {
+  const { user } = useAuth();
+  const { t } = useLocale();
+  const navigate = useNavigate();
+  const { data, loading, error, retry } = useDashboard();
+
+  const navItems: BottomNavProps['items'] = [
+    {
+      key: 'home',
+      label: t.nav.home,
+      icon: <Home size={24} strokeWidth={1.75} />,
+      active: true,
+      onSelect: () => navigate('/'),
+    },
+    {
+      key: 'visits',
+      label: t.nav.visits,
+      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
+      active: false,
+      onSelect: () => navigate('/visits'),
+    },
+    {
+      key: 'devices',
+      label: t.nav.devices,
+      icon: <Cpu size={24} strokeWidth={1.75} />,
+      active: false,
+      onSelect: () => navigate('/devices'),
+    },
+    {
+      key: 'warranties',
+      label: t.nav.warranties,
+      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
+      active: false,
+      onSelect: () => navigate('/warranties'),
+    },
+    {
+      key: 'more',
+      label: t.nav.more,
+      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
+      active: false,
+      onSelect: () => navigate('/more'),
+    },
+  ];
+
+  return (
+    <div className="dashboard-screen">
+      <header className="dashboard-header">
+        <div className="dashboard-header__top">
+          <div className="dashboard-header__brand">
+            <Logo height={28} loading="lazy" />
+          </div>
+          <div className="dashboard-header__actions">
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
+        </div>
+
+        <div className="dashboard-header__user-bar">
+          <div className="dashboard-user">
+            <Avatar name={user?.name ?? ''} size="md" />
+            <div className="dashboard-user__meta">
+              <h1 className="dashboard-user__greeting">
+                {t.dashboard.greetingPrefix} {user?.name}
+              </h1>
+              {user?.role_label ? (
+                <span className="dashboard-user__role">{user.role_label}</span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="dashboard-content">
+        <h2 className="dashboard-section-title">{t.dashboard.sectionTitle}</h2>
+        <StatGrid
+          data={data}
+          loading={loading}
+          error={error}
+          onRetry={retry}
+          onOpenTodayVisits={() => navigate('/visits')}
+          onOpenExpiringContracts={() => navigate('/warranties')}
+          onOpenDevices={() => navigate('/devices')}
+          onOpenCorrectiveVisits={() => navigate('/visits?type=corrective')}
+        />
+      </main>
+
+      <BottomNav items={navItems} ariaLabel={t.nav.ariaLabel} />
+    </div>
+  );
+}
