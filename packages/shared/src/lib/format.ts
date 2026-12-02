@@ -72,3 +72,36 @@ export function selectPlural(
   const template = category === 'zero' ? forms.other : forms[category];
   return interpolate(template, { n: formatNumber(count, locale) });
 }
+
+export function formatTime(
+  value: string | null | undefined,
+  locale: Locale,
+): string {
+  if (!value) {
+    return '';
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  try {
+    return new Intl.DateTimeFormat(localeTag(locale), {
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+  } catch {
+    return value;
+  }
+}
+
+export function formatDateTime(
+  value: string | null | undefined,
+  locale: Locale,
+): string {
+  if (!value) {
+    return '';
+  }
+  return `${formatDate(value, locale)} ${formatTime(value, locale)}`;
+}

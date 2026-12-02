@@ -27,6 +27,20 @@ export {
 } from './i18n';
 export { APP_VERSION } from './lib/appVersion';
 export {
+  isoToLocalDateKey,
+  isoToLocalDateTime,
+  localDateTimeToIso,
+  parseLocalDateKey,
+  toLocalDateKey,
+  viewerTimezone,
+} from './lib/datetime';
+export {
+  ENGINEER_COLOR_COUNT,
+  engineerColorSlot,
+  engineerColorVar,
+  engineerInitials,
+} from './lib/engineerColor';
+export {
   COVERAGE_TYPES,
   formatCoverage,
   type CoverageFields,
@@ -45,7 +59,9 @@ export {
 } from './lib/client';
 export {
   formatDate,
+  formatDateTime,
   formatNumber,
+  formatTime,
   interpolate,
   localeTag,
   selectPlural,

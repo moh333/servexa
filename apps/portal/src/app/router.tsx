@@ -13,6 +13,13 @@ import { ContractDetail, ContractsList } from '../modules/contracts';
 import { CustomerDetail, CustomersList } from '../modules/customers';
 import { DeviceDetail, DevicesList } from '../modules/devices';
 import { UsersList } from '../modules/users';
+import {
+  BulkSchedule,
+  VisitBoard,
+  VisitCalendar,
+  VisitDetail,
+  VisitsList,
+} from '../modules/visits';
 import { PortalChangePassword, PortalProfile } from './PortalProfile';
 import { PortalShell } from './PortalShell';
 
@@ -155,7 +162,39 @@ export function PortalRouter() {
         path="/visits"
         element={
           <PortalProtectedRoute ability="view_all_visits">
-            <PortalSectionPlaceholder title={t.portal.nav.visits} />
+            <VisitsList />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/visits/board"
+        element={
+          <PortalProtectedRoute ability="view_all_visits">
+            <VisitBoard />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/visits/calendar"
+        element={
+          <PortalProtectedRoute ability="view_all_visits">
+            <VisitCalendar />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/visits/schedule"
+        element={
+          <PortalProtectedRoute ability="schedule_visits">
+            <BulkSchedule />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/visits/:id"
+        element={
+          <PortalProtectedRoute ability="view_all_visits">
+            <VisitDetail />
           </PortalProtectedRoute>
         }
       />
