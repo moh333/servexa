@@ -27,6 +27,12 @@ export {
 } from './i18n';
 export { APP_VERSION } from './lib/appVersion';
 export {
+  COVERAGE_TYPES,
+  formatCoverage,
+  type CoverageFields,
+  type CoverageType,
+} from './lib/coverage';
+export {
   apiError,
   client,
   configureClient,

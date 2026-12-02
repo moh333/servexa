@@ -9,6 +9,9 @@ import {
   type StaffAbility,
 } from '@servexa/shared';
 import { PortalLogin } from '../modules/auth/PortalLogin';
+import { ContractDetail, ContractsList } from '../modules/contracts';
+import { CustomerDetail, CustomersList } from '../modules/customers';
+import { DeviceDetail, DevicesList } from '../modules/devices';
 import { UsersList } from '../modules/users';
 import { PortalChangePassword, PortalProfile } from './PortalProfile';
 import { PortalShell } from './PortalShell';
@@ -104,7 +107,15 @@ export function PortalRouter() {
         path="/customers"
         element={
           <PortalProtectedRoute ability="manage_customers">
-            <PortalSectionPlaceholder title={t.portal.nav.customers} />
+            <CustomersList />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/customers/:id"
+        element={
+          <PortalProtectedRoute ability="manage_customers">
+            <CustomerDetail />
           </PortalProtectedRoute>
         }
       />
@@ -112,7 +123,15 @@ export function PortalRouter() {
         path="/contracts"
         element={
           <PortalProtectedRoute ability="manage_contracts">
-            <PortalSectionPlaceholder title={t.portal.nav.contracts} />
+            <ContractsList />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/contracts/:id"
+        element={
+          <PortalProtectedRoute ability="manage_contracts">
+            <ContractDetail />
           </PortalProtectedRoute>
         }
       />
@@ -120,7 +139,15 @@ export function PortalRouter() {
         path="/devices"
         element={
           <PortalProtectedRoute ability="manage_devices">
-            <PortalSectionPlaceholder title={t.portal.nav.devices} />
+            <DevicesList />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/devices/:id"
+        element={
+          <PortalProtectedRoute ability="manage_devices">
+            <DeviceDetail />
           </PortalProtectedRoute>
         }
       />

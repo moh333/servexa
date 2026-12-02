@@ -14,11 +14,13 @@ import {
 import {
   BottomNav,
   Button,
+  COVERAGE_TYPES,
   Card,
   LanguageToggle,
   Logo,
   ThemeToggle,
   type BottomNavProps,
+  type CoverageType,
 } from '@servexa/shared';
 import { useLocale } from '@servexa/shared';
 import { useDebounce } from '@servexa/shared';
@@ -50,6 +52,10 @@ export function ContractsList() {
       ? paramStatus
       : '';
   });
+  const [coverageType, setCoverageType] = useState<CoverageType | ''>(() => {
+    const paramCoverageType = searchParams.get('coverage_type');
+    return COVERAGE_TYPES.find((type) => type === paramCoverageType) ?? '';
+  });
   const [expiringWithin, setExpiringWithin] = useState<string>(
     () => searchParams.get('expiring_within') ?? '',
   );
@@ -68,6 +74,7 @@ export function ContractsList() {
   } = useContracts({
     customer_id: customerId,
     status,
+    coverage_type: coverageType,
     expiring_within: expiringWithin,
     search: debouncedSearch,
   });
@@ -76,6 +83,7 @@ export function ContractsList() {
     setSearchInput('');
     setCustomerId('');
     setStatus('');
+    setCoverageType('');
     setExpiringWithin('');
   };
 
@@ -143,11 +151,13 @@ export function ContractsList() {
           search={searchInput}
           customerId={customerId}
           status={status}
+          coverageType={coverageType}
           expiringWithin={expiringWithin}
           customers={customers}
           onSearchChange={setSearchInput}
           onCustomerChange={setCustomerId}
           onStatusChange={setStatus}
+          onCoverageTypeChange={setCoverageType}
           onExpiringWithinChange={setExpiringWithin}
           onClearAll={handleClearAll}
         />

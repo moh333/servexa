@@ -1,6 +1,6 @@
 import { Building2, Calendar, Cpu, FileText } from 'lucide-react';
 import { StatusBadge, WarrantyBadge } from '@servexa/shared';
-import { useLocale } from '@servexa/shared';
+import { formatCoverage, useLocale } from '@servexa/shared';
 import { formatDate, formatNumber, interpolate } from '@servexa/shared';
 import type { Contract } from '../types';
 import '../../devices/devices.css';
@@ -23,7 +23,7 @@ export function ContractCard({ contract, onSelect }: ContractCardProps) {
       <div className="device-card__header">
         <div className="device-card__title-wrap">
           <span className="device-card__name">{contract.reference}</span>
-          <span className="device-card__serial">{contract.coverage_basis}</span>
+          <span className="device-card__serial">{formatCoverage(contract)}</span>
         </div>
         <StatusBadge status={contract.status} label={contract.status_label} />
       </div>

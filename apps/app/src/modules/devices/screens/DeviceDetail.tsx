@@ -25,7 +25,7 @@ import {
   WarrantyBadge,
   type BottomNavProps,
 } from '@servexa/shared';
-import { useLocale } from '@servexa/shared';
+import { formatCoverage, useLocale } from '@servexa/shared';
 import { useDevice } from '../hooks/useDevice';
 import { useDeviceMutations } from '../hooks/useDeviceMutations';
 import '../devices.css';
@@ -195,7 +195,7 @@ export function DeviceDetail() {
                     >
                       <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
                       <span>
-                        {device.active_contract.reference} ({device.active_contract.coverage_basis})
+                        {device.active_contract.reference} ({formatCoverage(device.active_contract)})
                       </span>
                     </Link>
                   ) : (

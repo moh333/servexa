@@ -298,12 +298,23 @@ export function ContractDetail() {
 
               <div className="device-detail-row">
                 <span className="device-detail-row__label">
-                  {t.contracts.fields.coverageBasis}
+                  {t.contracts.fields.coverageType}
                 </span>
                 <span className="device-detail-row__value">
-                  {contract.coverage_basis}
+                  {contract.coverage_type_label}
                 </span>
               </div>
+
+              {contract.coverage_type === 'certificate' ? (
+                <div className="device-detail-row">
+                  <span className="device-detail-row__label">
+                    {t.contracts.fields.certificateNumber}
+                  </span>
+                  <span className="device-detail-row__value">
+                    {contract.certificate_number}
+                  </span>
+                </div>
+              ) : null}
 
               <div className="device-detail-row">
                 <span className="device-detail-row__label">

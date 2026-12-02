@@ -1,3 +1,4 @@
+import type { CoverageType } from '@servexa/shared';
 import type { ApiMeta } from '@servexa/shared';
 
 export type ContractStatus = 'active' | 'expired' | 'cancelled';
@@ -25,7 +26,9 @@ export interface Contract {
   customer_id: number;
   customer: ContractCustomerSummary | null;
   reference: string;
-  coverage_basis: string;
+  coverage_type: CoverageType;
+  coverage_type_label: string;
+  certificate_number: string | null;
   starts_at: string;
   ends_at: string;
   warranty_days_remaining?: number | null;
@@ -65,7 +68,8 @@ export interface ContractDevicesResponse {
 export interface ContractPayload {
   customer_id: number;
   reference: string;
-  coverage_basis: string;
+  coverage_type: CoverageType;
+  certificate_number: string | null;
   starts_at: string;
   ends_at: string;
   value?: number | string | null;

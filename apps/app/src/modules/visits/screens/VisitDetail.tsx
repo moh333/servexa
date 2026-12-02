@@ -30,7 +30,7 @@ import {
   ThemeToggle,
   type BottomNavProps,
 } from '@servexa/shared';
-import { useLocale } from '@servexa/shared';
+import { formatCoverage, useLocale } from '@servexa/shared';
 import { useRole } from '@servexa/shared';
 import { TransitionButtons } from '../components/TransitionButtons';
 import {
@@ -305,7 +305,7 @@ export function VisitDetail() {
                         aria-hidden="true"
                       />
                       <span>
-                        {visit.contract.reference} ({visit.contract.coverage_basis})
+                        {visit.contract.reference} ({formatCoverage(visit.contract)})
                       </span>
                     </Link>
                   ) : (

@@ -3,8 +3,10 @@ import { Building2, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   BottomSheet,
   Button,
+  COVERAGE_TYPES,
   Input,
   Select,
+  type CoverageType,
 } from '@servexa/shared';
 import { useLocale } from '@servexa/shared';
 import { formatNumber } from '@servexa/shared';
@@ -22,11 +24,13 @@ export interface ContractFiltersProps {
   search: string;
   customerId: string;
   status: ContractStatus | '';
+  coverageType: CoverageType | '';
   expiringWithin: string;
   customers: CustomerOption[];
   onSearchChange: (value: string) => void;
   onCustomerChange: (value: string) => void;
   onStatusChange: (value: ContractStatus | '') => void;
+  onCoverageTypeChange: (value: CoverageType | '') => void;
   onExpiringWithinChange: (value: string) => void;
   onClearAll: () => void;
 }
@@ -35,11 +39,13 @@ export function ContractFilters({
   search,
   customerId,
   status,
+  coverageType,
   expiringWithin,
   customers,
   onSearchChange,
   onCustomerChange,
   onStatusChange,
+  onCoverageTypeChange,
   onExpiringWithinChange,
   onClearAll,
 }: ContractFiltersProps) {
@@ -48,11 +54,15 @@ export function ContractFilters({
 
   const [draftCustomerId, setDraftCustomerId] = useState<string>(customerId);
   const [draftStatus, setDraftStatus] = useState<ContractStatus | ''>(status);
+  const [draftCoverageType, setDraftCoverageType] = useState<
+    CoverageType | ''
+  >(coverageType);
   const [draftExpiring, setDraftExpiring] = useState<string>(expiringWithin);
 
   const handleOpenSheet = () => {
     setDraftCustomerId(customerId);
     setDraftStatus(status);
+    setDraftCoverageType(coverageType);
     setDraftExpiring(expiringWithin);
     setSheetOpen(true);
   };
@@ -60,6 +70,7 @@ export function ContractFilters({
   const handleApplySheet = () => {
     onCustomerChange(draftCustomerId);
     onStatusChange(draftStatus);
+    onCoverageTypeChange(draftCoverageType);
     onExpiringWithinChange(draftExpiring);
     setSheetOpen(false);
   };
@@ -67,9 +78,11 @@ export function ContractFilters({
   const handleResetSheet = () => {
     setDraftCustomerId('');
     setDraftStatus('');
+    setDraftCoverageType('');
     setDraftExpiring('');
     onCustomerChange('');
     onStatusChange('');
+    onCoverageTypeChange('');
     onExpiringWithinChange('');
     setSheetOpen(false);
   };
@@ -81,6 +94,7 @@ export function ContractFilters({
   const activeSheetCount =
     (customerId ? 1 : 0) +
     (status ? 1 : 0) +
+    (coverageType ? 1 : 0) +
     (expiringWithin ? 1 : 0);
 
   const hasAnyActive = activeSheetCount > 0 || Boolean(search.trim());
@@ -118,6 +132,17 @@ export function ContractFilters({
             onClick={() => onStatusChange('')}
           >
             <span>{t.contracts.statuses[status]}</span>
+            <X size={14} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        ) : null}
+
+        {coverageType ? (
+          <button
+            type="button"
+            className="ui-filter-tag"
+            onClick={() => onCoverageTypeChange('')}
+          >
+            <span>{t.contracts.coverageTypes[coverageType]}</span>
             <X size={14} strokeWidth={1.75} aria-hidden="true" />
           </button>
         ) : null}
@@ -207,6 +232,40 @@ export function ContractFilters({
                   aria-pressed={isActive}
                 >
                   <span>{t.contracts.statuses[st]}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="ui-sheet-section">
+          <span className="ui-sheet-section__label">
+            {t.contracts.filterCoverageType}
+          </span>
+          <div
+            className="ui-sheet-pills"
+            role="group"
+            aria-label={t.contracts.filterCoverageType}
+          >
+            <button
+              type="button"
+              className={`device-filter-chip ${draftCoverageType === '' ? 'device-filter-chip--active' : ''}`.trim()}
+              onClick={() => setDraftCoverageType('')}
+              aria-pressed={draftCoverageType === ''}
+            >
+              <span>{t.contracts.allCoverageTypes}</span>
+            </button>
+            {COVERAGE_TYPES.map((type) => {
+              const isActive = draftCoverageType === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  className={`device-filter-chip ${isActive ? 'device-filter-chip--active' : ''}`.trim()}
+                  onClick={() => setDraftCoverageType(isActive ? '' : type)}
+                  aria-pressed={isActive}
+                >
+                  <span>{t.contracts.coverageTypes[type]}</span>
                 </button>
               );
             })}

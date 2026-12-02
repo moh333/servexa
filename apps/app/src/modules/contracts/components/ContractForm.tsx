@@ -13,10 +13,12 @@ import {
 } from 'lucide-react';
 import {
   Button,
+  COVERAGE_TYPES,
   Card,
   Input,
   Select,
   Spinner,
+  type CoverageType,
 } from '@servexa/shared';
 import { useLocale } from '@servexa/shared';
 import type { ParsedApiError } from '@servexa/shared';
@@ -41,7 +43,8 @@ const STATUS_VALUES: readonly ContractStatus[] = [
 const KNOWN_FORM_FIELDS = new Set([
   'customer_id',
   'reference',
-  'coverage_basis',
+  'coverage_type',
+  'certificate_number',
   'starts_at',
   'ends_at',
   'value',
@@ -80,9 +83,20 @@ export function ContractForm({
   const [reference, setReference] = useState<string>(
     () => initialContract?.reference ?? '',
   );
-  const [coverageBasis, setCoverageBasis] = useState<string>(
-    () => initialContract?.coverage_basis ?? '',
+  const [coverageType, setCoverageType] = useState<CoverageType | ''>(
+    () => initialContract?.coverage_type ?? '',
   );
+  const [certificateNumber, setCertificateNumber] = useState<string>(
+    () => initialContract?.certificate_number ?? '',
+  );
+
+  const handleCoverageTypeChange = (nextType: CoverageType | '') => {
+    setCoverageType(nextType);
+    // The API rejects a certificate number on any other coverage type
+    if (nextType !== 'certificate') {
+      setCertificateNumber('');
+    }
+  };
   const [startsAt, setStartsAt] = useState<string>(
     () => initialContract?.starts_at ?? '',
   );
@@ -188,7 +202,9 @@ export function ContractForm({
     await onSubmit({
       customer_id: resolvedCustomerId,
       reference: reference.trim(),
-      coverage_basis: coverageBasis.trim(),
+      coverage_type: coverageType as CoverageType,
+      certificate_number:
+        coverageType === 'certificate' ? certificateNumber.trim() : null,
       starts_at: startsAt,
       ends_at: endsAt,
       value: value.trim() ? Number(value.trim()) : null,
@@ -255,16 +271,38 @@ export function ContractForm({
           required
         />
 
-        <Input
-          label={t.contracts.fields.coverageBasis}
-          placeholder={t.contracts.fields.coverageBasisPlaceholder}
-          value={coverageBasis}
-          onChange={(e) => setCoverageBasis(e.target.value)}
+        <Select
+          label={t.contracts.fields.coverageType}
+          value={coverageType}
+          onChange={(e) =>
+            handleCoverageTypeChange(e.target.value as CoverageType | '')
+          }
           leadingIcon={<ShieldCheck size={20} strokeWidth={1.75} />}
-          error={fieldError('coverage_basis')}
+          error={fieldError('coverage_type')}
           disabled={saving}
           required
-        />
+        >
+          <option value="">{t.contracts.fields.selectCoverageType}</option>
+          {COVERAGE_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t.contracts.coverageTypes[type]}
+            </option>
+          ))}
+        </Select>
+
+        {coverageType === 'certificate' ? (
+          <Input
+            label={t.contracts.fields.certificateNumber}
+            placeholder={t.contracts.fields.certificateNumberPlaceholder}
+            value={certificateNumber}
+            onChange={(e) => setCertificateNumber(e.target.value)}
+            leadingIcon={<FileText size={20} strokeWidth={1.75} />}
+            error={fieldError('certificate_number')}
+            dir="ltr"
+            disabled={saving}
+            required
+          />
+        ) : null}
 
         <Input
           label={t.contracts.fields.startsAt}

@@ -1,3 +1,4 @@
+import type { CoverageType } from '@servexa/shared';
 import type { ApiMeta } from '@servexa/shared';
 
 export type DeviceCategory =
@@ -30,7 +31,9 @@ export interface CustomerOption {
 export interface ActiveContractSummary {
   id: number;
   reference: string;
-  coverage_basis: string;
+  coverage_type: CoverageType;
+  coverage_type_label: string;
+  certificate_number: string | null;
   starts_at: string;
   ends_at: string;
   coverage_notes?: string | null;

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Building2, Calendar, FileText } from 'lucide-react';
-import { useLocale } from '@servexa/shared';
+import { formatCoverage, useLocale } from '@servexa/shared';
 import { formatDate, selectPlural } from '@servexa/shared';
 import type { WarrantyDevice, WarrantyUrgencyTone } from '../types';
 import '../warranties.css';
@@ -71,7 +71,7 @@ export function WarrantyRow({ device, onSelect }: WarrantyRowProps) {
               <span className="warranty-row__contract-ref">
                 {device.active_contract.reference}
               </span>
-              <span>({device.active_contract.coverage_basis})</span>
+              <span>({formatCoverage(device.active_contract)})</span>
             </Link>
           ) : null}
 

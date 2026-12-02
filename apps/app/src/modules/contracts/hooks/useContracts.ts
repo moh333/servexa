@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useLocale } from '@servexa/shared';
+import { useLocale, type CoverageType } from '@servexa/shared';
 import { apiError } from '@servexa/shared';
 import { listCustomersDropdown } from '../../devices/api/devices.api';
 import type { CustomerOption } from '../../devices/types';
@@ -9,6 +9,7 @@ import type { Contract, ContractStatus } from '../types';
 export interface UseContractsParams {
   customer_id: string;
   status: ContractStatus | '';
+  coverage_type: CoverageType | '';
   expiring_within: string;
   search: string;
 }
@@ -27,6 +28,7 @@ export interface UseContractsResult {
 export function useContracts({
   customer_id,
   status,
+  coverage_type,
   expiring_within,
   search,
 }: UseContractsParams): UseContractsResult {
@@ -64,6 +66,7 @@ export function useContracts({
     listContracts({
       customer_id,
       status,
+      coverage_type,
       expiring_within,
       search,
       page: 1,
@@ -93,6 +96,7 @@ export function useContracts({
   }, [
     customer_id,
     status,
+    coverage_type,
     expiring_within,
     search,
     locale,
@@ -111,6 +115,7 @@ export function useContracts({
     listContracts({
       customer_id,
       status,
+      coverage_type,
       expiring_within,
       search,
       page: nextPage,
@@ -137,6 +142,7 @@ export function useContracts({
     lastPage,
     customer_id,
     status,
+    coverage_type,
     expiring_within,
     search,
     t.errors.contractsLoadFailed,

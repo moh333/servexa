@@ -1,4 +1,4 @@
-import { client } from '@servexa/shared';
+import { client, type CoverageType } from '@servexa/shared';
 import type {
   Contract,
   ContractDeviceSummary,
@@ -12,6 +12,7 @@ import type {
 export interface ListContractsParams {
   customer_id?: number | string;
   status?: ContractStatus | '';
+  coverage_type?: CoverageType | '';
   expiring_within?: number | string;
   search?: string;
   page?: number;
@@ -31,6 +32,9 @@ export async function listContracts(
   }
   if (params.status) {
     query.status = params.status;
+  }
+  if (params.coverage_type) {
+    query.coverage_type = params.coverage_type;
   }
   if (
     params.expiring_within !== undefined &&
