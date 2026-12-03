@@ -12,6 +12,7 @@ import { PortalLogin } from '../modules/auth/PortalLogin';
 import { ContractDetail, ContractsList } from '../modules/contracts';
 import { CustomerDetail, CustomersList } from '../modules/customers';
 import { PortalDashboard } from '../modules/dashboard';
+import { SettingsScreen } from '../modules/settings';
 import { DeviceDetail, DevicesList } from '../modules/devices';
 import { UsersList } from '../modules/users';
 import {
@@ -220,7 +221,7 @@ export function PortalRouter() {
         path="/settings"
         element={
           <PortalProtectedRoute ability="manage_settings">
-            <PortalSectionPlaceholder title={t.portal.nav.settings} />
+            <SettingsScreen />
           </PortalProtectedRoute>
         }
       />

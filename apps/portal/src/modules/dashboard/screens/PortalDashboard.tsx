@@ -105,6 +105,7 @@ export function PortalDashboard() {
         attention={attention}
         attentionError={attentionError}
         date={meta.today}
+        alertDays={meta.contract_alert_days}
       />
       <ActivityBand activity={data.activity} weeks={data.trend.weeks} />
     </div>

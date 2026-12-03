@@ -6,6 +6,7 @@ import {
   formatDate,
   formatNumber,
   interpolate,
+  selectPlural,
   useLocale,
 } from '@servexa/shared';
 import { shiftDateKey } from '../../visits/utils';
@@ -96,10 +97,12 @@ interface AttentionBandProps {
   attentionError: string | null;
   /** The application's today, YYYY-MM-DD. */
   date: string;
+  /** The tenant's contract alert window, in days. */
+  alertDays: number;
 }
 
 /** Ordered by urgency: overdue visits, lapsed contracts, expiring, uncovered. */
-export function AttentionBand({ atRisk, attention, attentionError, date }: AttentionBandProps) {
+export function AttentionBand({ atRisk, attention, attentionError, date, alertDays }: AttentionBandProps) {
   const { locale, t } = useLocale();
   const ta = t.portal.dashboard.attention;
   const n = (value: number) => formatNumber(value, locale);
@@ -159,12 +162,12 @@ export function AttentionBand({ atRisk, attention, attentionError, date }: Atten
         />
         <AttentionCard
           icon={<Clock size={20} strokeWidth={1.75} />}
-          title={ta.expiring.title}
+          title={selectPlural(ta.expiring.title, alertDays, locale)}
           hint={ta.expiring.hint}
           count={atRisk.contracts_expiring_30}
           tone="warning"
           listError={attentionError}
-          viewAllTo="/contracts?expiring_within=30"
+          viewAllTo={`/contracts?expiring_within=${alertDays}`}
           items={(attention?.contracts_expiring_30 ?? []).map((contract) =>
             contractItem(
               contract,

@@ -27,12 +27,13 @@ import {
 } from '@servexa/shared';
 import { VisitsNav } from '../components/VisitsNav';
 import { useEngineers } from '../hooks/useEngineers';
+import { useTenantSettings } from '../../settings';
 import { useVisitCalendar } from '../hooks/useVisitCalendar';
 import type { ScheduleVisit } from '../types';
 import '../visits.css';
 
-/** Weeks start on Saturday in Arabic (Egypt) and on Sunday in English. */
-function weekStartDay(locale: Locale): number {
+/** Until the tenant's setting loads: Saturday in Arabic (Egypt), Sunday in English. */
+function defaultWeekStart(locale: Locale): number {
   return locale === 'ar' ? 6 : 0;
 }
 
@@ -43,9 +44,10 @@ interface MonthGrid {
 }
 
 /** Whole weeks covering the month: at most 42 days, inside the API's 62. */
-function buildMonthGrid(year: number, month: number, locale: Locale): MonthGrid {
+/** weekStart: the first day of the week, 0 = Sunday. */
+function buildMonthGrid(year: number, month: number, weekStart: number): MonthGrid {
   const first = new Date(year, month, 1);
-  const offset = (first.getDay() - weekStartDay(locale) + 7) % 7;
+  const offset = (first.getDay() - weekStart + 7) % 7;
   const start = new Date(year, month, 1 - offset);
   const last = new Date(year, month + 1, 0);
   const totalDays = Math.ceil((offset + last.getDate()) / 7) * 7;
@@ -87,6 +89,7 @@ function groupByEngineer(visits: readonly ScheduleVisit[]): EngineerGroup[] {
 
 export function VisitCalendar() {
   const { locale, dir, t } = useLocale();
+  const weekStart = useTenantSettings()?.week_starts_on ?? defaultWeekStart(locale);
   const tc = t.portal.visits.calendar;
   const [now] = useState<Date>(() => new Date());
   const [cursor, setCursor] = useState<{ year: number; month: number }>({
@@ -98,8 +101,8 @@ export function VisitCalendar() {
   const { engineers } = useEngineers();
 
   const grid = useMemo(
-    () => buildMonthGrid(cursor.year, cursor.month, locale),
-    [cursor.year, cursor.month, locale],
+    () => buildMonthGrid(cursor.year, cursor.month, weekStart),
+    [cursor.year, cursor.month, weekStart],
   );
   const { visits, loading, error } = useVisitCalendar(
     grid.from,

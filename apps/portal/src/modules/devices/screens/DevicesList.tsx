@@ -27,12 +27,14 @@ import {
   StatusBadge,
   formatNumber,
   interpolate,
+  selectPlural,
   useDebounce,
   useLocale,
   type DataTableColumn,
   type DataTableSortState,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
+import { useContractAlertDays } from '../../settings';
 import { DeviceFormModal } from '../components/DeviceFormModal';
 import { DEVICE_CATEGORIES, DEVICE_STATUSES } from '../constants';
 import { useDeviceMutations } from '../hooks/useDeviceMutations';
@@ -62,6 +64,7 @@ const SORT_COLUMN_ORDER_BY: Partial<Record<string, DeviceOrderBy>> = {
 
 export function DevicesList() {
   const { locale, t } = useLocale();
+  const alertDays = useContractAlertDays();
 
   const [searchInput, setSearchInput] = useState<string>('');
   const [customerFilter, setCustomerFilter] = useState<number | ''>('');
@@ -470,7 +473,9 @@ export function DevicesList() {
             <option value="">{t.portal.devices.allWarranties}</option>
             {WARRANTY_STATES.map((w) => (
               <option key={w} value={w}>
-                {t.portal.devices.warrantyStates[w]}
+                {w === 'expiring'
+                  ? selectPlural(t.portal.devices.warrantyExpiringWithin, alertDays, locale)
+                  : t.portal.devices.warrantyStates[w]}
               </option>
             ))}
           </Select>

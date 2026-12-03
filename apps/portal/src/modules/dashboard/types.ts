@@ -43,6 +43,8 @@ export interface PortalDashboardMeta {
   timezone: string;
   /** The application's today, YYYY-MM-DD: the day the figures describe. */
   today: string;
+  /** The tenant's contract alert window, in days: what "expiring" means. */
+  contract_alert_days: number;
 }
 
 export interface AttentionContract {

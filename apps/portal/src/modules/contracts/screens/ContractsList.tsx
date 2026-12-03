@@ -31,6 +31,7 @@ import {
   formatDate,
   formatNumber,
   interpolate,
+  selectPlural,
   useDebounce,
   useLocale,
   type CoverageType,
@@ -38,6 +39,7 @@ import {
   type DataTableSortState,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
+import { useContractAlertDays } from '../../settings';
 import { ContractFormModal } from '../components/ContractFormModal';
 import { useContractMutations } from '../hooks/useContractMutations';
 import type { ContractOrderBy } from '../api/contracts.api';
@@ -65,14 +67,14 @@ function isServerSortableColumn(key: string): key is ContractOrderBy {
   return (SERVER_SORTABLE_COLUMNS as readonly string[]).includes(key);
 }
 
-function isContractRenewable(contract: Contract): boolean {
+function isContractRenewable(contract: Contract, alertDays: number): boolean {
   if (contract.status === 'expired') {
     return true;
   }
   if (
     contract.status === 'active' &&
     contract.warranty_days_remaining !== null &&
-    contract.warranty_days_remaining <= 30
+    contract.warranty_days_remaining <= alertDays
   ) {
     return true;
   }
@@ -97,8 +99,10 @@ export function ContractsList() {
   const [coverageTypeFilter, setCoverageTypeFilter] = useState<
     CoverageType | ''
   >('');
-  const [expiringWithin30, setExpiringWithin30] = useState<boolean>(
-    () => searchParams.get('expiring_within') === '30',
+  const alertDays = useContractAlertDays();
+  // Any positive window in the link turns the chip on; the chip itself uses the tenant's window
+  const [expiringOnly, setExpiringOnly] = useState<boolean>(
+    () => Number(searchParams.get('expiring_within')) > 0,
   );
   const [unrenewedOnly, setUnrenewedOnly] = useState<boolean>(
     () => searchParams.get('unrenewed') === '1',
@@ -125,7 +129,7 @@ export function ContractsList() {
     customerId: customerFilter,
     status: statusFilter,
     coverageType: coverageTypeFilter,
-    expiringWithin: expiringWithin30 ? 30 : null,
+    expiringWithin: expiringOnly ? alertDays : null,
     unrenewed: unrenewedOnly,
     search: debouncedSearch,
     page,
@@ -326,7 +330,7 @@ export function ContractsList() {
       sortable: false,
       render: (row) => {
         const isOpen = openMenuContractId === row.id;
-        const renewable = isContractRenewable(row);
+        const renewable = isContractRenewable(row, alertDays);
 
         return (
           <div className="portal-contract-actions-cell">
@@ -512,15 +516,15 @@ export function ContractsList() {
 
         <button
           type="button"
-          aria-pressed={expiringWithin30}
-          className={`portal-quick-chip ${expiringWithin30 ? 'portal-quick-chip--active' : ''}`.trim()}
+          aria-pressed={expiringOnly}
+          className={`portal-quick-chip ${expiringOnly ? 'portal-quick-chip--active' : ''}`.trim()}
           onClick={() => {
-            setExpiringWithin30((prev) => !prev);
+            setExpiringOnly((prev) => !prev);
             setPage(1);
           }}
         >
           <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{t.portal.contracts.expiringWithin30Chip}</span>
+          <span>{selectPlural(t.portal.contracts.expiringWithinChip, alertDays, locale)}</span>
         </button>
 
         <button
