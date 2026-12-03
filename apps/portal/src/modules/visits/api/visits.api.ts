@@ -150,9 +150,16 @@ export async function getVisitCalendar(params: {
   return response.data.data;
 }
 
-export async function getVisitBoard(date: string): Promise<BoardColumn[]> {
+/**
+ * @param timezone the day's timezone; defaults to the viewer's. Pass null to
+ *   use the application's, as the dashboard does to match its own "today".
+ */
+export async function getVisitBoard(
+  date: string,
+  timezone: string | null | undefined = viewerTimezone(),
+): Promise<BoardColumn[]> {
   const response = await client.get<{ data: BoardColumn[] }>('/visits/board', {
-    params: { date, timezone: viewerTimezone() },
+    params: timezone ? { date, timezone } : { date },
   });
   return response.data.data;
 }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Building2,
+  CalendarX,
   Clock,
   Edit3,
   Eye,
@@ -81,15 +82,27 @@ function isContractRenewable(contract: Contract): boolean {
 export function ContractsList() {
   const { locale, t } = useLocale();
 
+  // Filters can arrive in the URL, e.g. from the dashboard's attention cards
+  const [searchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<ContractStatusValue | ''>(
-    '',
+    () => {
+      const status = searchParams.get('status');
+      return status === 'active' || status === 'expired' || status === 'cancelled'
+        ? status
+        : '';
+    },
   );
   const [customerFilter, setCustomerFilter] = useState<number | ''>('');
   const [coverageTypeFilter, setCoverageTypeFilter] = useState<
     CoverageType | ''
   >('');
-  const [expiringWithin30, setExpiringWithin30] = useState<boolean>(false);
+  const [expiringWithin30, setExpiringWithin30] = useState<boolean>(
+    () => searchParams.get('expiring_within') === '30',
+  );
+  const [unrenewedOnly, setUnrenewedOnly] = useState<boolean>(
+    () => searchParams.get('unrenewed') === '1',
+  );
   const [page, setPage] = useState<number>(1);
   // Default sort: ends_at ascending (what lapses soonest belongs on top).
   // Sorting is done by the API across all pages, not on the loaded page.
@@ -113,6 +126,7 @@ export function ContractsList() {
     status: statusFilter,
     coverageType: coverageTypeFilter,
     expiringWithin: expiringWithin30 ? 30 : null,
+    unrenewed: unrenewedOnly,
     search: debouncedSearch,
     page,
     orderBy: isServerSortableColumn(sort.key) ? sort.key : 'ends_at',
@@ -507,6 +521,19 @@ export function ContractsList() {
         >
           <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>{t.portal.contracts.expiringWithin30Chip}</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={unrenewedOnly}
+          className={`portal-quick-chip ${unrenewedOnly ? 'portal-quick-chip--active' : ''}`.trim()}
+          onClick={() => {
+            setUnrenewedOnly((prev) => !prev);
+            setPage(1);
+          }}
+        >
+          <CalendarX size={16} strokeWidth={1.75} aria-hidden="true" />
+          <span>{t.portal.contracts.unrenewedChip}</span>
         </button>
       </section>
 

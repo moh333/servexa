@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Building2,
@@ -69,9 +69,15 @@ export function DevicesList() {
     DeviceCategoryValue | ''
   >('');
   const [statusFilter, setStatusFilter] = useState<DeviceStatusValue | ''>('');
+  // ?warranty=none etc. arrives from the dashboard's attention cards
+  const [searchParams] = useSearchParams();
   const [warrantyFilter, setWarrantyFilter] = useState<
     DeviceWarrantyFilter | ''
-  >('');
+  >(
+    () =>
+      WARRANTY_STATES.find((state) => state === searchParams.get('warranty')) ??
+      '',
+  );
   const [page, setPage] = useState<number>(1);
   // Sorting is done by the API across all pages, not on the loaded page.
   const [sort, setSort] = useState<DataTableSortState | null>(null);

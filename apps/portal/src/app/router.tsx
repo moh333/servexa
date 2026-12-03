@@ -11,6 +11,7 @@ import {
 import { PortalLogin } from '../modules/auth/PortalLogin';
 import { ContractDetail, ContractsList } from '../modules/contracts';
 import { CustomerDetail, CustomersList } from '../modules/customers';
+import { PortalDashboard } from '../modules/dashboard';
 import { DeviceDetail, DevicesList } from '../modules/devices';
 import { UsersList } from '../modules/users';
 import {
@@ -22,6 +23,7 @@ import {
 } from '../modules/visits';
 import { PortalChangePassword, PortalProfile } from './PortalProfile';
 import { PortalShell } from './PortalShell';
+import { firstPermittedPath } from './sections';
 
 function PortalSectionPlaceholder({ title }: { title: string }) {
   const { t } = useLocale();
@@ -85,7 +87,7 @@ export function PortalProtectedRoute({
   }
 
   if (ability && !can(ability)) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={firstPermittedPath(can)} replace />;
   }
 
   return <PortalShell>{children}</PortalShell>;
@@ -105,8 +107,8 @@ export function PortalRouter() {
       <Route
         path="/"
         element={
-          <PortalProtectedRoute>
-            <PortalSectionPlaceholder title={t.portal.nav.dashboard} />
+          <PortalProtectedRoute ability="view_reports">
+            <PortalDashboard />
           </PortalProtectedRoute>
         }
       />

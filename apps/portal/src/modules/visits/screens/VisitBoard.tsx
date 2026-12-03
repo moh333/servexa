@@ -34,12 +34,29 @@ export function VisitBoard() {
   const { locale, dir, t } = useLocale();
   const tb = t.portal.visits.board;
   const [today] = useState<string>(() => toLocalDateKey(new Date()));
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // ?engineer=ID narrows the board to one column (linked from the dashboard)
+  const engineerParam = Number(searchParams.get('engineer') ?? '');
+  const engineerFilter =
+    Number.isInteger(engineerParam) && engineerParam > 0 ? engineerParam : null;
   const [date, setDate] = useState<string>(() => {
     const param = searchParams.get('date');
     return param && /^\d{4}-\d{2}-\d{2}$/.test(param) ? param : today;
   });
-  const { columns, loading, error, loadedAt, refresh } = useVisitBoard(date);
+  const { columns: allColumns, loading, error, loadedAt, refresh } = useVisitBoard(date);
+  const columns =
+    engineerFilter === null
+      ? allColumns
+      : allColumns.filter((column) => column.engineer.id === engineerFilter);
+  const filteredEngineer =
+    engineerFilter === null
+      ? null
+      : (allColumns.find((column) => column.engineer.id === engineerFilter)?.engineer ?? null);
+  const clearEngineerFilter = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('engineer');
+    setSearchParams(next, { replace: true });
+  };
 
   const PrevIcon = dir === 'rtl' ? ChevronRight : ChevronLeft;
   const NextIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
@@ -89,6 +106,18 @@ export function VisitBoard() {
             {tb.today}
           </Button>
         </div>
+        {engineerFilter !== null ? (
+          <div className="portal-visits-daybar__filter">
+            <span className="portal-toggle-chip portal-toggle-chip--active">
+              {filteredEngineer
+                ? interpolate(tb.filteredTo, { name: filteredEngineer.name })
+                : interpolate(tb.filteredTo, { name: `#${engineerFilter}` })}
+            </span>
+            <Button type="button" variant="ghost" onClick={clearEngineerFilter}>
+              {tb.showAll}
+            </Button>
+          </div>
+        ) : null}
         <div className="portal-visits-daybar__refresh">
           {loadedAt ? (
             <span className="portal-muted-text" aria-live="polite">

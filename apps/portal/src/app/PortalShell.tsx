@@ -93,6 +93,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
       end: true,
       label: t.portal.nav.dashboard,
       icon: <LayoutDashboard size={20} strokeWidth={1.75} />,
+      ability: 'view_reports',
     },
     {
       key: 'customers',

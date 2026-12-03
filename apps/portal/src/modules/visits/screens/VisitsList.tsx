@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Building2,
@@ -75,12 +75,20 @@ export function VisitsList() {
   const canDelete = can('manage_visits');
   const canFilterEngineer = can('view_all_visits');
 
-  const [statusFilter, setStatusFilter] = useState<VisitStatusValue | ''>('');
+  // Filters can arrive in the URL, e.g. ?status=scheduled&scheduled_to=YYYY-MM-DD
+  const [searchParams] = useSearchParams();
+  const dateParam = (key: string) => {
+    const value = searchParams.get(key) ?? '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+  };
+  const [statusFilter, setStatusFilter] = useState<VisitStatusValue | ''>(
+    () => VISIT_STATUSES.find((s) => s === searchParams.get('status')) ?? '',
+  );
   const [typeFilter, setTypeFilter] = useState<VisitTypeValue | ''>('');
   const [engineerFilter, setEngineerFilter] = useState<number | ''>('');
   const [customerFilter, setCustomerFilter] = useState<number | ''>('');
-  const [fromDate, setFromDate] = useState<string>('');
-  const [toDate, setToDate] = useState<string>('');
+  const [fromDate, setFromDate] = useState<string>(() => dateParam('scheduled_from'));
+  const [toDate, setToDate] = useState<string>(() => dateParam('scheduled_to'));
   const [page, setPage] = useState<number>(1);
   // Default order is the API's: scheduled_at ascending.
   const [sort, setSort] = useState<DataTableSortState | null>(null);

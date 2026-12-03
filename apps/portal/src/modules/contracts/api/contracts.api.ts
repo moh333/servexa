@@ -20,6 +20,8 @@ export interface ListContractsParams {
   status?: ContractStatusValue | '';
   coverage_type?: CoverageType | '';
   expiring_within?: number | null;
+  /** Expired contracts that nothing replaced. */
+  unrenewed?: boolean;
   search?: string;
   page?: number;
   orderBy?: ContractOrderBy;
@@ -46,6 +48,9 @@ export async function listContracts(
     params.expiring_within >= 0
   ) {
     query.expiring_within = params.expiring_within;
+  }
+  if (params.unrenewed) {
+    query.unrenewed = 1;
   }
   if (params.search && params.search.trim()) {
     query.search = params.search.trim();
