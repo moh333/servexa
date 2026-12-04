@@ -5,6 +5,7 @@ import {
   type ReactNode,
 } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { PageBarSlotContext } from './pageBarSlot';
 import {
   Building2,
   ChevronDown,
@@ -54,6 +55,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [pageBarSlot, setPageBarSlot] = useState<HTMLDivElement | null>(null);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [userMenuOpen, setUserMenuOpen] = useState<boolean>(false);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
@@ -332,9 +334,16 @@ export function PortalShell({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Scrollable Content Area */}
-        <main key={location.pathname} className="portal-content">
-          <div className="portal-content__inner">{children}</div>
-        </main>
+        {/* Content column: the scrolling <main>, then the page's action bar
+            (if any) below it, outside the scroll area */}
+        <div className="portal-content-column">
+          <PageBarSlotContext.Provider value={pageBarSlot}>
+            <main key={location.pathname} className="portal-content">
+              <div className="portal-content__inner">{children}</div>
+            </main>
+          </PageBarSlotContext.Provider>
+          <div ref={setPageBarSlot} className="portal-page-bar-slot" />
+        </div>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ import {
   selectPlural,
   useLocale,
 } from '@servexa/shared';
-import { useStickyBar } from '../../../app/useStickyBar';
+import { PortalPageBar } from '../../../app/PortalPageBar';
 import { useCustomersDropdown } from '../../customers';
 import { analyzeImport, commitImport, previewImport } from '../api/imports.api';
 import { RowsTable } from '../components/RowsTable';
@@ -31,7 +31,6 @@ export function ImportWizard() {
   const ti = t.portal.imports;
   const tp = ti.preview;
   const navigate = useNavigate();
-  const stickyBar = useStickyBar();
   const { customers } = useCustomersDropdown();
 
   const [month, setMonth] = useState<string>(() => currentMonth());
@@ -173,7 +172,7 @@ export function ImportWizard() {
   const canCommit = summary.rows_conflict === 0 && summary.rows_importable > 0 && !updating && !committing;
 
   return (
-    <div className="portal-import-screen portal-sticky-bar-host" style={stickyBar.containerStyle}>
+    <div className="portal-import-screen">
       {header}
       <StepIndicator current="preview" />
 
@@ -183,6 +182,8 @@ export function ImportWizard() {
           <p className="portal-import-hint" dir="auto">
             {interpolate(tp.file, { name: analysis.filename, month: formatMonth(analysis.period_month, locale) })}
           </p>
+          {excluded > 0 ? <p className="portal-import-hint">{selectPlural(tp.excluded, excluded, locale)}</p> : null}
+          <p className="portal-import-hint">{interpolate(tp.expires, { time: formatTime(analysis.expires_at, locale) })}</p>
         </div>
         <SummaryBar summary={summary} />
       </Card>
@@ -211,45 +212,46 @@ export function ImportWizard() {
         />
       </Card>
 
-      <div className="portal-import-confirm" ref={stickyBar.barRef}>
-        <div className="portal-import-confirm__text" aria-live="polite">
-          {updating ? (
-            <p className="portal-import-confirm__updating">
-              <Loader2 size={16} strokeWidth={2} className="portal-import-spin" aria-hidden="true" />
-              {tp.updating}
-            </p>
-          ) : summary.rows_importable > 0 ? (
-            <p className="portal-import-confirm__statement">{importStatement(counts, tp, locale, ti.listSeparator)}</p>
-          ) : (
-            <p className="portal-import-confirm__statement">{tp.nothingToImport}</p>
-          )}
-          {summary.rows_conflict > 0 ? (
-            <p className="portal-import-confirm__warning">{selectPlural(tp.unresolved, summary.rows_conflict, locale)}</p>
-          ) : null}
-          {excluded > 0 ? <p className="portal-import-hint">{selectPlural(tp.excluded, excluded, locale)}</p> : null}
-          <p className="portal-import-hint">{interpolate(tp.expires, { time: formatTime(analysis.expires_at, locale) })}</p>
-          {commitError ? (
-            <div className="portal-alert portal-alert--error" role="alert">
-              <AlertTriangle size={20} strokeWidth={1.75} aria-hidden="true" />
-              <span>{commitError}</span>
-            </div>
-          ) : null}
+      {/* Pinned under the scroll area, never over the rows */}
+      <PortalPageBar label={tp.title}>
+        <div className="portal-import-confirm">
+          <div className="portal-import-confirm__text" aria-live="polite">
+            {updating ? (
+              <p className="portal-import-confirm__updating">
+                <Loader2 size={16} strokeWidth={2} className="portal-import-spin" aria-hidden="true" />
+                {tp.updating}
+              </p>
+            ) : summary.rows_importable > 0 ? (
+              <p className="portal-import-confirm__statement">{importStatement(counts, tp, locale, ti.listSeparator)}</p>
+            ) : (
+              <p className="portal-import-confirm__statement">{tp.nothingToImport}</p>
+            )}
+            {summary.rows_conflict > 0 ? (
+              <p className="portal-import-confirm__warning">{selectPlural(tp.unresolved, summary.rows_conflict, locale)}</p>
+            ) : null}
+            {commitError ? (
+              <div className="portal-alert portal-alert--error" role="alert">
+                <AlertTriangle size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>{commitError}</span>
+              </div>
+            ) : null}
+          </div>
+          <div className="portal-import-confirm__actions">
+            <Button type="button" variant="secondary" onClick={startOver} disabled={committing}>
+              {tp.startOver}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => void handleCommit()}
+              disabled={!canCommit}
+              loading={committing}
+              icon={<Upload size={18} strokeWidth={1.75} />}
+            >
+              {tp.confirm}
+            </Button>
+          </div>
         </div>
-        <div className="portal-import-confirm__actions">
-          <Button type="button" variant="secondary" onClick={startOver} disabled={committing}>
-            {tp.startOver}
-          </Button>
-          <Button
-            type="button"
-            onClick={() => void handleCommit()}
-            disabled={!canCommit}
-            loading={committing}
-            icon={<Upload size={18} strokeWidth={1.75} />}
-          >
-            {tp.confirm}
-          </Button>
-        </div>
-      </div>
+      </PortalPageBar>
     </div>
   );
 }

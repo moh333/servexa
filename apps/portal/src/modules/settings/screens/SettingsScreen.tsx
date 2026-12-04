@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -38,7 +38,7 @@ import type {
   TimezoneOption,
 } from '../types';
 import { WEEKDAY_KEYS, WEEK_START_ORDER } from '../utils';
-import { useStickyBar } from '../../../app/useStickyBar';
+import { PortalPageBar } from '../../../app/PortalPageBar';
 import '../settings.css';
 
 interface SettingsForm {
@@ -134,7 +134,7 @@ export function SettingsScreen() {
   const { locale, t } = useLocale();
   const ts = t.portal.settings;
   const { can } = useRole();
-  const stickyBar = useStickyBar();
+  const formId = useId();
 
   const [loadKey, setLoadKey] = useState<number>(0);
   const [loadedKey, setLoadedKey] = useState<number>(-1);
@@ -313,8 +313,8 @@ export function SettingsScreen() {
       {header}
 
       <form
-        className="portal-settings-form portal-sticky-bar-host"
-        style={stickyBar.containerStyle}
+        id={formId}
+        className="portal-settings-form"
         onSubmit={handleSubmit}
         noValidate
       >
@@ -468,23 +468,29 @@ export function SettingsScreen() {
           </div>
         </SettingsGroup>
 
-        <div className="portal-settings-actions" ref={stickyBar.barRef}>
+      </form>
+
+      {/* Pinned under the scroll area, never over the form */}
+      <PortalPageBar label={ts.title}>
+        <div className="portal-settings-actions">
           <span className="portal-settings-actions__state" aria-live="polite">
             {dirty ? ts.unsaved : ts.unchanged}
           </span>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleCancel}
-            disabled={!dirty || saving}
-          >
-            {ts.cancel}
-          </Button>
-          <Button type="submit" loading={saving} disabled={!dirty || saving}>
-            {ts.save}
-          </Button>
+          <div className="portal-settings-actions__buttons">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleCancel}
+              disabled={!dirty || saving}
+            >
+              {ts.cancel}
+            </Button>
+            <Button type="submit" form={formId} loading={saving} disabled={!dirty || saving}>
+              {ts.save}
+            </Button>
+          </div>
         </div>
-      </form>
+      </PortalPageBar>
 
       <ConfirmDialog
         open={confirmingTimezone}

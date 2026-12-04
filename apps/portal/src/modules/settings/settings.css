@@ -112,25 +112,34 @@
   color: var(--color-text);
 }
 
+/* Lives in the shell's page bar (PortalPageBar), as wide as the form */
 .portal-settings-actions {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-3);
-  padding-block: var(--space-3);
-  padding-inline: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  box-shadow: var(--shadow-sm);
+  gap: var(--space-2) var(--space-3);
+  max-inline-size: 960px;
 }
 
+/* Beside the buttons when there is room, on its own line when there is not */
 .portal-settings-actions__state {
-  margin-inline-end: auto;
+  flex: 1 1 14rem;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+.portal-settings-actions__buttons {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+@media (max-width: 599px) {
+  .portal-settings-actions__buttons {
+    flex: 1 1 100%;
+  }
+
+  .portal-settings-actions__buttons > * {
+    flex: 1;
+  }
 }
