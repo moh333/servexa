@@ -488,7 +488,8 @@
   margin-inline: auto;
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   align-items: center;
   block-size: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
   min-block-size: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));

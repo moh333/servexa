@@ -1,0 +1,38 @@
+/*
+ * The offline banner, in the app: every screen has a fixed header, so a
+ * banner at the top of the page would sit behind it and push the screen
+ * down. Here it is a strip just above the bottom navigation instead, and
+ * what sits there (the sync notices, the end of each page) moves up.
+ */
+.app-offline .offline-banner {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  z-index: 26;
+  min-block-size: var(--app-offline-height);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-warning-border);
+  border-block-end: 0;
+  /* Solid, so the page never shows through it */
+  background-image: linear-gradient(var(--color-warning-bg), var(--color-warning-bg));
+  background-color: var(--surface);
+}
+
+.app-offline__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-offline {
+  --app-offline-height: 40px;
+}
+
+.app-offline .field-sync {
+  inset-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--app-offline-height) + var(--space-2));
+}
+
+.app-offline main {
+  padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--app-offline-height) + var(--space-6));
+}

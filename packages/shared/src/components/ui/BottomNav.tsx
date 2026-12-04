@@ -11,13 +11,7 @@ export interface BottomNavItem {
 }
 
 export interface BottomNavProps {
-  items: readonly [
-    BottomNavItem,
-    BottomNavItem,
-    BottomNavItem,
-    BottomNavItem,
-    BottomNavItem,
-  ];
+  items: readonly BottomNavItem[];
   ariaLabel?: string;
 }
 

@@ -27,6 +27,8 @@ export interface VisitCustomerSummary {
   name: string;
   city: string;
   governorate?: string | null;
+  phone?: string | null;
+  address?: string | null;
 }
 
 export interface VisitContractSummary {
@@ -37,6 +39,8 @@ export interface VisitContractSummary {
   certificate_number: string | null;
   starts_at: string;
   ends_at: string;
+  /** Instructions that come with the coverage, such as spare parts being included. */
+  coverage_notes?: string | null;
   status: string;
   status_label: string;
 }
@@ -63,7 +67,10 @@ export interface Visit {
   type_label: string;
   title: string | null;
   scheduled_at: string;
+  arrived_at?: string | null;
   completed_at: string | null;
+  duration_minutes?: number | null;
+  attachments_count?: number;
   status: VisitStatus;
   status_label: string;
   findings: string | null;
@@ -98,17 +105,6 @@ export interface VisitResponse {
   meta?: ApiMeta;
 }
 
-export interface VisitFiltersState {
-  status: VisitStatus | '';
-  type: VisitType | '';
-  device_id: string;
-  customer_id: string;
-  contract_id: string;
-  scheduled_from: string;
-  scheduled_to: string;
-  engineer_id: string;
-}
-
 export interface VisitPayload {
   device_id: number;
   contract_id?: number | null;
@@ -125,11 +121,34 @@ export interface VisitPayload {
   notes: string | null;
 }
 
-export interface TransitionVisitPayload {
-  status: VisitStatus;
-  findings?: string | null;
-  actions_taken?: string | null;
-  parts_used?: string | null;
-  customer_signature?: string | null;
-  notes?: string | null;
+/** What the engineer writes on site. */
+export interface VisitReport {
+  findings: string;
+  actions_taken: string;
+  parts_used: string;
+  customer_signature: string;
+}
+
+export interface VisitAttachment {
+  id: number;
+  visit_id: number;
+  original_name: string;
+  mime_type: string;
+  size_bytes: number;
+  uploaded_by?: number;
+  uploaded_by_name?: string | null;
+  can_delete?: boolean;
+  created_at?: string;
+}
+
+/** The device's last completed visit: what was found and done. */
+export interface LastVisit {
+  id: number;
+  type: VisitType;
+  type_label: string;
+  completed_at: string | null;
+  engineer_name: string | null;
+  findings: string | null;
+  actions_taken: string | null;
+  parts_used: string | null;
 }

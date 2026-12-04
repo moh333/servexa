@@ -1,21 +1,13 @@
-import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
+  CalendarPlus,
   ArrowLeft,
   ArrowRight,
-  ClipboardCheck,
-  Cpu,
-  Edit3,
   FileText,
-  Home,
-  MoreHorizontal,
   RefreshCw,
-  ShieldAlert,
-  Trash2,
 } from 'lucide-react';
 import {
-  BottomNav,
   Button,
   Card,
   LanguageToggle,
@@ -23,11 +15,10 @@ import {
   StatusBadge,
   ThemeToggle,
   WarrantyBadge,
-  type BottomNavProps,
 } from '@servexa/shared';
-import { formatCoverage, useLocale } from '@servexa/shared';
+import { AppNav } from '../../../app/AppNav';
+import { formatCoverage, useLocale, useRole } from '@servexa/shared';
 import { useDevice } from '../hooks/useDevice';
-import { useDeviceMutations } from '../hooks/useDeviceMutations';
 import '../devices.css';
 
 export function DeviceDetail() {
@@ -37,60 +28,9 @@ export function DeviceDetail() {
   const { dir, t } = useLocale();
 
   const { device, loading, error, reload } = useDevice(deviceId);
-  const { deleting, mutationError, remove } = useDeviceMutations();
-  const [confirmingDelete, setConfirmingDelete] = useState<boolean>(false);
+  const { can } = useRole();
 
   const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
-
-  const handleConfirmDelete = async () => {
-    if (!device) {
-      return;
-    }
-    try {
-      await remove(device.id);
-      navigate('/devices', { replace: true });
-    } catch {
-      // mutationError is captured by useDeviceMutations
-    }
-  };
-
-  const navItems: BottomNavProps['items'] = [
-    {
-      key: 'home',
-      label: t.nav.home,
-      icon: <Home size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/'),
-    },
-    {
-      key: 'visits',
-      label: t.nav.visits,
-      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/visits'),
-    },
-    {
-      key: 'devices',
-      label: t.nav.devices,
-      icon: <Cpu size={24} strokeWidth={1.75} />,
-      active: true,
-      onSelect: () => navigate('/devices'),
-    },
-    {
-      key: 'warranties',
-      label: t.nav.warranties,
-      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/warranties'),
-    },
-    {
-      key: 'more',
-      label: t.nav.more,
-      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/more'),
-    },
-  ];
 
   return (
     <div className="devices-screen">
@@ -169,14 +109,9 @@ export function DeviceDetail() {
                 </span>
                 <span className="device-detail-row__value">
                   {device.customer ? (
-                    <Link
-                      to={`/customers/${device.customer.id}`}
-                      className="device-detail-link"
-                    >
-                      <span>
-                        {device.customer.name} ({device.customer.city})
-                      </span>
-                    </Link>
+                    <span>
+                      {device.customer.name} ({device.customer.city})
+                    </span>
                   ) : (
                     t.devices.fields.notSpecified
                   )}
@@ -250,68 +185,24 @@ export function DeviceDetail() {
               </div>
             </div>
 
-            {mutationError ? (
-              <div
-                className="device-error-alert"
-                role="alert"
-                style={{ marginBlockStart: 'var(--space-4)' }}
-              >
-                <span>{mutationError.message}</span>
-              </div>
-            ) : null}
-
-            <div className="device-detail-actions">
-              {confirmingDelete ? (
-                <div className="device-delete-confirm" role="alertdialog">
-                  <h3 className="device-delete-confirm__title">
-                    {t.devices.actions.confirmDeleteTitle}
-                  </h3>
-                  <p className="device-delete-confirm__message">
-                    {t.devices.actions.confirmDeleteMessage}
-                  </p>
-                  <div className="device-detail-actions__row">
-                    <Button
-                      variant="primary"
-                      loading={deleting}
-                      onClick={handleConfirmDelete}
-                    >
-                      {deleting
-                        ? t.devices.actions.deleting
-                        : t.devices.actions.confirmDeleteButton}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      disabled={deleting}
-                      onClick={() => setConfirmingDelete(false)}
-                    >
-                      {t.devices.actions.cancel}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
+            {can('schedule_visits') ? (
+              <div className="device-detail-actions">
                 <div className="device-detail-actions__row">
                   <Button
                     variant="primary"
-                    icon={<Edit3 size={16} strokeWidth={1.75} />}
-                    onClick={() => navigate(`/devices/${device.id}/edit`)}
+                    icon={<CalendarPlus size={16} strokeWidth={1.75} />}
+                    onClick={() => navigate(`/devices/${device.id}/schedule`)}
                   >
-                    {t.devices.actions.edit}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    icon={<Trash2 size={16} strokeWidth={1.75} />}
-                    onClick={() => setConfirmingDelete(true)}
-                  >
-                    {t.devices.actions.delete}
+                    {t.field.schedule.action}
                   </Button>
                 </div>
-              )}
-            </div>
+              </div>
+            ) : null}
           </Card>
         )}
       </main>
 
-      <BottomNav items={navItems} ariaLabel={t.nav.ariaLabel} />
+      <AppNav active="devices" />
     </div>
   );
 }

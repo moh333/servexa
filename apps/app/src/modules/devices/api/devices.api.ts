@@ -4,7 +4,6 @@ import type {
   CustomersDropdownResponse,
   Device,
   DeviceCategory,
-  DevicePayload,
   DeviceResponse,
   DeviceStatus,
   PaginatedDevicesResponse,
@@ -49,23 +48,6 @@ export async function listDevices(
 export async function getDevice(id: number): Promise<Device> {
   const response = await client.get<DeviceResponse>(`/devices/${id}`);
   return response.data.data;
-}
-
-export async function createDevice(payload: DevicePayload): Promise<Device> {
-  const response = await client.post<DeviceResponse>('/devices', payload);
-  return response.data.data;
-}
-
-export async function updateDevice(
-  id: number,
-  payload: Partial<DevicePayload>,
-): Promise<Device> {
-  const response = await client.put<DeviceResponse>(`/devices/${id}`, payload);
-  return response.data.data;
-}
-
-export async function deleteDevice(id: number): Promise<void> {
-  await client.delete(`/devices/${id}`);
 }
 
 export async function listCustomersDropdown(): Promise<CustomerOption[]> {

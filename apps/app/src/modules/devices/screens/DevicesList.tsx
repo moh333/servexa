@@ -2,23 +2,16 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
-  ClipboardCheck,
-  Cpu,
-  Home,
-  MoreHorizontal,
-  Plus,
   RefreshCw,
-  ShieldAlert,
 } from 'lucide-react';
 import {
-  BottomNav,
   Button,
   Card,
   LanguageToggle,
   Logo,
   ThemeToggle,
-  type BottomNavProps,
 } from '@servexa/shared';
+import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
 import { useDebounce } from '@servexa/shared';
 import { DeviceCard } from '../components/DeviceCard';
@@ -67,44 +60,6 @@ export function DevicesList() {
   const handleSelectDevice = (device: Device) => {
     navigate(`/devices/${device.id}`);
   };
-
-  const navItems: BottomNavProps['items'] = [
-    {
-      key: 'home',
-      label: t.nav.home,
-      icon: <Home size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/'),
-    },
-    {
-      key: 'visits',
-      label: t.nav.visits,
-      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/visits'),
-    },
-    {
-      key: 'devices',
-      label: t.nav.devices,
-      icon: <Cpu size={24} strokeWidth={1.75} />,
-      active: true,
-      onSelect: () => navigate('/devices'),
-    },
-    {
-      key: 'warranties',
-      label: t.nav.warranties,
-      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/warranties'),
-    },
-    {
-      key: 'more',
-      label: t.nav.more,
-      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/more'),
-    },
-  ];
 
   return (
     <div className="devices-screen">
@@ -171,15 +126,6 @@ export function DevicesList() {
           <EmptyState
             title={t.devices.emptyTitle}
             description={t.devices.emptyDescription}
-            action={
-              <Button
-                variant="primary"
-                onClick={() => navigate('/devices/new')}
-                icon={<Plus size={16} strokeWidth={1.75} />}
-              >
-                {t.devices.addDevice}
-              </Button>
-            }
           />
         ) : (
           <div className="devices-list">
@@ -205,23 +151,7 @@ export function DevicesList() {
         )}
       </main>
 
-      {!loading && !error && devices.length > 0 ? (
-        <div className="devices-fab-wrap">
-          <div className="devices-fab-inner">
-            <button
-              type="button"
-              className="devices-fab"
-              onClick={() => navigate('/devices/new')}
-              aria-label={t.devices.addDevice}
-            >
-              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
-              <span>{t.devices.addDevice}</span>
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      <BottomNav items={navItems} ariaLabel={t.nav.ariaLabel} />
+      <AppNav active="devices" />
     </div>
   );
 }

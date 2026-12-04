@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
-import { AuthProvider } from '@servexa/shared';
+import { AuthProvider, useAuthContext } from '@servexa/shared';
+import { outboxOwnerFor, setOutboxOwner, startOutboxSync } from '../offline/outbox';
+import { SyncNotices } from '../modules/visits';
 import { LocaleProvider, useLocale } from '@servexa/shared';
 import { ThemeProvider } from '@servexa/shared';
 import { AppRouter } from './router';
+import './app.css';
 
 function OfflineBanner() {
   const { t } = useLocale();
@@ -25,6 +28,11 @@ function OfflineBanner() {
     };
   }, []);
 
+  // Lets the screens make room for the strip while it shows
+  useEffect(() => {
+    document.body.classList.toggle('app-offline', !isOnline);
+  }, [isOnline]);
+
   if (isOnline) {
     return null;
   }
@@ -32,9 +40,25 @@ function OfflineBanner() {
   return (
     <div className="offline-banner" role="status" aria-live="polite">
       <WifiOff size={18} style={{ flexShrink: 0 }} />
-      <span>{t.errors.offlineBanner}</span>
+      <span className="app-offline__text">{t.field.offline}</span>
     </div>
   );
+}
+
+/** Sends the signed-in engineer's queued work, now and whenever the network returns. */
+function OutboxSync() {
+  const { user } = useAuthContext();
+  const owner = user ? outboxOwnerFor(user.id) : null;
+
+  useEffect(() => {
+    startOutboxSync();
+  }, []);
+
+  useEffect(() => {
+    void setOutboxOwner(owner);
+  }, [owner]);
+
+  return user ? <SyncNotices /> : null;
 }
 
 function AppShell() {
@@ -80,6 +104,7 @@ function AppShell() {
     <div ref={shellRef} className="app-shell">
       <OfflineBanner />
       <AppRouter />
+      <OutboxSync />
     </div>
   );
 }
@@ -89,7 +114,8 @@ export function App() {
     <ThemeProvider>
       <LocaleProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
-          <AuthProvider>
+          {/* Remembers the signed-in user so the app opens with no signal */}
+          <AuthProvider rememberUserKey="servexa_app_user">
             <AppShell />
           </AuthProvider>
         </BrowserRouter>

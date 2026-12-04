@@ -3,6 +3,7 @@ export {
   AuthProvider,
   useAuthContext,
   type AuthContextValue,
+  type AuthProviderProps,
   type AuthLoginCredentials,
   type AuthUser,
 } from './context/AuthContext';

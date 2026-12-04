@@ -2,22 +2,17 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
-  ClipboardCheck,
-  Cpu,
-  Home,
-  MoreHorizontal,
   RefreshCw,
   ShieldAlert,
 } from 'lucide-react';
 import {
-  BottomNav,
   Button,
   Card,
   LanguageToggle,
   Logo,
   ThemeToggle,
-  type BottomNavProps,
 } from '@servexa/shared';
+import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
 import { formatNumber, interpolate } from '@servexa/shared';
 import { WarrantyGroup } from '../components/WarrantyGroup';
@@ -88,44 +83,6 @@ export function WarrantiesList() {
   const withinMonthGroupTitle = interpolate(t.warranties.groups.withinMonth, {
     n: formattedWindowDays,
   });
-
-  const navItems: BottomNavProps['items'] = [
-    {
-      key: 'home',
-      label: t.nav.home,
-      icon: <Home size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/'),
-    },
-    {
-      key: 'visits',
-      label: t.nav.visits,
-      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/visits'),
-    },
-    {
-      key: 'devices',
-      label: t.nav.devices,
-      icon: <Cpu size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/devices'),
-    },
-    {
-      key: 'warranties',
-      label: t.nav.warranties,
-      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
-      active: true,
-      onSelect: () => navigate('/warranties'),
-    },
-    {
-      key: 'more',
-      label: t.nav.more,
-      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/more'),
-    },
-  ];
 
   return (
     <div className="warranties-screen">
@@ -247,7 +204,7 @@ export function WarrantiesList() {
         )}
       </main>
 
-      <BottomNav items={navItems} ariaLabel={t.nav.ariaLabel} />
+      <AppNav active="warranties" />
     </div>
   );
 }

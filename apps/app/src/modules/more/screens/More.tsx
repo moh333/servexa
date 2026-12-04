@@ -1,35 +1,28 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Building2,
   Check,
   ChevronLeft,
   ChevronRight,
-  ClipboardCheck,
-  Cpu,
-  FileText,
   Globe,
-  Home,
+  History,
   Info,
   KeyRound,
   LogOut,
-  MoreHorizontal,
   Palette,
   Shield,
-  ShieldAlert,
   Tag,
   User,
 } from 'lucide-react';
 import { useAuth } from '../../auth';
 import {
-  BottomNav,
   BottomSheet,
   Button,
   LanguageToggle,
   Logo,
   ThemeToggle,
-  type BottomNavProps,
 } from '@servexa/shared';
+import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
 import { useTheme } from '@servexa/shared';
 import type { Locale } from '@servexa/shared';
@@ -81,44 +74,6 @@ export function More() {
       setSignOutSheetOpen(false);
     }
   };
-
-  const navItems: BottomNavProps['items'] = [
-    {
-      key: 'home',
-      label: t.nav.home,
-      icon: <Home size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/'),
-    },
-    {
-      key: 'visits',
-      label: t.nav.visits,
-      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/visits'),
-    },
-    {
-      key: 'devices',
-      label: t.nav.devices,
-      icon: <Cpu size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/devices'),
-    },
-    {
-      key: 'warranties',
-      label: t.nav.warranties,
-      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/warranties'),
-    },
-    {
-      key: 'more',
-      label: t.nav.more,
-      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
-      active: true,
-      onSelect: () => navigate('/more'),
-    },
-  ];
 
   return (
     <div className="more-screen">
@@ -229,39 +184,19 @@ export function More() {
           </div>
         </section>
 
-        {/* Organization */}
-        <section
-          className="more-group"
-          aria-label={t.more.groups.organization}
-        >
-          <h2 className="more-group__title">{t.more.groups.organization}</h2>
+        {/* The engineer's own past visits */}
+        <section className="more-group" aria-label={t.field.history.title}>
           <div className="more-group__card">
             <button
               type="button"
               className="more-row"
-              onClick={() => navigate('/customers')}
+              onClick={() => navigate('/more/visits')}
             >
               <span className="more-row__lead">
                 <span className="more-row__icon" aria-hidden="true">
-                  <Building2 size={20} strokeWidth={1.75} />
+                  <History size={20} strokeWidth={1.75} />
                 </span>
-                <span className="more-row__label">{t.more.customers}</span>
-              </span>
-              <span className="more-row__trail">
-                <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="more-row"
-              onClick={() => navigate('/contracts')}
-            >
-              <span className="more-row__lead">
-                <span className="more-row__icon" aria-hidden="true">
-                  <FileText size={20} strokeWidth={1.75} />
-                </span>
-                <span className="more-row__label">{t.more.contracts}</span>
+                <span className="more-row__label">{t.field.history.title}</span>
               </span>
               <span className="more-row__trail">
                 <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -409,7 +344,7 @@ export function More() {
         <p className="more-prose__body">{t.more.signOutConfirmMessage}</p>
       </BottomSheet>
 
-      <BottomNav items={navItems} ariaLabel={t.nav.ariaLabel} />
+      <AppNav active="more" />
     </div>
   );
 }

@@ -74,26 +74,108 @@ export interface AuthContextValue {
    */
   sessionCheckFailed: boolean;
   retrySessionCheck: () => void;
+  /**
+   * The user shown is the one remembered from the last successful check,
+   * because this one could not reach the server (see rememberUserKey).
+   */
+  usingRememberedUser: boolean;
+}
+
+export interface AuthProviderProps {
+  children: ReactNode;
+  /**
+   * Opt in to working offline: the user from the last successful /me or
+   * login is kept under this localStorage key (with the tenant it belongs
+   * to) and used when a later check fails without ending the session, such
+   * as when the app opens with no signal. Signing out, a 401 or a tenant
+   * failure forgets it. The server still checks every request.
+   */
+  rememberUserKey?: string;
+}
+
+interface RememberedUser {
+  tenant: string;
+  user: AuthUser;
+}
+
+function readRememberedUser(key: string | undefined, tenant: string | null): AuthUser | null {
+  if (!key || !tenant) {
+    return null;
+  }
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? (JSON.parse(raw) as RememberedUser) : null;
+    return parsed && parsed.tenant === tenant && parsed.user ? parsed.user : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeRememberedUser(key: string | undefined, user: AuthUser | null): void {
+  if (!key) {
+    return;
+  }
+  try {
+    const tenant = getTenant();
+    if (user && tenant) {
+      localStorage.setItem(key, JSON.stringify({ tenant, user } satisfies RememberedUser));
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage full or unavailable: the app still works online
+  }
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+export function AuthProvider({ children, rememberUserKey }: AuthProviderProps) {
+  const [user, setUserState] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [sessionCheckFailed, setSessionCheckFailed] = useState<boolean>(false);
   const [sessionCheckTick, setSessionCheckTick] = useState<number>(0);
+  const [usingRememberedUser, setUsingRememberedUser] = useState<boolean>(false);
+
+  // A user confirmed by the server: shown, and remembered if opted in
+  const acceptUser = useCallback(
+    (next: AuthUser | null) => {
+      setUserState(next);
+      setUsingRememberedUser(false);
+      writeRememberedUser(rememberUserKey, next);
+    },
+    [rememberUserKey],
+  );
 
   useEffect(() => {
     const unsubscribe = subscribeAuthEvents((event) => {
       if (event === 'unauthorized' || event === 'bad_tenant') {
-        setUser(null);
+        acceptUser(null);
         setSessionCheckFailed(false);
       }
     });
 
     return unsubscribe;
-  }, []);
+  }, [acceptUser]);
+
+  // Working from the remembered user: confirm it quietly once back online
+  useEffect(() => {
+    if (!usingRememberedUser) {
+      return;
+    }
+    const revalidate = () => {
+      client
+        .get<AuthMeResponse>('/me')
+        .then((response) => {
+          acceptUser(response.data.data);
+          setSessionCheckFailed(false);
+        })
+        .catch(() => {
+          // Still unreachable, or a 401 the client's interceptor handles
+        });
+    };
+    window.addEventListener('online', revalidate);
+    return () => window.removeEventListener('online', revalidate);
+  }, [usingRememberedUser, acceptUser]);
 
   useEffect(() => {
     const token = getToken();
@@ -114,7 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .get<AuthMeResponse>('/me')
             .then((response) => {
               if (active) {
-                setUser(response.data.data);
+                acceptUser(response.data.data);
                 setSessionCheckFailed(false);
               }
             })
@@ -122,14 +204,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               if (!active) {
                 return;
               }
-              setUser(null);
               // Only a 401 or a tenant failure ends the session; anything else may pass
               const response = axios.isAxiosError<ApiErrorBody>(err)
                 ? err.response
                 : undefined;
-              setSessionCheckFailed(
-                authEffectOf(response?.status, response?.data?.code) === 'none',
-              );
+              const sessionKept = authEffectOf(response?.status, response?.data?.code) === 'none';
+              const remembered = sessionKept ? readRememberedUser(rememberUserKey, tenant) : null;
+              if (remembered) {
+                setUserState(remembered);
+                setUsingRememberedUser(true);
+              } else {
+                acceptUser(null);
+              }
+              setSessionCheckFailed(sessionKept);
             })
         : Promise.resolve();
 
@@ -142,7 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [sessionCheckTick]);
+  }, [sessionCheckTick, acceptUser, rememberUserKey]);
 
   const retrySessionCheck = useCallback(() => {
     setLoading(true);
@@ -174,11 +261,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { token, user: loggedInUser } = response.data.data;
 
       setToken(token);
-      setUser(loggedInUser);
+      acceptUser(loggedInUser);
       setSessionCheckFailed(false);
       return loggedInUser;
     },
-    [],
+    [acceptUser],
   );
 
   const logout = useCallback(async () => {
@@ -188,10 +275,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Ignore network/token errors during logout and clear local session
     } finally {
       clearToken();
-      setUser(null);
+      acceptUser(null);
       setSessionCheckFailed(false);
     }
-  }, []);
+  }, [acceptUser]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -199,11 +286,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       login,
       logout,
-      setUser,
+      setUser: acceptUser,
       sessionCheckFailed,
       retrySessionCheck,
+      usingRememberedUser,
     }),
-    [user, loading, login, logout, sessionCheckFailed, retrySessionCheck],
+    [user, loading, login, logout, acceptUser, sessionCheckFailed, retrySessionCheck, usingRememberedUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

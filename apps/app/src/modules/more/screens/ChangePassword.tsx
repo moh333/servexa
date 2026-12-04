@@ -5,23 +5,17 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  ClipboardCheck,
-  Cpu,
-  Home,
   Lock,
-  MoreHorizontal,
-  ShieldAlert,
 } from 'lucide-react';
 import { changePasswordRequest } from '../../auth';
 import {
-  BottomNav,
   Button,
   Card,
   Input,
   LanguageToggle,
   ThemeToggle,
-  type BottomNavProps,
 } from '@servexa/shared';
+import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
 import { apiError, type ParsedApiError } from '@servexa/shared';
 import '../more.css';
@@ -103,44 +97,6 @@ export function ChangePassword() {
       setSubmitting(false);
     }
   };
-
-  const navItems: BottomNavProps['items'] = [
-    {
-      key: 'home',
-      label: t.nav.home,
-      icon: <Home size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/'),
-    },
-    {
-      key: 'visits',
-      label: t.nav.visits,
-      icon: <ClipboardCheck size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/visits'),
-    },
-    {
-      key: 'devices',
-      label: t.nav.devices,
-      icon: <Cpu size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/devices'),
-    },
-    {
-      key: 'warranties',
-      label: t.nav.warranties,
-      icon: <ShieldAlert size={24} strokeWidth={1.75} />,
-      active: false,
-      onSelect: () => navigate('/warranties'),
-    },
-    {
-      key: 'more',
-      label: t.nav.more,
-      icon: <MoreHorizontal size={24} strokeWidth={1.75} />,
-      active: true,
-      onSelect: () => navigate('/more'),
-    },
-  ];
 
   return (
     <div className="more-screen">
@@ -300,7 +256,7 @@ export function ChangePassword() {
         </Card>
       </main>
 
-      <BottomNav items={navItems} ariaLabel={t.nav.ariaLabel} />
+      <AppNav active="more" />
     </div>
   );
 }

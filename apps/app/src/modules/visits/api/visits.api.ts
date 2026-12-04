@@ -1,75 +1,39 @@
 import { client } from '@servexa/shared';
 import type {
+  LastVisit,
   PaginatedVisitsResponse,
   TodayVisitsResponse,
-  TransitionVisitPayload,
   Visit,
-  VisitDeviceSummary,
-  VisitEngineerSummary,
+  VisitAttachment,
   VisitPayload,
+  VisitReport,
   VisitResponse,
-  VisitStatus,
-  VisitType,
 } from '../types';
 
 export interface ListVisitsParams {
-  status?: VisitStatus | '';
-  type?: VisitType | '';
-  device_id?: number | string;
-  customer_id?: number | string;
-  contract_id?: number | string;
   scheduled_from?: string;
   scheduled_to?: string;
-  engineer_id?: number | string;
+  status?: string;
+  device_id?: number;
+  direction?: 'asc' | 'desc';
   page?: number;
 }
 
-interface SearchDevicesResponse {
-  data: VisitDeviceSummary[];
-}
-
-export async function listVisits(
-  params: ListVisitsParams = {},
-): Promise<PaginatedVisitsResponse> {
+/** Past or filtered visits; for an engineer the API returns only their own. */
+export async function listVisits(params: ListVisitsParams = {}): Promise<PaginatedVisitsResponse> {
   const query: Record<string, string | number> = {};
-
-  if (params.status) {
-    query.status = params.status;
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '' && !(key === 'page' && value === 1)) {
+      query[key] = value as string | number;
+    }
   }
-  if (params.type) {
-    query.type = params.type;
-  }
-  if (params.device_id) {
-    query.device_id = params.device_id;
-  }
-  if (params.customer_id) {
-    query.customer_id = params.customer_id;
-  }
-  if (params.contract_id) {
-    query.contract_id = params.contract_id;
-  }
-  if (params.scheduled_from) {
-    query.scheduled_from = params.scheduled_from;
-  }
-  if (params.scheduled_to) {
-    query.scheduled_to = params.scheduled_to;
-  }
-  if (params.engineer_id) {
-    query.engineer_id = params.engineer_id;
-  }
-  if (params.page && params.page > 1) {
-    query.page = params.page;
-  }
-
-  const response = await client.get<PaginatedVisitsResponse>('/visits', {
-    params: query,
-  });
-
+  const response = await client.get<PaginatedVisitsResponse>('/visits', { params: query });
   return response.data;
 }
 
+/** The whole day, every status: what is next, under way and done. */
 export async function listTodayVisits(): Promise<Visit[]> {
-  const response = await client.get<TodayVisitsResponse>('/visits/today');
+  const response = await client.get<TodayVisitsResponse>('/visits/today', { params: { all: 1 } });
   return response.data.data;
 }
 
@@ -78,70 +42,84 @@ export async function getVisit(id: number): Promise<Visit> {
   return response.data.data;
 }
 
+/** Scheduling, for users who hold schedule_visits. */
 export async function createVisit(payload: VisitPayload): Promise<Visit> {
   const response = await client.post<VisitResponse>('/visits', payload);
   return response.data.data;
 }
 
-export async function updateVisit(
-  id: number,
-  payload: Partial<VisitPayload>,
-): Promise<Visit> {
-  const response = await client.put<VisitResponse>(`/visits/${id}`, payload);
+/** arrivedAt: when the engineer tapped arrival, if that was offline. */
+export async function arriveVisit(id: number, arrivedAt: string): Promise<Visit> {
+  const response = await client.post<VisitResponse>(`/visits/${id}/arrive`, { arrived_at: arrivedAt });
   return response.data.data;
 }
 
-export async function deleteVisit(id: number): Promise<void> {
-  await client.delete(`/visits/${id}`);
-}
-
-export async function transitionVisit(
+export async function completeVisit(
   id: number,
-  statusOrPayload: VisitStatus | TransitionVisitPayload,
+  report: VisitReport,
+  completedAt: string,
+  idempotencyKey: string,
 ): Promise<Visit> {
-  const body: TransitionVisitPayload =
-    typeof statusOrPayload === 'string'
-      ? { status: statusOrPayload }
-      : statusOrPayload;
-
+  const optional = (value: string) => (value.trim() ? value.trim() : null);
   const response = await client.post<VisitResponse>(
     `/visits/${id}/transition`,
-    body,
+    {
+      status: 'completed',
+      findings: report.findings.trim(),
+      actions_taken: optional(report.actions_taken),
+      parts_used: optional(report.parts_used),
+      customer_signature: optional(report.customer_signature),
+      completed_at: completedAt,
+    },
+    { headers: { 'Idempotency-Key': idempotencyKey } },
   );
   return response.data.data;
 }
 
-export async function searchVisitDevices(
-  search: string,
-): Promise<VisitDeviceSummary[]> {
-  const query: Record<string, string> = {};
-  if (search.trim()) {
-    query.search = search.trim();
-  }
-  const response = await client.get<SearchDevicesResponse>('/devices', {
-    params: query,
+export async function listAttachments(visitId: number): Promise<VisitAttachment[]> {
+  const response = await client.get<{ data: VisitAttachment[] }>(`/visits/${visitId}/attachments`);
+  return response.data.data;
+}
+
+export async function uploadAttachment(
+  visitId: number,
+  photo: Blob,
+  name: string,
+  idempotencyKey: string,
+  onProgress?: (fraction: number) => void,
+): Promise<VisitAttachment> {
+  const form = new FormData();
+  form.append('file', photo, name);
+  const response = await client.post<{ data: VisitAttachment }>(`/visits/${visitId}/attachments`, form, {
+    headers: { 'Content-Type': 'multipart/form-data', 'Idempotency-Key': idempotencyKey },
+    onUploadProgress: (event) => {
+      if (onProgress && event.total) {
+        onProgress(event.loaded / event.total);
+      }
+    },
   });
   return response.data.data;
 }
 
-export async function listKnownEngineers(
-  currentUser: VisitEngineerSummary | null,
-): Promise<VisitEngineerSummary[]> {
-  const byId = new Map<number, VisitEngineerSummary>();
-  if (currentUser) {
-    byId.set(currentUser.id, currentUser);
-  }
+/** The image itself: served only to signed-in users, so fetched with the token. */
+export async function getAttachmentFile(visitId: number, attachmentId: number): Promise<Blob> {
+  const response = await client.get<Blob>(`/visits/${visitId}/attachments/${attachmentId}/file`, {
+    responseType: 'blob',
+  });
+  return response.data;
+}
 
-  try {
-    const response = await listVisits({ page: 1 });
-    for (const visit of response.data) {
-      if (visit.engineer && !byId.has(visit.engineer.id)) {
-        byId.set(visit.engineer.id, visit.engineer);
-      }
-    }
-  } catch {
-    // Fallback to current user if visit listing fails
-  }
+export async function getLastVisit(deviceId: number): Promise<LastVisit | null> {
+  const response = await client.get<{ data: LastVisit | null }>(`/devices/${deviceId}/last-visit`);
+  return response.data.data;
+}
 
-  return Array.from(byId.values());
+export interface EngineerOption {
+  id: number;
+  name: string;
+}
+
+export async function listEngineerOptions(): Promise<EngineerOption[]> {
+  const response = await client.get<{ data: EngineerOption[] }>('/visits/engineers');
+  return response.data.data;
 }
