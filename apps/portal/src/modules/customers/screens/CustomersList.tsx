@@ -26,6 +26,7 @@ import {
   useLocale,
   type DataTableColumn,
   type DataTableSortState,
+  useRole,
 } from '@servexa/shared';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { CustomerFormModal } from '../components/CustomerFormModal';
@@ -37,6 +38,10 @@ import '../customers.css';
 
 export function CustomersList() {
   const { locale, t } = useLocale();
+  const { can } = useRole();
+  // Viewing is the route's ability; adding, editing and deleting are separate
+  const canManage = can('manage_customers');
+  const canDelete = can('delete_customers');
 
   const [searchInput, setSearchInput] = useState<string>('');
   const [governorateFilter, setGovernorateFilter] = useState<string>('');
@@ -305,31 +310,36 @@ export function CustomersList() {
                   <span>{t.portal.customers.actions.view}</span>
                 </Link>
 
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => handleOpenEdit(row)}
-                >
-                  <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.customers.actions.edit}</span>
-                </button>
+                {canManage ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="portal-row-actions__item"
+                    onClick={() => handleOpenEdit(row)}
+                  >
+                    <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{t.portal.customers.actions.edit}</span>
+                  </button>
+                ) : null}
 
-                <div className="portal-user-menu__divider" />
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item portal-row-actions__item--danger"
-                  onClick={() => {
-                    setOpenMenuCustomerId(null);
-                    clearMutationError();
-                    setDeletingCustomer(row);
-                  }}
-                >
-                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.customers.actions.delete}</span>
-                </button>
+                {canDelete ? (
+                  <>
+                    <div className="portal-user-menu__divider" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="portal-row-actions__item portal-row-actions__item--danger"
+                      onClick={() => {
+                        setOpenMenuCustomerId(null);
+                        clearMutationError();
+                        setDeletingCustomer(row);
+                      }}
+                    >
+                      <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span>{t.portal.customers.actions.delete}</span>
+                    </button>
+                  </>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -344,14 +354,16 @@ export function CustomersList() {
         title={t.portal.customers.title}
         subtitle={t.portal.customers.subtitle}
         actions={
-          <Button
-            type="button"
-            variant="primary"
-            icon={<Plus size={18} strokeWidth={1.75} />}
-            onClick={handleOpenCreate}
-          >
-            {t.portal.customers.addCustomer}
-          </Button>
+          canManage ? (
+            <Button
+              type="button"
+              variant="primary"
+              icon={<Plus size={18} strokeWidth={1.75} />}
+              onClick={handleOpenCreate}
+            >
+              {t.portal.customers.addCustomer}
+            </Button>
+          ) : undefined
         }
       />
 

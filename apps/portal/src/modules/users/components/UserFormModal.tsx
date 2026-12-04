@@ -20,21 +20,16 @@ import {
   useLocale,
   type ParsedApiError,
 } from '@servexa/shared';
-import type { StaffRoleValue, StaffUser, StaffUserPayload } from '../types';
+import type { Role } from '../../roles';
+import type { StaffUser, StaffUserPayload } from '../types';
 import '../users.css';
-
-const ROLE_VALUES: readonly StaffRoleValue[] = [
-  'owner',
-  'manager',
-  'coordinator',
-  'engineer',
-];
 
 const KNOWN_USER_FIELDS = new Set([
   'name',
   'email',
   'phone',
   'role',
+  'role_id',
   'employee_code',
   'specialization',
   'hired_at',
@@ -43,6 +38,8 @@ const KNOWN_USER_FIELDS = new Set([
 
 export interface UserFormModalProps {
   open: boolean;
+  /** From GET /roles, names already in the current locale. */
+  roles: readonly Role[];
   initialUser: StaffUser | null;
   saving: boolean;
   apiError: ParsedApiError | null;
@@ -58,6 +55,7 @@ export interface UserFormModalProps {
 
 export function UserFormModal({
   open,
+  roles,
   initialUser,
   saving,
   apiError,
@@ -73,9 +71,12 @@ export function UserFormModal({
   const [name, setName] = useState<string>(() => initialUser?.name ?? '');
   const [email, setEmail] = useState<string>(() => initialUser?.email ?? '');
   const [phone, setPhone] = useState<string>(() => initialUser?.phone ?? '');
-  const [role, setRole] = useState<StaffRoleValue>(
-    () => initialUser?.role ?? 'engineer',
+  const [roleId, setRoleId] = useState<number | null>(
+    () => initialUser?.role_id ?? null,
   );
+  // New users default to the engineer role once the roles have loaded
+  const effectiveRoleId =
+    roleId ?? roles.find((r) => r.key === 'engineer')?.id ?? roles[0]?.id ?? null;
   const [employeeCode, setEmployeeCode] = useState<string>(
     () => initialUser?.employee_code ?? '',
   );
@@ -206,7 +207,7 @@ export function UserFormModal({
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim() ? phone.trim() : null,
-      role,
+      role_id: effectiveRoleId ?? 0,
       is_active: isActive,
       employee_code: employeeCode.trim() ? employeeCode.trim() : null,
       specialization: specialization.trim() ? specialization.trim() : null,
@@ -301,15 +302,15 @@ export function UserFormModal({
 
               <Select
                 label={t.portal.users.fields.role}
-                value={role}
-                onChange={(e) => setRole(e.target.value as StaffRoleValue)}
+                value={effectiveRoleId ?? ''}
+                onChange={(e) => setRoleId(Number(e.target.value) || null)}
                 leadingIcon={<Shield size={20} strokeWidth={1.75} />}
-                error={fieldError('role')}
-                disabled={saving}
+                error={fieldError('role_id') ?? fieldError('role')}
+                disabled={saving || roles.length === 0}
               >
-                {ROLE_VALUES.map((r) => (
-                  <option key={r} value={r}>
-                    {t.portal.users.roles[r]}
+                {roles.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
                   </option>
                 ))}
               </Select>

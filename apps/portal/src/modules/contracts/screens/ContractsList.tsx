@@ -37,6 +37,7 @@ import {
   type CoverageType,
   type DataTableColumn,
   type DataTableSortState,
+  useRole,
 } from '@servexa/shared';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { useCustomersDropdown } from '../../customers';
@@ -84,6 +85,9 @@ function isContractRenewable(contract: Contract, alertDays: number): boolean {
 
 export function ContractsList() {
   const { locale, t } = useLocale();
+  const { can } = useRole();
+  const canManage = can('manage_contracts');
+  const canDelete = can('delete_contracts');
 
   // Filters can arrive in the URL, e.g. from the dashboard's attention cards
   const [searchParams] = useSearchParams();
@@ -333,7 +337,7 @@ export function ContractsList() {
       sortable: false,
       render: (row) => {
         const isOpen = openMenuContractId === row.id;
-        const renewable = isContractRenewable(row, alertDays);
+        const renewable = canManage && isContractRenewable(row, alertDays);
 
         return (
           <div className="portal-contract-actions-cell">
@@ -379,41 +383,48 @@ export function ContractsList() {
                     <span>{t.portal.contracts.actions.view}</span>
                   </Link>
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="portal-row-actions__item"
-                    onClick={() => handleOpenRenew(row)}
-                  >
-                    <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{t.portal.contracts.actions.renew}</span>
-                  </button>
+                  {canManage ? (
+                    <>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="portal-row-actions__item"
+                        onClick={() => handleOpenRenew(row)}
+                      >
+                        <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />
+                        <span>{t.portal.contracts.actions.renew}</span>
+                      </button>
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="portal-row-actions__item"
-                    onClick={() => handleOpenEdit(row)}
-                  >
-                    <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{t.portal.contracts.actions.edit}</span>
-                  </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="portal-row-actions__item"
+                        onClick={() => handleOpenEdit(row)}
+                      >
+                        <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
+                        <span>{t.portal.contracts.actions.edit}</span>
+                      </button>
+                    </>
+                  ) : null}
 
-                  <div className="portal-user-menu__divider" />
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="portal-row-actions__item portal-row-actions__item--danger"
-                    onClick={() => {
-                      setOpenMenuContractId(null);
-                      clearMutationError();
-                      setDeletingContract(row);
-                    }}
-                  >
-                    <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{t.portal.contracts.actions.delete}</span>
-                  </button>
+                  {canDelete ? (
+                    <>
+                      <div className="portal-user-menu__divider" />
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="portal-row-actions__item portal-row-actions__item--danger"
+                        onClick={() => {
+                          setOpenMenuContractId(null);
+                          clearMutationError();
+                          setDeletingContract(row);
+                        }}
+                      >
+                        <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                        <span>{t.portal.contracts.actions.delete}</span>
+                      </button>
+                    </>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -429,14 +440,16 @@ export function ContractsList() {
         title={t.portal.contracts.title}
         subtitle={t.portal.contracts.subtitle}
         actions={
-          <Button
-            type="button"
-            variant="primary"
-            icon={<Plus size={18} strokeWidth={1.75} />}
-            onClick={handleOpenCreate}
-          >
-            {t.portal.contracts.addContract}
-          </Button>
+          canManage ? (
+            <Button
+              type="button"
+              variant="primary"
+              icon={<Plus size={18} strokeWidth={1.75} />}
+              onClick={handleOpenCreate}
+            >
+              {t.portal.contracts.addContract}
+            </Button>
+          ) : undefined
         }
       />
 

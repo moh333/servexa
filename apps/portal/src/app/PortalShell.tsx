@@ -102,21 +102,21 @@ export function PortalShell({ children }: { children: ReactNode }) {
       to: '/customers',
       label: t.portal.nav.customers,
       icon: <Building2 size={20} strokeWidth={1.75} />,
-      abilities: ['manage_customers'],
+      abilities: ['view_customers'],
     },
     {
       key: 'contracts',
       to: '/contracts',
       label: t.portal.nav.contracts,
       icon: <FileText size={20} strokeWidth={1.75} />,
-      abilities: ['manage_contracts'],
+      abilities: ['view_contracts'],
     },
     {
       key: 'devices',
       to: '/devices',
       label: t.portal.nav.devices,
       icon: <Cpu size={20} strokeWidth={1.75} />,
-      abilities: ['manage_devices'],
+      abilities: ['view_devices'],
     },
     {
       key: 'visits',
@@ -130,7 +130,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
       to: '/warranties',
       label: t.portal.nav.warranties,
       icon: <ShieldAlert size={20} strokeWidth={1.75} />,
-      abilities: ['view_reports'],
+      abilities: ['view_reports', 'view_devices'],
     },
     {
       key: 'users',

@@ -22,6 +22,7 @@ import {
   interpolate,
   useLocale,
   type DataTableColumn,
+  useRole,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { DeviceFormModal } from '../components/DeviceFormModal';
@@ -39,6 +40,7 @@ export function DeviceDetail() {
   const deviceId = Number(id);
   const navigate = useNavigate();
   const { locale, dir, t } = useLocale();
+  const { can } = useRole();
 
   const { device, history, visits, loading, error, refresh } =
     useDevice(deviceId);
@@ -258,28 +260,32 @@ export function DeviceDetail() {
         }
         actions={
           <>
-            <Button
-              type="button"
-              variant="secondary"
-              icon={<Edit3 size={16} strokeWidth={1.75} />}
-              onClick={() => {
-                clearMutationError();
-                setEditOpen(true);
-              }}
-            >
-              {t.portal.devices.actions.edit}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              icon={<Trash2 size={16} strokeWidth={1.75} />}
-              onClick={() => {
-                clearMutationError();
-                setDeleteOpen(true);
-              }}
-            >
-              {t.portal.devices.actions.delete}
-            </Button>
+            {can('manage_devices') ? (
+              <Button
+                type="button"
+                variant="secondary"
+                icon={<Edit3 size={16} strokeWidth={1.75} />}
+                onClick={() => {
+                  clearMutationError();
+                  setEditOpen(true);
+                }}
+              >
+                {t.portal.devices.actions.edit}
+              </Button>
+            ) : null}
+            {can('delete_devices') ? (
+              <Button
+                type="button"
+                variant="secondary"
+                icon={<Trash2 size={16} strokeWidth={1.75} />}
+                onClick={() => {
+                  clearMutationError();
+                  setDeleteOpen(true);
+                }}
+              >
+                {t.portal.devices.actions.delete}
+              </Button>
+            ) : null}
           </>
         }
       />

@@ -14,6 +14,7 @@ import { PortalDashboard } from '../modules/dashboard';
 import { ImportDetail, ImportWizard, ImportsHistory, IMPORT_ABILITIES } from '../modules/imports';
 import { SettingsScreen } from '../modules/settings';
 import { DeviceDetail, DevicesList } from '../modules/devices';
+import { RolesScreen } from '../modules/roles';
 import { UsersList } from '../modules/users';
 import { WarrantiesWorklist } from '../modules/warranties';
 import {
@@ -123,7 +124,7 @@ export function PortalRouter() {
       <Route
         path="/customers"
         element={
-          <PortalProtectedRoute ability="manage_customers">
+          <PortalProtectedRoute ability="view_customers">
             <CustomersList />
           </PortalProtectedRoute>
         }
@@ -131,7 +132,7 @@ export function PortalRouter() {
       <Route
         path="/customers/:id"
         element={
-          <PortalProtectedRoute ability="manage_customers">
+          <PortalProtectedRoute ability="view_customers">
             <CustomerDetail />
           </PortalProtectedRoute>
         }
@@ -139,7 +140,7 @@ export function PortalRouter() {
       <Route
         path="/contracts"
         element={
-          <PortalProtectedRoute ability="manage_contracts">
+          <PortalProtectedRoute ability="view_contracts">
             <ContractsList />
           </PortalProtectedRoute>
         }
@@ -147,7 +148,7 @@ export function PortalRouter() {
       <Route
         path="/contracts/:id"
         element={
-          <PortalProtectedRoute ability="manage_contracts">
+          <PortalProtectedRoute ability="view_contracts">
             <ContractDetail />
           </PortalProtectedRoute>
         }
@@ -155,7 +156,7 @@ export function PortalRouter() {
       <Route
         path="/devices"
         element={
-          <PortalProtectedRoute ability="manage_devices">
+          <PortalProtectedRoute ability="view_devices">
             <DevicesList />
           </PortalProtectedRoute>
         }
@@ -163,7 +164,7 @@ export function PortalRouter() {
       <Route
         path="/devices/:id"
         element={
-          <PortalProtectedRoute ability="manage_devices">
+          <PortalProtectedRoute ability="view_devices">
             <DeviceDetail />
           </PortalProtectedRoute>
         }
@@ -211,7 +212,7 @@ export function PortalRouter() {
       <Route
         path="/warranties"
         element={
-          <PortalProtectedRoute ability="view_reports">
+          <PortalProtectedRoute ability={['view_reports', 'view_devices']}>
             <WarrantiesWorklist />
           </PortalProtectedRoute>
         }
@@ -245,6 +246,14 @@ export function PortalRouter() {
         element={
           <PortalProtectedRoute ability={IMPORT_ABILITIES}>
             <ImportDetail />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings/roles"
+        element={
+          <PortalProtectedRoute ability="manage_users">
+            <RolesScreen />
           </PortalProtectedRoute>
         }
       />

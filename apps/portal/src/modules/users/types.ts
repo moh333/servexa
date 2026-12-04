@@ -1,6 +1,7 @@
 import type { ApiMeta } from '@servexa/shared';
 
-export type StaffRoleValue = 'owner' | 'manager' | 'coordinator' | 'engineer';
+/** A role key: one of the system roles or a custom role's slug. */
+export type StaffRoleValue = string;
 
 export interface StaffUser {
   id: number;
@@ -8,7 +9,9 @@ export interface StaffUser {
   email: string;
   phone: string | null;
   role: StaffRoleValue;
+  role_id: number;
   role_label: string;
+  abilities?: string[];
   is_active: boolean;
   employee_code: string | null;
   specialization: string | null;
@@ -44,7 +47,7 @@ export interface StaffUserPayload {
   name: string;
   email: string;
   phone: string | null;
-  role: StaffRoleValue;
+  role_id: number;
   is_active: boolean;
   employee_code: string | null;
   specialization: string | null;

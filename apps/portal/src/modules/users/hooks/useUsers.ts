@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiError, useLocale } from '@servexa/shared';
 import { listUsers } from '../api/users.api';
-import type { StaffRoleValue, StaffUser } from '../types';
+import type { StaffUser } from '../types';
 
 export interface UseUsersParams {
-  role: StaffRoleValue | '';
+  roleId: number | '';
   isActive: 'true' | 'false' | '';
   search: string;
   page: number;
@@ -21,7 +21,7 @@ export interface UseUsersResult {
 }
 
 export function useUsers({
-  role,
+  roleId,
   isActive,
   search,
   page,
@@ -39,7 +39,7 @@ export function useUsers({
     let active = true;
 
     listUsers({
-      role,
+      role_id: roleId,
       is_active: isActive,
       search,
       page,
@@ -68,7 +68,7 @@ export function useUsers({
       active = false;
     };
   }, [
-    role,
+    roleId,
     isActive,
     search,
     page,

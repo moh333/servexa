@@ -29,6 +29,7 @@ import {
   useLocale,
   type DataTableColumn,
   type TabItem,
+  useRole,
 } from '@servexa/shared';
 import {
   listCustomerContracts,
@@ -57,6 +58,7 @@ export function CustomerDetail() {
 
 function CustomerDetailView({ customerId }: { customerId: number }) {
   const { locale, dir, t } = useLocale();
+  const { can } = useRole();
 
   const { customer, loading, error, refresh } = useCustomer(customerId);
   const { saving, mutationError, clearMutationError, update } =
@@ -353,17 +355,19 @@ function CustomerDetailView({ customerId }: { customerId: number }) {
           ) : null
         }
         actions={
-          <Button
-            type="button"
-            variant="secondary"
-            icon={<Edit3 size={16} strokeWidth={1.75} />}
-            onClick={() => {
-              clearMutationError();
-              setEditOpen(true);
-            }}
-          >
-            {t.portal.customers.actions.edit}
-          </Button>
+          can('manage_customers') ? (
+            <Button
+              type="button"
+              variant="secondary"
+              icon={<Edit3 size={16} strokeWidth={1.75} />}
+              onClick={() => {
+                clearMutationError();
+                setEditOpen(true);
+              }}
+            >
+              {t.portal.customers.actions.edit}
+            </Button>
+          ) : undefined
         }
       />
 

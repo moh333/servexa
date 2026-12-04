@@ -3,9 +3,9 @@ import type { StaffAbility } from '@servexa/shared';
 /** Portal sections in navigation order, with the ability each needs. */
 export const PORTAL_SECTIONS: ReadonlyArray<{ path: string; ability: StaffAbility }> = [
   { path: '/', ability: 'view_reports' },
-  { path: '/customers', ability: 'manage_customers' },
-  { path: '/contracts', ability: 'manage_contracts' },
-  { path: '/devices', ability: 'manage_devices' },
+  { path: '/customers', ability: 'view_customers' },
+  { path: '/contracts', ability: 'view_contracts' },
+  { path: '/devices', ability: 'view_devices' },
   { path: '/visits', ability: 'view_all_visits' },
   { path: '/warranties', ability: 'view_reports' },
   { path: '/users', ability: 'manage_users' },

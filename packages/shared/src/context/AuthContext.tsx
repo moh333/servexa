@@ -25,8 +25,12 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  /** The role's key: a system role (owner, engineer…) or a custom one. */
   role: string;
+  role_id?: number;
   role_label: string;
+  /** What this user's role may do, read fresh from the API on each /me. */
+  abilities?: string[];
   phone: string | null;
   employee_code?: string | null;
   specialization?: string | null;

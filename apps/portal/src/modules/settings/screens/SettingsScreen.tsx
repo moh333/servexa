@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   BellRing,
@@ -10,6 +11,7 @@ import {
   MapPin,
   Phone,
   RefreshCw,
+  Shield,
 } from 'lucide-react';
 import {
   Button,
@@ -23,6 +25,7 @@ import {
   interpolate,
   selectPlural,
   useLocale,
+  useRole,
   type ParsedApiError,
 } from '@servexa/shared';
 import { getSettings, getTimezones, updateSettings } from '../api/settings.api';
@@ -130,6 +133,7 @@ function SettingsGroup({
 export function SettingsScreen() {
   const { locale, t } = useLocale();
   const ts = t.portal.settings;
+  const { can } = useRole();
   const stickyBar = useStickyBar();
 
   const [loadKey, setLoadKey] = useState<number>(0);
@@ -246,7 +250,20 @@ export function SettingsScreen() {
     setSaveError(null);
   };
 
-  const header = <PageHeader title={ts.title} subtitle={ts.subtitle} />;
+  const header = (
+    <PageHeader
+      title={ts.title}
+      subtitle={ts.subtitle}
+      actions={
+        can('manage_users') ? (
+          <Link to="/settings/roles" className="ui-button ui-button--secondary">
+            <Shield size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>{t.portal.roles.manageRoles}</span>
+          </Link>
+        ) : undefined
+      }
+    />
+  );
 
   if (loading && !form) {
     return (

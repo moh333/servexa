@@ -32,6 +32,7 @@ import {
   useLocale,
   type DataTableColumn,
   type DataTableSortState,
+  useRole,
 } from '@servexa/shared';
 import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { useCustomersDropdown } from '../../customers';
@@ -65,6 +66,9 @@ const SORT_COLUMN_ORDER_BY: Partial<Record<string, DeviceOrderBy>> = {
 
 export function DevicesList() {
   const { locale, t } = useLocale();
+  const { can } = useRole();
+  const canManage = can('manage_devices');
+  const canDelete = can('delete_devices');
   const alertDays = useContractAlertDays();
 
   const [searchInput, setSearchInput] = useState<string>('');
@@ -313,29 +317,35 @@ export function DevicesList() {
                   <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>{t.portal.devices.actions.view}</span>
                 </Link>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item"
-                  onClick={() => handleOpenEdit(row)}
-                >
-                  <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.devices.actions.edit}</span>
-                </button>
-                <div className="portal-user-menu__divider" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="portal-row-actions__item portal-row-actions__item--danger"
-                  onClick={() => {
-                    setOpenMenuId(null);
-                    clearMutationError();
-                    setDeletingDevice(row);
-                  }}
-                >
-                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t.portal.devices.actions.delete}</span>
-                </button>
+                {canManage ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="portal-row-actions__item"
+                    onClick={() => handleOpenEdit(row)}
+                  >
+                    <Edit3 size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{t.portal.devices.actions.edit}</span>
+                  </button>
+                ) : null}
+                {canDelete ? (
+                  <>
+                    <div className="portal-user-menu__divider" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="portal-row-actions__item portal-row-actions__item--danger"
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        clearMutationError();
+                        setDeletingDevice(row);
+                      }}
+                    >
+                      <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span>{t.portal.devices.actions.delete}</span>
+                    </button>
+                  </>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -350,14 +360,16 @@ export function DevicesList() {
         title={t.portal.devices.title}
         subtitle={t.portal.devices.subtitle}
         actions={
-          <Button
-            type="button"
-            variant="primary"
-            icon={<Plus size={18} strokeWidth={1.75} />}
-            onClick={handleOpenCreate}
-          >
-            {t.portal.devices.addDevice}
-          </Button>
+          canManage ? (
+            <Button
+              type="button"
+              variant="primary"
+              icon={<Plus size={18} strokeWidth={1.75} />}
+              onClick={handleOpenCreate}
+            >
+              {t.portal.devices.addDevice}
+            </Button>
+          ) : undefined
         }
       />
 

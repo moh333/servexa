@@ -30,6 +30,7 @@ import {
   interpolate,
   useLocale,
   type DataTableColumn,
+  useRole,
 } from '@servexa/shared';
 import { useCustomersDropdown } from '../../customers';
 import { ContractDevicePickerModal } from '../components/ContractDevicePickerModal';
@@ -44,6 +45,8 @@ export function ContractDetail() {
   const contractId = Number(id);
   const navigate = useNavigate();
   const { locale, dir, t } = useLocale();
+  const { can } = useRole();
+  const canManage = can('manage_contracts');
 
   const { contract, coveredDevices, loading, error, refresh } =
     useContract(contractId);
@@ -171,19 +174,20 @@ export function ContractDetail() {
       align: 'end',
       width: '140px',
       sortable: false,
-      render: (row) => (
-        <button
-          type="button"
-          className="portal-detach-btn"
-          onClick={() => {
-            clearMutationError();
-            setDetachingDevice(row);
-          }}
-        >
-          <Unlink size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>{t.portal.contracts.detail.detachBtn}</span>
-        </button>
-      ),
+      render: (row) =>
+        canManage ? (
+          <button
+            type="button"
+            className="portal-detach-btn"
+            onClick={() => {
+              clearMutationError();
+              setDetachingDevice(row);
+            }}
+          >
+            <Unlink size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>{t.portal.contracts.detail.detachBtn}</span>
+          </button>
+        ) : null,
     },
   ];
 
@@ -204,6 +208,7 @@ export function ContractDetail() {
           />
         }
         actions={
+          canManage ? (
           <>
             <Button
               type="button"
@@ -229,6 +234,7 @@ export function ContractDetail() {
               {t.portal.contracts.actions.edit}
             </Button>
           </>
+          ) : undefined
         }
       />
 
@@ -341,17 +347,19 @@ export function ContractDetail() {
             </span>
           </div>
 
-          <Button
-            type="button"
-            variant="primary"
-            icon={<Plus size={16} strokeWidth={1.75} />}
-            onClick={() => {
-              clearMutationError();
-              setPickerOpen(true);
-            }}
-          >
-            {t.portal.contracts.detail.addDevicesBtn}
-          </Button>
+          {canManage ? (
+            <Button
+              type="button"
+              variant="primary"
+              icon={<Plus size={16} strokeWidth={1.75} />}
+              onClick={() => {
+                clearMutationError();
+                setPickerOpen(true);
+              }}
+            >
+              {t.portal.contracts.detail.addDevicesBtn}
+            </Button>
+          ) : null}
         </div>
 
         <DataTable

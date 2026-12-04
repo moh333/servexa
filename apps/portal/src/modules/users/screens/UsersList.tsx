@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Edit3,
@@ -29,15 +30,9 @@ import { UserActionDialog } from '../components/UserActionDialog';
 import { UserFormModal } from '../components/UserFormModal';
 import { useUserMutations } from '../hooks/useUserMutations';
 import { useUsers } from '../hooks/useUsers';
-import type { StaffRoleValue, StaffUser, StaffUserPayload } from '../types';
+import { useRoles } from '../../roles';
+import type { StaffUser, StaffUserPayload } from '../types';
 import '../users.css';
-
-const ROLE_OPTIONS: readonly StaffRoleValue[] = [
-  'owner',
-  'manager',
-  'coordinator',
-  'engineer',
-];
 
 type PendingAction =
   | { type: 'activate'; user: StaffUser }
@@ -49,7 +44,19 @@ export function UsersList() {
   const { t } = useLocale();
 
   const [searchInput, setSearchInput] = useState<string>('');
-  const [roleFilter, setRoleFilter] = useState<StaffRoleValue | ''>('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  // ?role_id= arrives from the roles screen ("who holds this role")
+  const roleFilter: number | '' = Number(searchParams.get('role_id')) || '';
+  const setRoleFilter = (next: number | '') => {
+    const params = new URLSearchParams(searchParams);
+    if (next) {
+      params.set('role_id', String(next));
+    } else {
+      params.delete('role_id');
+    }
+    setSearchParams(params, { replace: true });
+  };
+  const { roles } = useRoles();
   const [activeFilter, setActiveFilter] = useState<'true' | 'false' | ''>('');
   const [page, setPage] = useState<number>(1);
   const [sort, setSort] = useState<DataTableSortState | null>(null);
@@ -65,7 +72,7 @@ export function UsersList() {
     error,
     refresh,
   } = useUsers({
-    role: roleFilter,
+    roleId: roleFilter,
     isActive: activeFilter,
     search: debouncedSearch,
     page,
@@ -435,14 +442,20 @@ export function UsersList() {
           </p>
         </div>
 
-        <Button
-          type="button"
-          variant="primary"
-          icon={<Plus size={18} strokeWidth={1.75} />}
-          onClick={handleOpenCreate}
-        >
-          {t.portal.users.addUser}
-        </Button>
+        <div className="portal-page-header__actions">
+          <Link to="/settings/roles" className="ui-button ui-button--secondary">
+            <Shield size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>{t.portal.roles.manageRoles}</span>
+          </Link>
+          <Button
+            type="button"
+            variant="primary"
+            icon={<Plus size={18} strokeWidth={1.75} />}
+            onClick={handleOpenCreate}
+          >
+            {t.portal.users.addUser}
+          </Button>
+        </div>
       </header>
 
       {/* Filters Toolbar */}
@@ -466,15 +479,15 @@ export function UsersList() {
             aria-label={t.portal.users.filterRole}
             value={roleFilter}
             onChange={(e) => {
-              setRoleFilter(e.target.value as StaffRoleValue | '');
+              setRoleFilter(Number(e.target.value) || '');
               setPage(1);
             }}
             leadingIcon={<Shield size={18} strokeWidth={1.75} />}
           >
             <option value="">{t.portal.users.allRoles}</option>
-            {ROLE_OPTIONS.map((r) => (
-              <option key={r} value={r}>
-                {t.portal.users.roles[r]}
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
               </option>
             ))}
           </Select>
@@ -566,6 +579,7 @@ export function UsersList() {
                 : 'closed'
         }
         open={formOpen}
+        roles={roles}
         initialUser={editingUser}
         saving={saving}
         apiError={formOpen && !revealedPassword ? mutationError : null}

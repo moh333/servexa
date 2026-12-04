@@ -1,14 +1,13 @@
 import { client } from '@servexa/shared';
 import type {
   PaginatedUsersResponse,
-  StaffRoleValue,
   StaffUser,
   StaffUserPayload,
   StaffUserResponse,
 } from '../types';
 
 export interface ListUsersParams {
-  role?: StaffRoleValue | '';
+  role_id?: number | '';
   is_active?: 'true' | 'false' | '';
   search?: string;
   page?: number;
@@ -19,8 +18,8 @@ export async function listUsers(
 ): Promise<PaginatedUsersResponse> {
   const query: Record<string, string | number> = {};
 
-  if (params.role) {
-    query.role = params.role;
+  if (params.role_id) {
+    query.role_id = params.role_id;
   }
   if (params.is_active === 'true' || params.is_active === 'false') {
     query.is_active = params.is_active;
