@@ -582,3 +582,10 @@ a.ui-button {
     padding-inline: var(--space-4);
   }
 }
+
+.portal-profile-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+}

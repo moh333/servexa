@@ -5,9 +5,11 @@ import '@servexa/shared/src/styles/base.css';
 import {
   captureTenantFromUrl,
   configureClient,
+  configurePush,
   configureStorage,
 } from '@servexa/shared';
 import { App } from './app/App';
+import { portalServiceWorker } from './modules/notifications';
 
 configureStorage({
   tokenKey: 'servexa_portal_token',
@@ -19,6 +21,8 @@ configureClient({
 });
 
 captureTenantFromUrl();
+
+configurePush({ app: 'portal', serviceWorker: portalServiceWorker });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -13,6 +13,7 @@ import {
   Avatar,
   Button,
   Card,
+  PushSettings,
   Input,
   apiError,
   client,
@@ -298,6 +299,12 @@ export function PortalProfile() {
             </div>
           </>
         )}
+      </Card>
+
+      <Card>
+        <h2 className="portal-profile-section-title">{t.notifications.settings.title}</h2>
+        <p className="portal-profile-note">{t.notifications.settings.description}</p>
+        <PushSettings />
       </Card>
     </div>
   );

@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@servexa/shared/src/styles/tokens.css';
 import '@servexa/shared/src/styles/base.css';
-import { captureTenantFromUrl, configureClient } from '@servexa/shared';
+import { captureTenantFromUrl, configureClient, configurePush } from '@servexa/shared';
+import { appServiceWorker } from '../modules/notifications';
 import { App } from './App';
 
 configureClient({
@@ -10,6 +11,8 @@ configureClient({
 });
 
 captureTenantFromUrl();
+
+configurePush({ app: 'app', serviceWorker: appServiceWorker });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

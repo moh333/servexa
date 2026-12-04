@@ -106,3 +106,52 @@ export {
   type StaffRole,
   type UseRoleResult,
 } from './lib/useRole';
+export {
+  deleteNotification,
+  fetchNotificationPreferences,
+  fetchNotifications,
+  fetchUnreadCount,
+  markAllNotificationsRead,
+  markNotificationRead,
+  updateNotificationPreferences,
+  type AppNotification,
+  type NotificationPage,
+  type NotificationPreference,
+  type NotificationType,
+} from './notifications/api';
+export {
+  configurePush,
+  disablePush,
+  enablePush,
+  markPushPromptOffered,
+  pushConfig,
+  pushEnabledHere,
+  pushPermission,
+  pushPromptOffered,
+  pushSupport,
+  syncPush,
+  type ConfigurePushOptions,
+  type PushPermission,
+  type ServiceWorkerSource,
+} from './notifications/push';
+export {
+  detectPushSupport,
+  iosVersion,
+  platformOf,
+  shouldOfferPushPrompt,
+  type PushEnvironment,
+  type PushSupport,
+} from './notifications/pushSupport';
+export {
+  notifyNotificationsChanged,
+  useNotificationFeed,
+  useUnreadCount,
+  type NotificationFeed,
+} from './notifications/hooks';
+export {
+  NotificationBell,
+  NotificationList,
+  type NotificationBellProps,
+  type NotificationListProps,
+} from './notifications/NotificationList';
+export { PushSettings } from './notifications/PushSettings';

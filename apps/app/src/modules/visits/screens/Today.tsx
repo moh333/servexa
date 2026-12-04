@@ -12,6 +12,7 @@ import {
   useLocale,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
+import { HeaderBell } from '../../notifications';
 import { useQueuedByVisit } from '../../../offline/useOutbox';
 import { VisitStateChip } from '../components/VisitStateChip';
 import { useTodayVisits } from '../hooks/useVisitData';
@@ -46,6 +47,7 @@ export function Today() {
         >
           <RefreshCw size={20} strokeWidth={1.75} className={loading ? 'field-spin' : undefined} />
         </button>
+        <HeaderBell />
       </header>
 
       <main className="field-body">

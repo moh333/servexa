@@ -10,6 +10,7 @@ import {
 import axios from 'axios';
 import { client, type ApiErrorBody, type ApiMeta } from '../lib/client';
 import { authEffectOf } from '../lib/authPolicy';
+import { forgetPushOnSignOut } from '../notifications/push';
 import {
   clearToken,
   getTenant,
@@ -270,6 +271,8 @@ export function AuthProvider({ children, rememberUserKey }: AuthProviderProps) {
 
   const logout = useCallback(async () => {
     try {
+      // While the token still works: this browser stops getting this user's pushes
+      await forgetPushOnSignOut();
       await client.post('/logout');
     } catch {
       // Ignore network/token errors during logout and clear local session

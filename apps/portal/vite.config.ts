@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { pushServiceWorker } from '../../packages/shared/vite/pushServiceWorker.ts';
 import pkg from './package.json' with { type: 'json' };
 
 const base = process.env.DEPLOY_TARGET === 'production' ? '/portal/' : '/';
@@ -13,7 +14,7 @@ export default defineConfig({
     'import.meta.env.VITE_API_URL': JSON.stringify(apiUrl),
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
-  plugins: [react()],
+  plugins: [react(), pushServiceWorker()],
   server: {
     host: '0.0.0.0',
     port: 5174,

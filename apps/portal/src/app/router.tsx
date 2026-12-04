@@ -17,6 +17,7 @@ import { DeviceDetail, DevicesList } from '../modules/devices';
 import { RolesScreen } from '../modules/roles';
 import { UsersList } from '../modules/users';
 import { WarrantiesWorklist } from '../modules/warranties';
+import { NotificationsScreen } from '../modules/notifications';
 import {
   BulkSchedule,
   VisitBoard,
@@ -262,6 +263,14 @@ export function PortalRouter() {
         element={
           <PortalProtectedRoute ability="manage_settings">
             <SettingsScreen />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/notifications"
+        element={
+          <PortalProtectedRoute>
+            <NotificationsScreen />
           </PortalProtectedRoute>
         }
       />

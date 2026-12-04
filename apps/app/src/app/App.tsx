@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { BrowserRouter, useLocation } from 'react-router-dom';
+import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
-import { AuthProvider, useAuthContext } from '@servexa/shared';
+import { AuthProvider, markNotificationRead, notifyNotificationsChanged, syncPush, useAuthContext } from '@servexa/shared';
 import { outboxOwnerFor, setOutboxOwner, startOutboxSync } from '../offline/outbox';
 import { SyncNotices } from '../modules/visits';
 import { LocaleProvider, useLocale } from '@servexa/shared';
@@ -61,6 +61,37 @@ function OutboxSync() {
   return user ? <SyncNotices /> : null;
 }
 
+/**
+ * Keeps this browser's push registration current for the signed-in user,
+ * and marks a notification read when the app was opened by tapping it.
+ */
+function PushSync() {
+  const { user } = useAuthContext();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const userId = user?.id ?? null;
+
+  useEffect(() => {
+    if (userId !== null) {
+      void syncPush();
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const notificationId = Number(params.get('notification'));
+    if (!userId || !notificationId) {
+      return;
+    }
+    params.delete('notification');
+    const search = params.toString();
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : '' }, { replace: true });
+    markNotificationRead(notificationId).then(notifyNotificationsChanged).catch(() => undefined);
+  }, [location.pathname, location.search, navigate, userId]);
+
+  return null;
+}
+
 function AppShell() {
   const location = useLocation();
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -105,6 +136,7 @@ function AppShell() {
       <OfflineBanner />
       <AppRouter />
       <OutboxSync />
+      <PushSync />
     </div>
   );
 }

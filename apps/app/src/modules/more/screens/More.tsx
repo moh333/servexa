@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  Bell,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -23,6 +24,7 @@ import {
   ThemeToggle,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
+import { HeaderBell } from '../../notifications';
 import { useLocale } from '@servexa/shared';
 import { useTheme } from '@servexa/shared';
 import type { Locale } from '@servexa/shared';
@@ -83,6 +85,7 @@ export function More() {
             <Logo height={28} loading="lazy" />
           </div>
           <div className="more-topbar__controls">
+            <HeaderBell />
             <ThemeToggle />
             <LanguageToggle />
           </div>
@@ -148,6 +151,22 @@ export function More() {
         <section className="more-group" aria-label={t.more.groups.preferences}>
           <h2 className="more-group__title">{t.more.groups.preferences}</h2>
           <div className="more-group__card">
+            <button
+              type="button"
+              className="more-row"
+              onClick={() => navigate('/more/notifications')}
+            >
+              <span className="more-row__lead">
+                <span className="more-row__icon" aria-hidden="true">
+                  <Bell size={20} strokeWidth={1.75} />
+                </span>
+                <span className="more-row__label">{t.notifications.settings.title}</span>
+              </span>
+              <span className="more-row__trail">
+                <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+            </button>
+
             <button
               type="button"
               className="more-row"

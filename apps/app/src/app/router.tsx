@@ -12,6 +12,7 @@ import {
   Settings,
 } from '../modules/more';
 import { MyVisits, ScheduleVisit, Today, VisitScreen } from '../modules/visits';
+import { NotificationSettings, Notifications } from '../modules/notifications';
 import { WarrantiesList } from '../modules/warranties';
 import { SplashScreen } from '@servexa/shared';
 import { useLocale } from '@servexa/shared';
@@ -50,7 +51,9 @@ const protectedRoutes: ReadonlyArray<{ path: string; element: ReactNode }> = [
   // Reached from a device or a visit, not from the navigation
   { path: '/contracts/:id', element: <ContractDetail /> },
   { path: '/warranties', element: <WarrantiesList /> },
+  { path: '/notifications', element: <Notifications /> },
   { path: '/more', element: <More /> },
+  { path: '/more/notifications', element: <NotificationSettings /> },
   { path: '/more/visits', element: <MyVisits /> },
   { path: '/more/profile', element: <Profile /> },
   { path: '/more/password', element: <ChangePassword /> },

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { pushServiceWorker } from '../../packages/shared/vite/pushServiceWorker.ts';
 import pkg from './package.json' with { type: 'json' };
 
 const base = process.env.DEPLOY_TARGET === 'production' ? '/app/' : '/';
@@ -16,8 +17,13 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    pushServiceWorker(),
     VitePWA({
       registerType: 'autoUpdate',
+      // The PWA's worker also shows pushes and opens what was tapped
+      workbox: {
+        importScripts: ['push-sw.js'],
+      },
       includeAssets: [
         'brand/servexa-favicon.svg',
         'brand/servexa-favicon-32x32.png',

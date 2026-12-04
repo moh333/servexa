@@ -22,6 +22,7 @@ import {
   useLocale,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
+import { PushPrompt } from '../../notifications';
 import { queueArrival, queueCompletion, retryOutboxItem, type OutboxItem } from '../../../offline/outbox';
 import { useQueuedByVisit } from '../../../offline/useOutbox';
 import { PhotoSection } from '../components/PhotoSection';
@@ -55,6 +56,13 @@ export function VisitScreen() {
 
   const day = visit ? withQueued(visit, queued.get(visit.id)) : null;
   const assignedToMe = visit !== null && user !== null && visit.engineer_id === user.id;
+
+  // The status the screen opened with: completing the visit here is the moment to offer notifications
+  const [openedWithStatus, setOpenedWithStatus] = useState<string | null>(null);
+  if (day && openedWithStatus === null) {
+    setOpenedWithStatus(day.status);
+  }
+  const justCompleted = assignedToMe && day?.status === 'completed' && openedWithStatus !== null && openedWithStatus !== 'completed';
 
   return (
     <div className="field-screen">
@@ -114,6 +122,7 @@ export function VisitScreen() {
         )}
       </main>
 
+      <PushPrompt trigger={justCompleted} />
       <AppNav active="home" />
     </div>
   );

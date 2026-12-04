@@ -35,6 +35,7 @@ import {
   useRole,
   type StaffAbility,
 } from '@servexa/shared';
+import { NotificationsMenu, PushSync } from '../modules/notifications';
 import './shell.css';
 
 interface NavItemConfig {
@@ -171,6 +172,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
     <div
       className={`portal-layout ${collapsed ? 'portal-layout--collapsed' : ''}`.trim()}
     >
+      <PushSync />
       {/* Fixed Topbar */}
       <header className="portal-topbar">
         <div className="portal-topbar__start">
@@ -195,6 +197,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="portal-topbar__end">
+          <NotificationsMenu />
           <ThemeToggle />
           <LanguageToggle />
 
