@@ -19,6 +19,7 @@ export interface UseDevicesParams {
   category: DeviceCategoryValue | '';
   status: DeviceStatusValue | '';
   warranty: DeviceWarrantyFilter | '';
+  importId?: number | null;
   search: string;
   page: number;
   orderBy?: DeviceOrderBy;
@@ -41,6 +42,7 @@ export function useDevices({
   category,
   status,
   warranty,
+  importId = null,
   search,
   page,
   orderBy,
@@ -64,6 +66,7 @@ export function useDevices({
       category,
       status,
       warranty,
+      import_id: importId,
       search,
       page,
       orderBy,
@@ -97,6 +100,7 @@ export function useDevices({
     category,
     status,
     warranty,
+    importId,
     search,
     page,
     orderBy,

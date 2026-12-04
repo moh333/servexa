@@ -385,6 +385,8 @@ export function ContractDetail() {
         key={pickerOpen ? `picker-${contract.id}` : 'picker-closed'}
         open={pickerOpen}
         customerId={contract.customer_id}
+        startsAt={contract.starts_at}
+        endsAt={contract.ends_at}
         acting={acting}
         apiError={pickerOpen ? mutationError : null}
         onAttach={handleAttachDevices}

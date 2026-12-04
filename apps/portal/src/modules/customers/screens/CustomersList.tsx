@@ -27,6 +27,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
 } from '@servexa/shared';
+import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { CustomerFormModal } from '../components/CustomerFormModal';
 import { useCustomerMutations } from '../hooks/useCustomerMutations';
 import { useCustomers } from '../hooks/useCustomers';
@@ -40,6 +41,7 @@ export function CustomersList() {
   const [searchInput, setSearchInput] = useState<string>('');
   const [governorateFilter, setGovernorateFilter] = useState<string>('');
   const [page, setPage] = useState<number>(1);
+  const { importId, clear: clearImportFilter } = useImportFilter();
   const [sort, setSort] = useState<DataTableSortState | null>(null);
 
   const debouncedSearch = useDebounce(searchInput, 300);
@@ -53,6 +55,7 @@ export function CustomersList() {
     error,
     refresh,
   } = useCustomers({
+    importId,
     governorate: governorateFilter,
     search: debouncedSearch,
     page,
@@ -351,6 +354,16 @@ export function CustomersList() {
           </Button>
         }
       />
+
+      {importId ? (
+        <ImportFilterBanner
+          importId={importId}
+          onClear={() => {
+            clearImportFilter();
+            setPage(1);
+          }}
+        />
+      ) : null}
 
       <section
         className="portal-customers-toolbar"

@@ -13,6 +13,7 @@ export interface UseContractsParams {
   coverageType: CoverageType | '';
   expiringWithin: number | null;
   unrenewed?: boolean;
+  importId?: number | null;
   search: string;
   page: number;
   orderBy?: ContractOrderBy;
@@ -35,6 +36,7 @@ export function useContracts({
   coverageType,
   expiringWithin,
   unrenewed = false,
+  importId = null,
   search,
   page,
   orderBy,
@@ -58,6 +60,7 @@ export function useContracts({
       coverage_type: coverageType,
       expiring_within: expiringWithin,
       unrenewed,
+      import_id: importId,
       search,
       page,
       orderBy,
@@ -92,6 +95,7 @@ export function useContracts({
     coverageType,
     expiringWithin,
     unrenewed,
+    importId,
     search,
     page,
     orderBy,

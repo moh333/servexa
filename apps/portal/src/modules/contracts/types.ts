@@ -90,3 +90,13 @@ export interface AvailableCustomerDevicesResponse {
   data: AvailableCustomerDevice[];
   meta: PaginationMeta;
 }
+
+/** A contract that already covers a device on some of the requested dates. */
+export interface ContractDateConflict {
+  device_id: number;
+  serial_number: string | null;
+  contract_id: number;
+  reference: string;
+  starts_at: string;
+  ends_at: string;
+}

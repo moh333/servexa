@@ -10,13 +10,25 @@ import {
 import type {
   Contract,
   ContractCoveredDevice,
+  ContractDateConflict,
   ContractPayload,
 } from '../types';
+
+/** The API's error, plus the contracts in the way when dates overlap. */
+export interface ContractMutationError extends ParsedApiError {
+  conflicts: ContractDateConflict[];
+}
+
+function mutationErrorOf(err: unknown): ContractMutationError {
+  const data = (err as { response?: { data?: { conflicts?: unknown } } } | null)?.response?.data;
+  const conflicts = Array.isArray(data?.conflicts) ? (data.conflicts as ContractDateConflict[]) : [];
+  return { ...apiError(err), conflicts };
+}
 
 export interface UseContractMutationsResult {
   saving: boolean;
   acting: boolean;
-  mutationError: ParsedApiError | null;
+  mutationError: ContractMutationError | null;
   clearMutationError: () => void;
   create: (payload: ContractPayload) => Promise<Contract>;
   update: (id: number, payload: Partial<ContractPayload>) => Promise<Contract>;
@@ -31,7 +43,7 @@ export interface UseContractMutationsResult {
 export function useContractMutations(): UseContractMutationsResult {
   const [saving, setSaving] = useState<boolean>(false);
   const [acting, setActing] = useState<boolean>(false);
-  const [mutationError, setMutationError] = useState<ParsedApiError | null>(
+  const [mutationError, setMutationError] = useState<ContractMutationError | null>(
     null,
   );
 
@@ -46,7 +58,7 @@ export function useContractMutations(): UseContractMutationsResult {
       try {
         return await createContract(payload);
       } catch (err: unknown) {
-        const parsed = apiError(err);
+        const parsed = mutationErrorOf(err);
         setMutationError(parsed);
         throw err;
       } finally {
@@ -66,7 +78,7 @@ export function useContractMutations(): UseContractMutationsResult {
       try {
         return await updateContract(id, payload);
       } catch (err: unknown) {
-        const parsed = apiError(err);
+        const parsed = mutationErrorOf(err);
         setMutationError(parsed);
         throw err;
       } finally {
@@ -82,7 +94,7 @@ export function useContractMutations(): UseContractMutationsResult {
     try {
       await deleteContract(id);
     } catch (err: unknown) {
-      const parsed = apiError(err);
+      const parsed = mutationErrorOf(err);
       setMutationError(parsed);
       throw err;
     } finally {
@@ -100,7 +112,7 @@ export function useContractMutations(): UseContractMutationsResult {
       try {
         return await attachContractDevices(contractId, deviceIds);
       } catch (err: unknown) {
-        const parsed = apiError(err);
+        const parsed = mutationErrorOf(err);
         setMutationError(parsed);
         throw err;
       } finally {
@@ -117,7 +129,7 @@ export function useContractMutations(): UseContractMutationsResult {
       try {
         await detachContractDevice(contractId, deviceId);
       } catch (err: unknown) {
-        const parsed = apiError(err);
+        const parsed = mutationErrorOf(err);
         setMutationError(parsed);
         throw err;
       } finally {

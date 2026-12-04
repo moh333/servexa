@@ -38,6 +38,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
 } from '@servexa/shared';
+import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { useCustomersDropdown } from '../../customers';
 import { useContractAlertDays } from '../../settings';
 import { ContractFormModal } from '../components/ContractFormModal';
@@ -108,6 +109,7 @@ export function ContractsList() {
     () => searchParams.get('unrenewed') === '1',
   );
   const [page, setPage] = useState<number>(1);
+  const { importId, clear: clearImportFilter } = useImportFilter();
   // Default sort: ends_at ascending (what lapses soonest belongs on top).
   // Sorting is done by the API across all pages, not on the loaded page.
   const [sort, setSort] = useState<DataTableSortState>({
@@ -126,6 +128,7 @@ export function ContractsList() {
     error,
     refresh,
   } = useContracts({
+    importId,
     customerId: customerFilter,
     status: statusFilter,
     coverageType: coverageTypeFilter,
@@ -436,6 +439,16 @@ export function ContractsList() {
           </Button>
         }
       />
+
+      {importId ? (
+        <ImportFilterBanner
+          importId={importId}
+          onClear={() => {
+            clearImportFilter();
+            setPage(1);
+          }}
+        />
+      ) : null}
 
       <section
         className="portal-contracts-toolbar"

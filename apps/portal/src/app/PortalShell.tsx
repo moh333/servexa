@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   Cpu,
+  FileSpreadsheet,
   FileText,
   KeyRound,
   LayoutDashboard,
@@ -41,7 +42,8 @@ interface NavItemConfig {
   label: string;
   icon: ReactNode;
   end?: boolean;
-  ability?: StaffAbility;
+  /** All of these are required. */
+  abilities?: readonly StaffAbility[];
 }
 
 export function PortalShell({ children }: { children: ReactNode }) {
@@ -93,61 +95,68 @@ export function PortalShell({ children }: { children: ReactNode }) {
       end: true,
       label: t.portal.nav.dashboard,
       icon: <LayoutDashboard size={20} strokeWidth={1.75} />,
-      ability: 'view_reports',
+      abilities: ['view_reports'],
     },
     {
       key: 'customers',
       to: '/customers',
       label: t.portal.nav.customers,
       icon: <Building2 size={20} strokeWidth={1.75} />,
-      ability: 'manage_customers',
+      abilities: ['manage_customers'],
     },
     {
       key: 'contracts',
       to: '/contracts',
       label: t.portal.nav.contracts,
       icon: <FileText size={20} strokeWidth={1.75} />,
-      ability: 'manage_contracts',
+      abilities: ['manage_contracts'],
     },
     {
       key: 'devices',
       to: '/devices',
       label: t.portal.nav.devices,
       icon: <Cpu size={20} strokeWidth={1.75} />,
-      ability: 'manage_devices',
+      abilities: ['manage_devices'],
     },
     {
       key: 'visits',
       to: '/visits',
       label: t.portal.nav.visits,
       icon: <ClipboardCheck size={20} strokeWidth={1.75} />,
-      ability: 'view_all_visits',
+      abilities: ['view_all_visits'],
     },
     {
       key: 'warranties',
       to: '/warranties',
       label: t.portal.nav.warranties,
       icon: <ShieldAlert size={20} strokeWidth={1.75} />,
-      ability: 'view_reports',
+      abilities: ['view_reports'],
     },
     {
       key: 'users',
       to: '/users',
       label: t.portal.nav.users,
       icon: <Users size={20} strokeWidth={1.75} />,
-      ability: 'manage_users',
+      abilities: ['manage_users'],
+    },
+    {
+      key: 'imports',
+      to: '/imports',
+      label: t.portal.nav.imports,
+      icon: <FileSpreadsheet size={20} strokeWidth={1.75} />,
+      abilities: ['manage_customers', 'manage_contracts', 'manage_devices'],
     },
     {
       key: 'settings',
       to: '/settings',
       label: t.portal.nav.settings,
       icon: <Settings size={20} strokeWidth={1.75} />,
-      ability: 'manage_settings',
+      abilities: ['manage_settings'],
     },
   ];
 
   const visibleNavItems = allNavItems.filter(
-    (item) => !item.ability || can(item.ability),
+    (item) => (item.abilities ?? []).every((ability) => can(ability)),
   );
 
   const handleSignOut = async () => {

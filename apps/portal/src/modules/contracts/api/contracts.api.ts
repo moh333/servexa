@@ -24,6 +24,8 @@ export interface ListContractsParams {
   unrenewed?: boolean;
   search?: string;
   page?: number;
+  /** Only what this import created. */
+  import_id?: number | null;
   orderBy?: ContractOrderBy;
   direction?: ContractSortDirection;
 }
@@ -54,6 +56,9 @@ export async function listContracts(
   }
   if (params.search && params.search.trim()) {
     query.search = params.search.trim();
+  }
+  if (params.import_id) {
+    query.import = params.import_id;
   }
   if (params.page && params.page > 1) {
     query.page = params.page;
@@ -128,15 +133,21 @@ export async function detachContractDevice(
   await client.delete(`/contracts/${contractId}/devices/${deviceId}`);
 }
 
-export async function listUncoveredCustomerDevices(
+/**
+ * Customer devices no non-cancelled contract overlaps between the two dates
+ * (inclusive), i.e. the ones a contract over those dates can take.
+ */
+export async function listAvailableCustomerDevices(
   customerId: number,
+  startsAt: string,
+  endsAt: string,
 ): Promise<AvailableCustomerDevice[]> {
   const response = await client.get<AvailableCustomerDevicesResponse>(
     '/devices',
     {
       params: {
         customer_id: customerId,
-        warranty: 'none',
+        available_between: `${startsAt},${endsAt}`,
       },
     },
   );

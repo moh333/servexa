@@ -16,6 +16,8 @@ export interface ListCustomersParams {
   city?: string;
   search?: string;
   page?: number;
+  /** Only what this import created. */
+  import_id?: number | null;
 }
 
 export async function listCustomers(
@@ -31,6 +33,9 @@ export async function listCustomers(
   }
   if (params.search && params.search.trim()) {
     query.search = params.search.trim();
+  }
+  if (params.import_id) {
+    query.import = params.import_id;
   }
   if (params.page && params.page > 1) {
     query.page = params.page;

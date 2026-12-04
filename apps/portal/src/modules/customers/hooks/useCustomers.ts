@@ -7,6 +7,7 @@ export interface UseCustomersParams {
   governorate: string;
   search: string;
   page: number;
+  importId?: number | null;
 }
 
 export interface UseCustomersResult {
@@ -23,6 +24,7 @@ export function useCustomers({
   governorate,
   search,
   page,
+  importId = null,
 }: UseCustomersParams): UseCustomersResult {
   const { locale, t } = useLocale();
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -40,6 +42,7 @@ export function useCustomers({
       governorate,
       search,
       page,
+      import_id: importId,
     })
       .then((res) => {
         if (active) {
@@ -68,6 +71,7 @@ export function useCustomers({
     governorate,
     search,
     page,
+    importId,
     locale,
     refreshTick,
     t.portal.customers.loadFailed,

@@ -1,6 +1,14 @@
-import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type FormEvent,
+} from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   Building2,
   Calendar,
   Coins,
@@ -21,12 +29,11 @@ import {
   useLocale,
   type CoverageType,
   type EntityPickerItem,
-  type ParsedApiError,
 } from '@servexa/shared';
 import type { Customer } from '../../customers/types';
 import {
+  listAvailableCustomerDevices,
   listContractDevices,
-  listUncoveredCustomerDevices,
 } from '../api/contracts.api';
 import type {
   AvailableCustomerDevice,
@@ -34,6 +41,8 @@ import type {
   ContractCoveredDevice,
   ContractPayload,
 } from '../types';
+import type { ContractMutationError } from '../hooks/useContractMutations';
+import { ContractOverlapAlert } from './ContractOverlapAlert';
 import '../contracts.css';
 
 const KNOWN_CONTRACT_FIELDS = new Set([
@@ -47,6 +56,19 @@ const KNOWN_CONTRACT_FIELDS = new Set([
   'coverage_notes',
   'device_ids',
 ]);
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Wait for typing in the date fields to settle before asking again. */
+const RANGE_DEBOUNCE_MS = 350;
+
+type PickerDevice = AvailableCustomerDevice | ContractCoveredDevice;
+
+type PickerLabel = Pick<PickerDevice, 'id' | 'name' | 'serial_number'>;
+
+function isCompleteRange(startsAt: string, endsAt: string): boolean {
+  return ISO_DATE.test(startsAt) && ISO_DATE.test(endsAt) && endsAt >= startsAt;
+}
 
 function parseUtcDate(value: string): number | null {
   const parts = value.split('-').map(Number);
@@ -95,7 +117,7 @@ export interface ContractFormModalProps {
   initialContract: Contract | null;
   customers: readonly Customer[];
   saving: boolean;
-  apiError: ParsedApiError | null;
+  apiError: ContractMutationError | null;
   onSubmit: (payload: ContractPayload) => Promise<void>;
   onClose: () => void;
 }
@@ -166,77 +188,166 @@ export function ContractFormModal({
   );
   const [clientDateError, setClientDateError] = useState<string | null>(null);
 
-  const [availableDevices, setAvailableDevices] = useState<
-    Array<AvailableCustomerDevice | ContractCoveredDevice>
-  >([]);
-  const [loadingDevices, setLoadingDevices] = useState<boolean>(false);
-
   const numericCustomerId = Number(customerId);
+  const hasCustomer = Number.isFinite(numericCustomerId) && numericCustomerId > 0;
+
+  // The picker offers only devices free for the whole contract period, so it
+  // follows the dates; a debounced copy keeps typing from firing a request per key.
+  const [queryRange, setQueryRange] = useState(() => ({
+    startsAt: initialDates.starts_at,
+    endsAt: initialDates.ends_at,
+  }));
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setQueryRange({ startsAt, endsAt }),
+      RANGE_DEBOUNCE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [startsAt, endsAt]);
+
+  const rangeComplete = isCompleteRange(startsAt, endsAt);
+  const currentKey = `${numericCustomerId}|${startsAt}|${endsAt}`;
+  const queryKey = `${numericCustomerId}|${queryRange.startsAt}|${queryRange.endsAt}`;
+
+  const [availableDevices, setAvailableDevices] = useState<
+    AvailableCustomerDevice[]
+  >([]);
+  /** The query the current list answers; anything else is still loading. */
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  /** Every device seen so far, to name a selected one that dropped out. */
+  const [knownDevices, setKnownDevices] = useState<Map<number, PickerDevice>>(
+    () => new Map(),
+  );
+
+  const remember = useCallback((devices: readonly PickerDevice[]) => {
+    if (devices.length === 0) {
+      return;
+    }
+    setKnownDevices((prev) => {
+      const next = new Map(prev);
+      for (const dev of devices) {
+        next.set(dev.id, dev);
+      }
+      return next;
+    });
+  }, []);
+
+  // A renewal starts with the old contract's devices selected: fetch their names
+  useEffect(() => {
+    if (!open || !isRenew || !initialContract) {
+      return;
+    }
+    let active = true;
+    listContractDevices(initialContract.id)
+      .then((devices) => {
+        if (active) {
+          remember(devices);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [open, isRenew, initialContract, remember]);
 
   useEffect(() => {
-    if (!open || isEdit || !Number.isFinite(numericCustomerId) || numericCustomerId <= 0) {
+    if (
+      !open ||
+      isEdit ||
+      !hasCustomer ||
+      !isCompleteRange(queryRange.startsAt, queryRange.endsAt)
+    ) {
       return;
     }
 
     let active = true;
 
-    const loadPromises: [
-      Promise<AvailableCustomerDevice[]>,
-      Promise<ContractCoveredDevice[]>,
-    ] = [
-      listUncoveredCustomerDevices(numericCustomerId),
-      isRenew &&
-      initialContract &&
-      initialContract.customer_id === numericCustomerId
-        ? listContractDevices(initialContract.id)
-        : Promise.resolve([]),
-    ];
-
-    Promise.all(loadPromises)
-      .then(([uncovered, renewedDevices]) => {
-        if (!active) {
-          return;
+    listAvailableCustomerDevices(
+      numericCustomerId,
+      queryRange.startsAt,
+      queryRange.endsAt,
+    )
+      .then((devices) => {
+        if (active) {
+          setAvailableDevices(devices);
+          setFailedKey(null);
+          remember(devices);
         }
-        const map = new Map<
-          number,
-          AvailableCustomerDevice | ContractCoveredDevice
-        >();
-        for (const dev of renewedDevices) {
-          map.set(dev.id, dev);
-        }
-        for (const dev of uncovered) {
-          map.set(dev.id, dev);
-        }
-        setAvailableDevices(Array.from(map.values()));
       })
       .catch(() => {
         if (active) {
           setAvailableDevices([]);
+          setFailedKey(queryKey);
         }
       })
       .finally(() => {
         if (active) {
-          setLoadingDevices(false);
+          setLoadedKey(queryKey);
         }
       });
 
     return () => {
       active = false;
     };
-  }, [open, isEdit, isRenew, initialContract, numericCustomerId]);
+  }, [
+    open,
+    isEdit,
+    hasCustomer,
+    numericCustomerId,
+    queryRange,
+    queryKey,
+    remember,
+  ]);
 
-  const pickerItems: readonly EntityPickerItem[] = useMemo(
-    () =>
-      availableDevices.map((dev) => ({
+  const listIsCurrent = rangeComplete && loadedKey === currentKey;
+  const loadingDevices = hasCustomer && rangeComplete && !listIsCurrent;
+
+  // Selected devices the current dates rule out: kept selected, but flagged
+  const unavailableSelected: PickerLabel[] = useMemo(() => {
+    // A failed request says nothing about availability
+    if (!listIsCurrent || failedKey === currentKey) {
+      return [];
+    }
+    const availableIds = new Set(availableDevices.map((dev) => dev.id));
+    return selectedDeviceIds
+      .filter((id) => !availableIds.has(id))
+      .map(
+        (id): PickerLabel =>
+          knownDevices.get(id) ?? { id, name: `#${id}`, serial_number: '' },
+      );
+  }, [
+    listIsCurrent,
+    failedKey,
+    currentKey,
+    availableDevices,
+    selectedDeviceIds,
+    knownDevices,
+  ]);
+
+  const pickerItems: readonly EntityPickerItem[] = useMemo(() => {
+    if (!listIsCurrent) {
+      return [];
+    }
+    return [
+      ...unavailableSelected.map((dev) => ({
+        id: dev.id,
+        title: dev.name,
+        subtitle: dev.serial_number || undefined,
+        badge: (
+          <span className="portal-contract-unavailable-badge">
+            {t.portal.contracts.fields.unavailableBadge}
+          </span>
+        ),
+      })),
+      ...availableDevices.map((dev) => ({
         id: dev.id,
         title: dev.name,
         subtitle: dev.serial_number,
-        badge: (
-          <StatusBadge status={dev.status} label={dev.status_label} />
-        ),
+        badge: <StatusBadge status={dev.status} label={dev.status_label} />,
       })),
-    [availableDevices],
-  );
+    ];
+  }, [listIsCurrent, unavailableSelected, availableDevices, t]);
 
   if (!open) {
     return null;
@@ -262,6 +373,8 @@ export function ContractFormModal({
     }
     return messages.length > 0 ? messages.join(' ') : undefined;
   };
+
+  const hasConflicts = (apiError?.conflicts.length ?? 0) > 0;
 
   const unmatchedErrors: string[] = [];
   if (apiError?.errors) {
@@ -358,11 +471,15 @@ export function ContractFormModal({
               </div>
             ) : null}
 
-            {apiError?.message || unmatchedErrors.length > 0 ? (
+            {hasConflicts && apiError ? (
+              <ContractOverlapAlert error={apiError} onNavigate={onClose} />
+            ) : null}
+
+            {(apiError?.message && !hasConflicts) || unmatchedErrors.length > 0 ? (
               <div className="portal-alert portal-alert--error" role="alert">
                 <AlertCircle size={20} strokeWidth={1.75} />
                 <div>
-                  {apiError?.message ? <p>{apiError.message}</p> : null}
+                  {apiError?.message && !hasConflicts ? <p>{apiError.message}</p> : null}
                   {unmatchedErrors.length > 0 ? (
                     <ul>
                       {unmatchedErrors.map((msg, idx) => (
@@ -382,11 +499,6 @@ export function ContractFormModal({
                   const nextVal = e.target.value;
                   setCustomerId(nextVal);
                   setSelectedDeviceIds([]);
-                  if (Number(nextVal) > 0) {
-                    setLoadingDevices(true);
-                  } else {
-                    setAvailableDevices([]);
-                  }
                 }}
                 leadingIcon={<Building2 size={20} strokeWidth={1.75} />}
                 error={fieldError('customer_id')}
@@ -518,26 +630,66 @@ export function ContractFormModal({
             </div>
 
             {!isEdit ? (
-              <EntityPicker
-                label={t.portal.contracts.fields.devices}
-                helperText={t.portal.contracts.fields.devicesHelper}
-                items={pickerItems}
-                selectedIds={selectedDeviceIds}
-                onChange={setSelectedDeviceIds}
-                loading={loadingDevices}
-                searchPlaceholder={
-                  numericCustomerId > 0
-                    ? t.portal.contracts.fields.deviceSearchPlaceholder
-                    : undefined
-                }
-                emptyMessage={
-                  numericCustomerId > 0
-                    ? t.portal.contracts.fields.noUncoveredDevices
-                    : t.portal.contracts.fields.selectCustomerFirst
-                }
-                error={deviceIdsError()}
-                disabled={saving || numericCustomerId <= 0}
-              />
+              <>
+                {unavailableSelected.length > 0 ? (
+                  <div
+                    className="portal-alert portal-alert--warning portal-contract-unavailable"
+                    role="alert"
+                  >
+                    <AlertTriangle size={20} strokeWidth={1.75} />
+                    <div>
+                      <p>
+                        {interpolate(
+                          t.portal.contracts.fields.unavailableSelected,
+                          {
+                            devices: unavailableSelected
+                              .map((dev) => dev.serial_number || dev.name)
+                              .join(t.portal.imports.listSeparator),
+                          },
+                        )}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={saving}
+                        onClick={() => {
+                          const drop = new Set(
+                            unavailableSelected.map((dev) => dev.id),
+                          );
+                          setSelectedDeviceIds((prev) =>
+                            prev.filter((id) => !drop.has(id)),
+                          );
+                        }}
+                      >
+                        {t.portal.contracts.fields.removeUnavailable}
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+
+                <EntityPicker
+                  label={t.portal.contracts.fields.devices}
+                  helperText={t.portal.contracts.fields.devicesHelper}
+                  items={pickerItems}
+                  selectedIds={selectedDeviceIds}
+                  onChange={setSelectedDeviceIds}
+                  loading={loadingDevices}
+                  searchPlaceholder={
+                    hasCustomer && rangeComplete
+                      ? t.portal.contracts.fields.deviceSearchPlaceholder
+                      : undefined
+                  }
+                  emptyMessage={
+                    !hasCustomer
+                      ? t.portal.contracts.fields.selectCustomerFirst
+                      : !rangeComplete
+                        ? t.portal.contracts.fields.datesFirst
+                        : t.portal.contracts.fields.noAvailableDevices
+                  }
+                  error={hasConflicts ? undefined : deviceIdsError()}
+                  disabled={saving || !hasCustomer || !rangeComplete}
+                />
+              </>
             ) : null}
           </div>
 

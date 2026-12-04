@@ -33,6 +33,7 @@ import {
   type DataTableColumn,
   type DataTableSortState,
 } from '@servexa/shared';
+import { ImportFilterBanner, useImportFilter } from '../../imports';
 import { useCustomersDropdown } from '../../customers';
 import { useContractAlertDays } from '../../settings';
 import { DeviceFormModal } from '../components/DeviceFormModal';
@@ -82,6 +83,7 @@ export function DevicesList() {
       '',
   );
   const [page, setPage] = useState<number>(1);
+  const { importId, clear: clearImportFilter } = useImportFilter();
   // Sorting is done by the API across all pages, not on the loaded page.
   const [sort, setSort] = useState<DataTableSortState | null>(null);
   const sortOrderBy = sort ? SORT_COLUMN_ORDER_BY[sort.key] : undefined;
@@ -98,6 +100,7 @@ export function DevicesList() {
     error,
     refresh,
   } = useDevices({
+    importId,
     customerId: customerFilter,
     category: categoryFilter,
     status: statusFilter,
@@ -384,6 +387,16 @@ export function DevicesList() {
             : '—'}
         </span>
       </button>
+
+      {importId ? (
+        <ImportFilterBanner
+          importId={importId}
+          onClear={() => {
+            clearImportFilter();
+            setPage(1);
+          }}
+        />
+      ) : null}
 
       <section
         className="portal-devices-toolbar"

@@ -23,6 +23,8 @@ export interface ListDevicesParams {
   warranty?: DeviceWarrantyFilter | '';
   search?: string;
   page?: number;
+  /** Only what this import created. */
+  import_id?: number | null;
   orderBy?: DeviceOrderBy;
   direction?: DeviceSortDirection;
 }
@@ -46,6 +48,9 @@ export async function listDevices(
   }
   if (params.search && params.search.trim()) {
     query.search = params.search.trim();
+  }
+  if (params.import_id) {
+    query.import = params.import_id;
   }
   if (params.page && params.page > 1) {
     query.page = params.page;

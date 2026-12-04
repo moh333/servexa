@@ -6,17 +6,21 @@ import {
   StatusBadge,
   useLocale,
   type EntityPickerItem,
-  type ParsedApiError,
 } from '@servexa/shared';
-import { listUncoveredCustomerDevices } from '../api/contracts.api';
+import { listAvailableCustomerDevices } from '../api/contracts.api';
 import type { AvailableCustomerDevice } from '../types';
+import type { ContractMutationError } from '../hooks/useContractMutations';
+import { ContractOverlapAlert } from './ContractOverlapAlert';
 import '../contracts.css';
 
 export interface ContractDevicePickerModalProps {
   open: boolean;
   customerId: number;
+  /** The contract's own dates: devices are offered only if free for all of them. */
+  startsAt: string;
+  endsAt: string;
   acting: boolean;
-  apiError: ParsedApiError | null;
+  apiError: ContractMutationError | null;
   onAttach: (deviceIds: number[]) => Promise<void>;
   onClose: () => void;
 }
@@ -24,6 +28,8 @@ export interface ContractDevicePickerModalProps {
 export function ContractDevicePickerModal({
   open,
   customerId,
+  startsAt,
+  endsAt,
   acting,
   apiError,
   onAttach,
@@ -45,7 +51,7 @@ export function ContractDevicePickerModal({
 
     let active = true;
 
-    listUncoveredCustomerDevices(customerId)
+    listAvailableCustomerDevices(customerId, startsAt, endsAt)
       .then((items) => {
         if (active) {
           setAvailableDevices(items);
@@ -65,7 +71,7 @@ export function ContractDevicePickerModal({
     return () => {
       active = false;
     };
-  }, [open, customerId]);
+  }, [open, customerId, startsAt, endsAt]);
 
   const pickerItems: readonly EntityPickerItem[] = useMemo(
     () =>
@@ -139,7 +145,9 @@ export function ContractDevicePickerModal({
 
         <form onSubmit={handleSubmit} noValidate className="portal-modal__form">
           <div className="portal-modal__body">
-            {apiError?.message && !deviceIdsError() ? (
+            {apiError && apiError.conflicts.length > 0 ? (
+              <ContractOverlapAlert error={apiError} onNavigate={onClose} />
+            ) : apiError?.message && !deviceIdsError() ? (
               <div className="portal-alert portal-alert--error" role="alert">
                 <AlertCircle size={20} strokeWidth={1.75} />
                 <span>{apiError.message}</span>
@@ -156,8 +164,8 @@ export function ContractDevicePickerModal({
               searchPlaceholder={
                 t.portal.contracts.fields.deviceSearchPlaceholder
               }
-              emptyMessage={t.portal.contracts.fields.noUncoveredDevices}
-              error={deviceIdsError() ?? apiError?.message}
+              emptyMessage={t.portal.contracts.fields.noAvailableDevices}
+              error={apiError && apiError.conflicts.length > 0 ? undefined : (deviceIdsError() ?? apiError?.message)}
               disabled={acting}
             />
           </div>

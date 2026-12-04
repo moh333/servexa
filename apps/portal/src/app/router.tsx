@@ -12,6 +12,7 @@ import { PortalLogin } from '../modules/auth/PortalLogin';
 import { ContractDetail, ContractsList } from '../modules/contracts';
 import { CustomerDetail, CustomersList } from '../modules/customers';
 import { PortalDashboard } from '../modules/dashboard';
+import { ImportDetail, ImportWizard, ImportsHistory, IMPORT_ABILITIES } from '../modules/imports';
 import { SettingsScreen } from '../modules/settings';
 import { DeviceDetail, DevicesList } from '../modules/devices';
 import { UsersList } from '../modules/users';
@@ -49,7 +50,8 @@ export function PortalProtectedRoute({
   ability,
 }: {
   children: ReactNode;
-  ability?: StaffAbility;
+  /** One ability, or several that are all required. */
+  ability?: StaffAbility | readonly StaffAbility[];
 }) {
   const { user, loading, logout } = useAuthContext();
   const { t } = useLocale();
@@ -87,7 +89,8 @@ export function PortalProtectedRoute({
     );
   }
 
-  if (ability && !can(ability)) {
+  const required: readonly StaffAbility[] = ability === undefined ? [] : typeof ability === 'string' ? [ability] : ability;
+  if (!required.every((item) => can(item))) {
     return <Navigate to={firstPermittedPath(can)} replace />;
   }
 
@@ -214,6 +217,30 @@ export function PortalRouter() {
         element={
           <PortalProtectedRoute ability="manage_users">
             <UsersList />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/imports"
+        element={
+          <PortalProtectedRoute ability={IMPORT_ABILITIES}>
+            <ImportsHistory />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/imports/new"
+        element={
+          <PortalProtectedRoute ability={IMPORT_ABILITIES}>
+            <ImportWizard />
+          </PortalProtectedRoute>
+        }
+      />
+      <Route
+        path="/imports/:id"
+        element={
+          <PortalProtectedRoute ability={IMPORT_ABILITIES}>
+            <ImportDetail />
           </PortalProtectedRoute>
         }
       />
