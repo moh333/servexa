@@ -7,12 +7,14 @@ import {
   DataTable,
   PageHeader,
   apiError,
+  isForbiddenError,
   formatDateTime,
   formatNumber,
   interpolate,
   useLocale,
   type DataTableColumn,
 } from '@servexa/shared';
+import { AccessDenied } from '../../../app/AccessDenied';
 import { listImports } from '../api/imports.api';
 import type { ImportRecord, PaginatedImports } from '../types';
 import { formatMonth } from '../utils';
@@ -28,6 +30,8 @@ export function ImportsHistory() {
   const [result, setResult] = useState<PaginatedImports | null>(null);
   const [loadedFor, setLoadedFor] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  // The API refused: signed in, but not allowed
+  const [forbidden, setForbidden] = useState<boolean>(false);
   const requestKey = `${page}:${reloadKey}`;
 
   useEffect(() => {
@@ -41,6 +45,7 @@ export function ImportsHistory() {
       })
       .catch((err: unknown) => {
         if (active) {
+          setForbidden(isForbiddenError(err));
           setError(apiError(err, th.loadFailed).message);
         }
       })
@@ -100,6 +105,10 @@ export function ImportsHistory() {
       ),
     },
   ];
+
+  if (forbidden) {
+    return <AccessDenied />;
+  }
 
   return (
     <div className="portal-import-screen">

@@ -51,12 +51,18 @@ export {
   client,
   configureClient,
   extractApiErrorMessage,
+  isForbiddenError,
   setClientLocale,
   type ApiErrorBody,
   type ApiMeta,
   type ConfigureClientOptions,
   type ParsedApiError,
 } from './lib/client';
+export {
+  authEffectOf,
+  TENANT_ERROR_CODES,
+  type AuthErrorEffect,
+} from './lib/authPolicy';
 export {
   formatDate,
   formatDateTime,

@@ -533,3 +533,18 @@
     padding-inline: var(--space-4);
   }
 }
+
+/*
+ * A form whose actions bar sticks to the bottom of the scrolling content.
+ * The bar sits in flow after the last field, so scrolling to the end always
+ * reveals it; this keeps a field reached by keyboard (Tab, validation focus)
+ * from scrolling into view behind the bar.
+ */
+.portal-sticky-bar-host :is(input, select, textarea, button, [tabindex]) {
+  scroll-margin-block-end: calc(var(--portal-sticky-bar-height, 0px) + var(--space-4));
+}
+
+/* The bar itself never needs the margin */
+.portal-sticky-bar-host :is(.portal-settings-actions, .portal-import-confirm) :is(button, [tabindex]) {
+  scroll-margin-block-end: 0;
+}

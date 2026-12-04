@@ -11,6 +11,7 @@ import {
   selectPlural,
   useLocale,
 } from '@servexa/shared';
+import { useStickyBar } from '../../../app/useStickyBar';
 import { useCustomersDropdown } from '../../customers';
 import { analyzeImport, commitImport, previewImport } from '../api/imports.api';
 import { RowsTable } from '../components/RowsTable';
@@ -30,6 +31,7 @@ export function ImportWizard() {
   const ti = t.portal.imports;
   const tp = ti.preview;
   const navigate = useNavigate();
+  const stickyBar = useStickyBar();
   const { customers } = useCustomersDropdown();
 
   const [month, setMonth] = useState<string>(() => currentMonth());
@@ -171,7 +173,7 @@ export function ImportWizard() {
   const canCommit = summary.rows_conflict === 0 && summary.rows_importable > 0 && !updating && !committing;
 
   return (
-    <div className="portal-import-screen">
+    <div className="portal-import-screen portal-sticky-bar-host" style={stickyBar.containerStyle}>
       {header}
       <StepIndicator current="preview" />
 
@@ -209,7 +211,7 @@ export function ImportWizard() {
         />
       </Card>
 
-      <div className="portal-import-confirm">
+      <div className="portal-import-confirm" ref={stickyBar.barRef}>
         <div className="portal-import-confirm__text" aria-live="polite">
           {updating ? (
             <p className="portal-import-confirm__updating">

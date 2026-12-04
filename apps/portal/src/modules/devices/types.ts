@@ -15,7 +15,13 @@ export type DeviceCategoryValue =
 
 export type DeviceStatusValue = 'active' | 'under_maintenance' | 'retired';
 
-export type DeviceWarrantyFilter = 'expiring' | 'expired' | 'active' | 'none';
+/** none: not covered today; uncontracted: never under any contract. */
+export type DeviceWarrantyFilter =
+  | 'expiring'
+  | 'expired'
+  | 'active'
+  | 'none'
+  | 'uncontracted';
 
 export interface DeviceCustomerSummary {
   id: number;
@@ -43,6 +49,8 @@ export interface Device {
   customer_id: number;
   customer: DeviceCustomerSummary | null;
   active_contract: DeviceActiveContract | null;
+  /** List only: the latest non-cancelled contract, current or expired. */
+  latest_contract?: { id: number; reference: string } | null;
   serial_number: string;
   name: string;
   model: string | null;
@@ -87,6 +95,8 @@ export interface DeviceWarrantySummary {
   expiring_30: number;
   active: number;
   devices_without_active_contract: number;
+  /** Never under any contract; with expired, expiring_30 and active, covers every device. */
+  without_contract: number;
 }
 
 export interface DeviceVisit {
@@ -103,7 +113,7 @@ export interface DeviceVisit {
 
 export interface PaginatedDevicesResponse {
   data: Device[];
-  meta: PaginationMeta;
+  meta: PaginationMeta & { contract_alert_days?: number };
 }
 
 export interface DeviceResponse {

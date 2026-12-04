@@ -1,8 +1,8 @@
 import axios, { AxiosError } from 'axios';
 import { dictionaries, type Locale } from '../i18n';
+import { authEffectOf, isForbiddenStatus } from './authPolicy';
 import {
   clearAllAuth,
-  clearTenant,
   clearToken,
   getStoredLocale,
   getTenant,
@@ -18,6 +18,8 @@ export interface ApiErrorBody {
   message?: string;
   errors?: Record<string, string[]>;
   meta?: ApiMeta;
+  /** Machine-readable reason, e.g. a tenant failure. */
+  code?: string;
 }
 
 export interface ParsedApiError {
@@ -69,24 +71,25 @@ client.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiErrorBody>) => {
     const status = error.response?.status;
-    const requestUrl = error.config?.url ?? '';
-    const isLoginRequest =
-      requestUrl === '/login' || requestUrl.endsWith('/login');
+    const effect = authEffectOf(status, error.response?.data?.code);
 
-    if (status === 401) {
+    // A 403, or any 400/404 that is not a tenant failure, leaves the session alone
+    if (effect === 'sign_out') {
       clearToken();
       notifyAuthEvent('unauthorized');
-    } else if (status === 400 || status === 404) {
+    } else if (effect === 'bad_tenant') {
       clearAllAuth();
-      notifyAuthEvent('bad_tenant');
-    } else if (status === 403 && isLoginRequest) {
-      clearTenant();
       notifyAuthEvent('bad_tenant');
     }
 
     return Promise.reject(error);
   },
 );
+
+/** The request was understood and refused: signed in, but not allowed. */
+export function isForbiddenError(err: unknown): boolean {
+  return axios.isAxiosError(err) && isForbiddenStatus(err.response?.status);
+}
 
 export function apiError(err: unknown, fallback?: string): ParsedApiError {
   const dict = dictionaries[currentLocale];

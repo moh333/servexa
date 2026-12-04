@@ -100,10 +100,22 @@ export async function getDeviceContractHistory(
 }
 
 export async function getWarrantySummary(): Promise<DeviceWarrantySummary> {
-  const response = await client.get<{ data: DeviceWarrantySummary }>(
-    '/devices/warranty-summary',
-  );
-  return response.data.data;
+  return (await getWarrantySummaryWithWindow()).summary;
+}
+
+/** The summary plus the alert window its expiring count used. */
+export async function getWarrantySummaryWithWindow(): Promise<{
+  summary: DeviceWarrantySummary;
+  alertDays: number | null;
+}> {
+  const response = await client.get<{
+    data: DeviceWarrantySummary;
+    meta?: { contract_alert_days?: number };
+  }>('/devices/warranty-summary');
+  return {
+    summary: response.data.data,
+    alertDays: response.data.meta?.contract_alert_days ?? null,
+  };
 }
 
 export async function listDeviceVisits(id: number): Promise<DeviceVisit[]> {

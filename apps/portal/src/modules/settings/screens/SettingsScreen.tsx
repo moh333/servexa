@@ -35,6 +35,7 @@ import type {
   TimezoneOption,
 } from '../types';
 import { WEEKDAY_KEYS, WEEK_START_ORDER } from '../utils';
+import { useStickyBar } from '../../../app/useStickyBar';
 import '../settings.css';
 
 interface SettingsForm {
@@ -129,6 +130,7 @@ function SettingsGroup({
 export function SettingsScreen() {
   const { locale, t } = useLocale();
   const ts = t.portal.settings;
+  const stickyBar = useStickyBar();
 
   const [loadKey, setLoadKey] = useState<number>(0);
   const [loadedKey, setLoadedKey] = useState<number>(-1);
@@ -293,7 +295,12 @@ export function SettingsScreen() {
     <div className="portal-settings-screen">
       {header}
 
-      <form className="portal-settings-form" onSubmit={handleSubmit} noValidate>
+      <form
+        className="portal-settings-form portal-sticky-bar-host"
+        style={stickyBar.containerStyle}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {savedNotice ? (
           <div className="portal-alert portal-alert--success" role="status">
             <CheckCircle2 size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -444,7 +451,7 @@ export function SettingsScreen() {
           </div>
         </SettingsGroup>
 
-        <div className="portal-settings-actions">
+        <div className="portal-settings-actions" ref={stickyBar.barRef}>
           <span className="portal-settings-actions__state" aria-live="polite">
             {dirty ? ts.unsaved : ts.unchanged}
           </span>

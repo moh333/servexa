@@ -50,7 +50,7 @@ import type {
 } from '../types';
 import '../devices.css';
 
-const WARRANTY_STATES: readonly DeviceWarrantyFilter[] = [
+const WARRANTY_STATES: readonly Exclude<DeviceWarrantyFilter, 'uncontracted'>[] = [
   'active',
   'expiring',
   'expired',

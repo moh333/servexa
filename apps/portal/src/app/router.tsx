@@ -1,7 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import {
-  Card,
   SplashScreen,
   useAuthContext,
   useLocale,
@@ -16,6 +15,7 @@ import { ImportDetail, ImportWizard, ImportsHistory, IMPORT_ABILITIES } from '..
 import { SettingsScreen } from '../modules/settings';
 import { DeviceDetail, DevicesList } from '../modules/devices';
 import { UsersList } from '../modules/users';
+import { WarrantiesWorklist } from '../modules/warranties';
 import {
   BulkSchedule,
   VisitBoard,
@@ -23,37 +23,25 @@ import {
   VisitDetail,
   VisitsList,
 } from '../modules/visits';
+import { AccessDenied } from './AccessDenied';
+import { guardOutcome } from './guardDecision';
 import { PortalChangePassword, PortalProfile } from './PortalProfile';
+import { SessionUnverified } from './SessionUnverified';
 import { PortalShell } from './PortalShell';
 import { firstPermittedPath } from './sections';
-
-function PortalSectionPlaceholder({ title }: { title: string }) {
-  const { t } = useLocale();
-  return (
-    <div className="portal-users-screen">
-      <header className="portal-page-header">
-        <div>
-          <h1 className="portal-page-header__title">{title}</h1>
-        </div>
-      </header>
-      <Card>
-        <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
-          {t.portal.placeholders.comingSoonDesc}
-        </p>
-      </Card>
-    </div>
-  );
-}
 
 export function PortalProtectedRoute({
   children,
   ability,
+  redirectWhenDenied = false,
 }: {
   children: ReactNode;
   /** One ability, or several that are all required. */
   ability?: StaffAbility | readonly StaffAbility[];
+  /** For the landing route: send the user to a section they can see. */
+  redirectWhenDenied?: boolean;
 }) {
-  const { user, loading, logout } = useAuthContext();
+  const { user, loading, logout, sessionCheckFailed } = useAuthContext();
   const { t } = useLocale();
   const { canAccessPortal, can } = useRole();
   const location = useLocation();
@@ -64,37 +52,53 @@ export function PortalProtectedRoute({
     }
   }, [loading, user, canAccessPortal, logout]);
 
-  if (loading) {
-    return <SplashScreen label={t.dashboard.loading} />;
-  }
+  const required: readonly StaffAbility[] =
+    ability === undefined ? [] : typeof ability === 'string' ? [ability] : ability;
 
-  if (!user) {
-    const intendedDestination = `${location.pathname}${location.search}`;
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: intendedDestination }}
-      />
-    );
-  }
+  const outcome = guardOutcome({
+    loading,
+    signedIn: user !== null,
+    sessionCheckFailed,
+    canAccessPortal,
+    hasRequiredAbilities: required.every((item) => can(item)),
+    redirectWhenDenied,
+  });
 
-  if (!canAccessPortal) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ portalDenied: true }}
-      />
-    );
+  switch (outcome) {
+    case 'splash':
+      return <SplashScreen label={t.dashboard.loading} />;
+    case 'session_unverified':
+      return <SessionUnverified />;
+    case 'login':
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{ from: `${location.pathname}${location.search}` }}
+        />
+      );
+    case 'portal_denied':
+      // The account itself is not a portal account (an engineer): that one signs out
+      return <Navigate to="/login" replace state={{ portalDenied: true }} />;
+    case 'redirect_home': {
+      const home = firstPermittedPath(can);
+      return home === location.pathname ? (
+        <PortalShell>
+          <AccessDenied />
+        </PortalShell>
+      ) : (
+        <Navigate to={home} replace />
+      );
+    }
+    case 'access_denied':
+      return (
+        <PortalShell>
+          <AccessDenied />
+        </PortalShell>
+      );
+    case 'allow':
+      return <PortalShell>{children}</PortalShell>;
   }
-
-  const required: readonly StaffAbility[] = ability === undefined ? [] : typeof ability === 'string' ? [ability] : ability;
-  if (!required.every((item) => can(item))) {
-    return <Navigate to={firstPermittedPath(can)} replace />;
-  }
-
-  return <PortalShell>{children}</PortalShell>;
 }
 
 export function PortalRouter() {
@@ -111,7 +115,7 @@ export function PortalRouter() {
       <Route
         path="/"
         element={
-          <PortalProtectedRoute ability="view_reports">
+          <PortalProtectedRoute ability="view_reports" redirectWhenDenied>
             <PortalDashboard />
           </PortalProtectedRoute>
         }
@@ -208,7 +212,7 @@ export function PortalRouter() {
         path="/warranties"
         element={
           <PortalProtectedRoute ability="view_reports">
-            <PortalSectionPlaceholder title={t.portal.nav.warranties} />
+            <WarrantiesWorklist />
           </PortalProtectedRoute>
         }
       />

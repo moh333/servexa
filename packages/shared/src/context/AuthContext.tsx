@@ -7,7 +7,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { client, type ApiMeta } from '../lib/client';
+import axios from 'axios';
+import { client, type ApiErrorBody, type ApiMeta } from '../lib/client';
+import { authEffectOf } from '../lib/authPolicy';
 import {
   clearToken,
   getTenant,
@@ -62,6 +64,12 @@ export interface AuthContextValue {
   login: (credentials: AuthLoginCredentials) => Promise<AuthUser>;
   logout: () => Promise<void>;
   setUser: (user: AuthUser | null) => void;
+  /**
+   * The stored session could not be checked (server error, offline). The
+   * token is kept: the user is not signed out, only not known yet.
+   */
+  sessionCheckFailed: boolean;
+  retrySessionCheck: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -69,11 +77,14 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [sessionCheckFailed, setSessionCheckFailed] = useState<boolean>(false);
+  const [sessionCheckTick, setSessionCheckTick] = useState<number>(0);
 
   useEffect(() => {
     const unsubscribe = subscribeAuthEvents((event) => {
       if (event === 'unauthorized' || event === 'bad_tenant') {
         setUser(null);
+        setSessionCheckFailed(false);
       }
     });
 
@@ -100,12 +111,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .then((response) => {
               if (active) {
                 setUser(response.data.data);
+                setSessionCheckFailed(false);
               }
             })
-            .catch(() => {
-              if (active) {
-                setUser(null);
+            .catch((err: unknown) => {
+              if (!active) {
+                return;
               }
+              setUser(null);
+              // Only a 401 or a tenant failure ends the session; anything else may pass
+              const response = axios.isAxiosError<ApiErrorBody>(err)
+                ? err.response
+                : undefined;
+              setSessionCheckFailed(
+                authEffectOf(response?.status, response?.data?.code) === 'none',
+              );
             })
         : Promise.resolve();
 
@@ -118,6 +138,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
+  }, [sessionCheckTick]);
+
+  const retrySessionCheck = useCallback(() => {
+    setLoading(true);
+    setSessionCheckTick((tick) => tick + 1);
   }, []);
 
   const login = useCallback(
@@ -146,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setToken(token);
       setUser(loggedInUser);
+      setSessionCheckFailed(false);
       return loggedInUser;
     },
     [],
@@ -159,6 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearToken();
       setUser(null);
+      setSessionCheckFailed(false);
     }
   }, []);
 
@@ -169,8 +196,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       setUser,
+      sessionCheckFailed,
+      retrySessionCheck,
     }),
-    [user, loading, login, logout],
+    [user, loading, login, logout, sessionCheckFailed, retrySessionCheck],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -17,12 +17,14 @@ import {
   PageHeader,
   Spinner,
   apiError,
+  isForbiddenError,
   formatDateTime,
   formatNumber,
   interpolate,
   useLocale,
   type ParsedApiError,
 } from '@servexa/shared';
+import { AccessDenied } from '../../../app/AccessDenied';
 import { getImport, revertImport } from '../api/imports.api';
 import { RowsTable } from '../components/RowsTable';
 import { StepIndicator } from '../components/StepIndicator';
@@ -47,6 +49,8 @@ export function ImportDetail() {
   const [loadedKey, setLoadedKey] = useState<number>(-1);
   const [record, setRecord] = useState<ImportRecord | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // The API refused: signed in, but not allowed
+  const [forbidden, setForbidden] = useState<boolean>(false);
   const [confirming, setConfirming] = useState<boolean>(false);
   const [reverting, setReverting] = useState<boolean>(false);
   const [revertError, setRevertError] = useState<ParsedApiError | null>(null);
@@ -64,6 +68,7 @@ export function ImportDetail() {
       })
       .catch((err: unknown) => {
         if (active) {
+          setForbidden(isForbiddenError(err));
           setLoadError(apiError(err, tr.loadFailed).message);
         }
       })
@@ -119,6 +124,10 @@ export function ImportDetail() {
       }
     />
   );
+
+  if (forbidden) {
+    return <AccessDenied />;
+  }
 
   if (!record) {
     return (
