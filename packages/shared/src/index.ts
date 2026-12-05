@@ -167,6 +167,17 @@ export {
   type NotificationListProps,
 } from './notifications/NotificationList';
 export { PushSettings } from './notifications/PushSettings';
+export { AvatarEditor, type AvatarEditorProps } from './avatars/AvatarEditor';
+export {
+  AvatarTooLargeError,
+  prepareAvatar,
+  removeMyAvatar,
+  removeUserAvatar,
+  uploadMyAvatar,
+  uploadUserAvatar,
+} from './avatars/api';
+export { AVATAR_MAX_BYTES, AVATAR_SIZE, squareCrop } from './avatars/avatarImage';
+export { encodeJpeg, type EncodePlan } from './lib/photoEncode';
 export { pushShortState, pushSummary } from './notifications/pushWords';
 export { PushOffBanner, PushOffLine } from './notifications/PushStatusNotice';
 export { refreshPushStatus, usePushStatus, type PushStatusSnapshot } from './notifications/usePushStatus';

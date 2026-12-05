@@ -34,6 +34,8 @@ export interface AuthUser {
   /** What this user's role may do, read fresh from the API on each /me. */
   abilities?: string[];
   phone: string | null;
+  /** Behind authentication; null when the user has no photo (initials are shown). */
+  avatar_url?: string | null;
   employee_code?: string | null;
   specialization?: string | null;
   hired_at?: string | null;

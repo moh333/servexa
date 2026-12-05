@@ -69,6 +69,25 @@
   gap: 2px;
 }
 
+.portal-user-cell--with-avatar {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.portal-user-cell__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.portal-user-form__avatar {
+  display: flex;
+  justify-content: center;
+  padding-block-end: var(--space-2);
+}
+
 .portal-user-cell__name {
   font-weight: var(--weight-bold);
   color: var(--color-text);

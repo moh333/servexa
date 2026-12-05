@@ -40,6 +40,7 @@ import type {
 import { WEEKDAY_KEYS, WEEK_START_ORDER } from '../utils';
 import { PortalPageBar } from '../../../app/PortalPageBar';
 import '../settings.css';
+import { teamHref } from '../../team/teamTabs';
 
 interface SettingsForm {
   timezone: string;
@@ -259,7 +260,7 @@ export function SettingsScreen() {
       subtitle={ts.subtitle}
       actions={
         can('manage_users') ? (
-          <Link to="/settings/roles" className="ui-button ui-button--secondary">
+          <Link to={teamHref('roles')} className="ui-button ui-button--secondary">
             <Shield size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>{t.portal.roles.manageRoles}</span>
           </Link>

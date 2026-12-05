@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Edit3,
@@ -14,6 +14,7 @@ import {
   Users as UsersIcon,
 } from 'lucide-react';
 import {
+  Avatar,
   Button,
   Card,
   DataTable,
@@ -21,6 +22,7 @@ import {
   Select,
   StatusBadge,
   interpolate,
+  useAuthContext,
   useDebounce,
   useLocale,
   type DataTableColumn,
@@ -42,6 +44,7 @@ type PendingAction =
 
 export function UsersList() {
   const { t } = useLocale();
+  const { user: authUser, setUser: setAuthUser } = useAuthContext();
 
   const [searchInput, setSearchInput] = useState<string>('');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,9 +60,16 @@ export function UsersList() {
     setSearchParams(params, { replace: true });
   };
   const { roles } = useRoles();
+  // Arriving with another role to filter by (from the roles tab) starts at the first page
+  const [pageRole, setPageRole] = useState<number | ''>(roleFilter);
   const [activeFilter, setActiveFilter] = useState<'true' | 'false' | ''>('');
   const [page, setPage] = useState<number>(1);
   const [sort, setSort] = useState<DataTableSortState | null>(null);
+
+  if (pageRole !== roleFilter) {
+    setPageRole(roleFilter);
+    setPage(1);
+  }
 
   const debouncedSearch = useDebounce(searchInput, 300);
 
@@ -249,11 +259,14 @@ export function UsersList() {
       key: 'name',
       header: t.portal.users.columns.name,
       render: (row) => (
-        <div className="portal-user-cell">
-          <span className="portal-user-cell__name">{row.name}</span>
-          {row.employee_code ? (
-            <span className="portal-user-cell__code">{row.employee_code}</span>
-          ) : null}
+        <div className="portal-user-cell portal-user-cell--with-avatar">
+          <Avatar name={row.name} src={row.avatar_url} size="sm" />
+          <div className="portal-user-cell__text">
+            <span className="portal-user-cell__name">{row.name}</span>
+            {row.employee_code ? (
+              <span className="portal-user-cell__code">{row.employee_code}</span>
+            ) : null}
+          </div>
         </div>
       ),
     },
@@ -434,19 +447,11 @@ export function UsersList() {
 
   return (
     <div className="portal-users-screen">
-      <header className="portal-page-header">
-        <div>
-          <h1 className="portal-page-header__title">{t.portal.users.title}</h1>
-          <p className="portal-page-header__subtitle">
-            {t.portal.users.subtitle}
-          </p>
-        </div>
+      {/* The users tab of /settings/team: the page title is the team page's */}
+      <div className="portal-team-panel__bar">
+        <p className="portal-team-panel__hint">{t.portal.users.subtitle}</p>
 
-        <div className="portal-page-header__actions">
-          <Link to="/settings/roles" className="ui-button ui-button--secondary">
-            <Shield size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{t.portal.roles.manageRoles}</span>
-          </Link>
+        <div className="portal-team-panel__actions">
           <Button
             type="button"
             variant="primary"
@@ -456,7 +461,7 @@ export function UsersList() {
             {t.portal.users.addUser}
           </Button>
         </div>
-      </header>
+      </div>
 
       {/* Filters Toolbar */}
       <section className="portal-users-toolbar" aria-label={t.portal.users.title}>
@@ -589,6 +594,13 @@ export function UsersList() {
           setFormOpen(false);
           setEditingUser(null);
           clearMutationError();
+        }}
+        onAvatarChanged={(updated) => {
+          refresh();
+          // The manager changed their own photo: the topbar shows it at once
+          if (authUser && updated.id === authUser.id) {
+            setAuthUser({ ...authUser, avatar_url: updated.avatar_url ?? null });
+          }
         }}
         onAcknowledgePassword={() => {
           setRevealedPassword(null);

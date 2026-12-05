@@ -14,8 +14,11 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AvatarEditor,
   Button,
   Input,
+  removeUserAvatar,
+  uploadUserAvatar,
   Select,
   useLocale,
   type ParsedApiError,
@@ -51,6 +54,8 @@ export interface UserFormModalProps {
   onSubmit: (payload: StaffUserPayload) => Promise<void>;
   onClose: () => void;
   onAcknowledgePassword: () => void;
+  /** A photo set or removed here takes effect at once, not on save. */
+  onAvatarChanged?: (user: StaffUser) => void;
 }
 
 export function UserFormModal({
@@ -63,10 +68,16 @@ export function UserFormModal({
   onSubmit,
   onClose,
   onAcknowledgePassword,
+  onAvatarChanged,
 }: UserFormModalProps) {
   const { t } = useLocale();
   const titleId = useId();
   const isEdit = Boolean(initialUser);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(() => initialUser?.avatar_url ?? null);
+  const applyAvatar = (updated: StaffUser) => {
+    setAvatarUrl(updated.avatar_url ?? null);
+    onAvatarChanged?.(updated);
+  };
 
   const [name, setName] = useState<string>(() => initialUser?.name ?? '');
   const [email, setEmail] = useState<string>(() => initialUser?.email ?? '');
@@ -248,6 +259,20 @@ export function UserFormModal({
 
         <form onSubmit={handleSubmit} noValidate className="portal-modal__form">
           <div className="portal-modal__body">
+            {initialUser ? (
+              <div className="portal-user-form__avatar">
+                <AvatarEditor
+                  name={initialUser.name}
+                  src={avatarUrl}
+                  onUpload={async (photo, onProgress) => {
+                    applyAvatar(await uploadUserAvatar<StaffUser>(initialUser.id, photo, onProgress));
+                  }}
+                  onRemove={async () => {
+                    applyAvatar(await removeUserAvatar<StaffUser>(initialUser.id));
+                  }}
+                />
+              </div>
+            ) : null}
             {apiError?.message || unmatchedErrors.length > 0 ? (
               <div className="portal-alert portal-alert--error" role="alert">
                 <AlertCircle size={20} strokeWidth={1.75} />

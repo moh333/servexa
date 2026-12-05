@@ -471,6 +471,12 @@
   font-size: var(--text-lg);
 }
 
+.ui-avatar--xl {
+  inline-size: 96px;
+  block-size: 96px;
+  font-size: var(--text-2xl, 1.5rem);
+}
+
 .ui-avatar__img {
   inline-size: 100%;
   block-size: 100%;

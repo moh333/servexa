@@ -642,6 +642,7 @@ export const en: Dictionary = {
       visits: 'Visits',
       warranties: 'Warranties',
       users: 'Users',
+      team: 'Team',
       settings: 'Settings',
       imports: 'Import',
     },
@@ -775,6 +776,14 @@ export const en: Dictionary = {
     },
     placeholders: {
       comingSoonDesc: 'This section is being prepared for the next phase of the management portal.',
+    },
+    team: {
+      title: 'Team',
+      subtitle: 'Who works here, and what each of them can do.',
+      tabs: {
+        users: 'Users',
+        roles: 'Roles & permissions',
+      },
     },
     users: {
       title: 'User Management',
@@ -1724,6 +1733,18 @@ export const en: Dictionary = {
       },
     },
   },
+  avatar: {
+    change: 'Change photo',
+    chooseTitle: 'Profile photo',
+    camera: 'Take a photo',
+    gallery: 'Choose from gallery',
+    remove: 'Remove photo',
+    uploading: 'Uploading photo {n}%',
+    tooLarge: 'The photo may not be larger than 4 MB.',
+    failed: 'The photo could not be uploaded. The previous one is unchanged.',
+    removeFailed: 'The photo could not be removed. Try again.',
+  },
+
   notifications: {
     title: 'Notifications',
     bell: 'Notifications',

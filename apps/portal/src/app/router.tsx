@@ -14,8 +14,7 @@ import { PortalDashboard } from '../modules/dashboard';
 import { ImportDetail, ImportWizard, ImportsHistory, IMPORT_ABILITIES } from '../modules/imports';
 import { SettingsScreen } from '../modules/settings';
 import { DeviceDetail, DevicesList } from '../modules/devices';
-import { RolesScreen } from '../modules/roles';
-import { UsersList } from '../modules/users';
+import { TeamRedirect, TeamScreen } from '../modules/team';
 import { WarrantiesWorklist } from '../modules/warranties';
 import { NotificationsScreen } from '../modules/notifications';
 import {
@@ -219,13 +218,17 @@ export function PortalRouter() {
         }
       />
       <Route
-        path="/users"
+        path="/settings/team"
         element={
           <PortalProtectedRoute ability="manage_users">
-            <UsersList />
+            <TeamScreen />
           </PortalProtectedRoute>
         }
       />
+      {/* Old addresses, already shared and bookmarked: to the right tab */}
+      <Route path="/users" element={<TeamRedirect tab="users" />} />
+      <Route path="/settings/users" element={<TeamRedirect tab="users" />} />
+      <Route path="/settings/roles" element={<TeamRedirect tab="roles" />} />
       <Route
         path="/imports"
         element={
@@ -247,14 +250,6 @@ export function PortalRouter() {
         element={
           <PortalProtectedRoute ability={IMPORT_ABILITIES}>
             <ImportDetail />
-          </PortalProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings/roles"
-        element={
-          <PortalProtectedRoute ability="manage_users">
-            <RolesScreen />
           </PortalProtectedRoute>
         }
       />

@@ -10,7 +10,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import {
-  Avatar,
+  AvatarEditor,
   Button,
   Card,
   PushOffLine,
@@ -19,6 +19,8 @@ import {
   apiError,
   client,
   getTenant,
+  removeMyAvatar,
+  uploadMyAvatar,
   useAuthContext,
   useLocale,
   type AuthUser,
@@ -118,7 +120,16 @@ export function PortalProfile() {
 
       <Card>
         <div className="portal-profile-head">
-          <Avatar name={(editing ? nameInput : user?.name) ?? ''} size="lg" />
+          <AvatarEditor
+            name={(editing ? nameInput : user?.name) ?? ''}
+            src={user?.avatar_url}
+            onUpload={async (photo, onProgress) => {
+              setUser(await uploadMyAvatar(photo, onProgress));
+            }}
+            onRemove={async () => {
+              setUser(await removeMyAvatar());
+            }}
+          />
           <div className="portal-profile-head__meta">
             <h2 className="portal-profile-head__name">
               {user?.name || t.more.profileFields.notSpecified}

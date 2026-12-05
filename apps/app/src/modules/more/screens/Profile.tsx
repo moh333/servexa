@@ -9,8 +9,10 @@ import {
 } from 'lucide-react';
 import { updateProfileRequest, useAuth } from '../../auth';
 import {
-  Avatar,
+  AvatarEditor,
   Button,
+  removeMyAvatar,
+  uploadMyAvatar,
   Card,
   Input,
 } from '@servexa/shared';
@@ -133,9 +135,16 @@ export function Profile() {
 
         <Card>
           <div className="profile-header">
-            <Avatar
+            <AvatarEditor
               name={(editing ? nameInput : user?.name) ?? ''}
-              size="lg"
+              src={user?.avatar_url}
+              chooser="sheet"
+              onUpload={async (photo, onProgress) => {
+                setUser(await uploadMyAvatar(photo, onProgress));
+              }}
+              onRemove={async () => {
+                setUser(await removeMyAvatar());
+              }}
             />
             <h2 className="profile-header__name">
               {user?.name || t.more.profileFields.notSpecified}

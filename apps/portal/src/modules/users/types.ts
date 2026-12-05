@@ -8,6 +8,8 @@ export interface StaffUser {
   name: string;
   email: string;
   phone: string | null;
+  /** Behind authentication; null without a photo. */
+  avatar_url?: string | null;
   role: StaffRoleValue;
   role_id: number;
   role_label: string;

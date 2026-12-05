@@ -136,9 +136,9 @@ export function PortalShell({ children }: { children: ReactNode }) {
       abilities: ['view_reports', 'view_devices'],
     },
     {
-      key: 'users',
-      to: '/users',
-      label: t.portal.nav.users,
+      key: 'team',
+      to: '/settings/team',
+      label: t.portal.nav.team,
       icon: <Users size={20} strokeWidth={1.75} />,
       abilities: ['manage_users'],
     },
@@ -152,6 +152,8 @@ export function PortalShell({ children }: { children: ReactNode }) {
     {
       key: 'settings',
       to: '/settings',
+      // Not lit on /settings/team, which has its own item
+      end: true,
       label: t.portal.nav.settings,
       icon: <Settings size={20} strokeWidth={1.75} />,
       abilities: ['manage_settings'],
@@ -209,7 +211,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
               aria-expanded={userMenuOpen}
               aria-haspopup="menu"
             >
-              <Avatar name={user?.name ?? ''} size="sm" />
+              <Avatar name={user?.name ?? ''} src={user?.avatar_url} size="sm" />
               <div className="portal-user-menu__text">
                 <span className="portal-user-menu__name">{user?.name}</span>
                 {user?.role_label ? (

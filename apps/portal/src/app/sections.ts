@@ -8,7 +8,7 @@ export const PORTAL_SECTIONS: ReadonlyArray<{ path: string; ability: StaffAbilit
   { path: '/devices', ability: 'view_devices' },
   { path: '/visits', ability: 'view_all_visits' },
   { path: '/warranties', ability: 'view_reports' },
-  { path: '/users', ability: 'manage_users' },
+  { path: '/settings/team', ability: 'manage_users' },
   { path: '/settings', ability: 'manage_settings' },
 ];
 

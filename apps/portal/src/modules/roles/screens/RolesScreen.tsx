@@ -6,7 +6,6 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  PageHeader,
   apiError,
   interpolate,
   selectPlural,
@@ -18,13 +17,14 @@ import { deleteRole, listAbilityGroups } from '../api/roles.api';
 import { RoleEditorModal } from '../components/RoleEditorModal';
 import { useRoles } from '../hooks/useRoles';
 import type { AbilityGroup, Role, RoleInUseBody } from '../types';
+import { teamHref } from '../../team/teamTabs';
 import '../roles.css';
 
 type Notice =
   | { kind: 'saved' | 'deleted'; name: string }
   | { kind: 'in_use'; message: string; roleId: number };
 
-/** /settings/roles: the tenant's roles, their abilities and who holds them. */
+/** The roles tab of /settings/team: the tenant's roles, their abilities and who holds them. */
 export function RolesScreen() {
   const { locale, t } = useLocale();
   const tr = t.portal.roles;
@@ -125,7 +125,7 @@ export function RolesScreen() {
       header: tr.columns.users,
       render: (role) =>
         role.users_count > 0 ? (
-          <Link to={`/users?role_id=${role.id}`} className="portal-entity-cell__link">
+          <Link to={teamHref('users', { role_id: role.id })} className="portal-entity-cell__link">
             {selectPlural(tr.usersCount, role.users_count, locale)}
           </Link>
         ) : (
@@ -176,10 +176,10 @@ export function RolesScreen() {
 
   return (
     <div className="portal-roles-screen">
-      <PageHeader
-        title={tr.title}
-        subtitle={tr.subtitle}
-        actions={
+      {/* The roles tab of /settings/team: the page title is the team page's */}
+      <div className="portal-team-panel__bar">
+        <p className="portal-team-panel__hint">{tr.subtitle}</p>
+        <div className="portal-team-panel__actions">
           <Button
             type="button"
             variant="primary"
@@ -192,15 +192,15 @@ export function RolesScreen() {
           >
             {tr.add}
           </Button>
-        }
-      />
+        </div>
+      </div>
 
       {notice?.kind === 'in_use' ? (
         <div className="portal-alert portal-alert--error" role="alert">
           <AlertCircle size={20} strokeWidth={1.75} />
           <span>
             {notice.message}{' '}
-            <Link to={`/users?role_id=${notice.roleId}`}>{tr.inUseLink}</Link>
+            <Link to={teamHref('users', { role_id: notice.roleId })}>{tr.inUseLink}</Link>
           </span>
         </div>
       ) : null}
