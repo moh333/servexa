@@ -19,6 +19,10 @@ function readPayload(event) {
   }
 }
 
+function isAndroid() {
+  return /Android/i.test((self.navigator && self.navigator.userAgent) || '');
+}
+
 self.addEventListener('push', (event) => {
   const payload = readPayload(event);
   if (!payload || !payload.title) {
@@ -36,13 +40,21 @@ self.addEventListener('push', (event) => {
         return undefined;
       }
 
-      return self.registration.showNotification(payload.title, {
+      const options = {
         body: payload.body || '',
-        icon: new URL('brand/servexa-app-icon-512x512.png', self.registration.scope).href,
+        // Monochrome status-bar mark on Android (only its alpha is used)
         badge: new URL('brand/servexa-favicon-32x32.png', self.registration.scope).href,
         tag: payload.notification_id ? `servexa-${payload.notification_id}` : undefined,
         data: { url: payload.url || 'notifications', notificationId: payload.notification_id },
-      });
+      };
+      // Android already puts the app's mark on the left and draws `icon` as a
+      // second, large thumbnail on the right: the same logo twice. Desktop
+      // shows nothing but `icon`, so it keeps it.
+      if (!isAndroid()) {
+        options.icon = new URL('brand/servexa-app-icon-512x512.png', self.registration.scope).href;
+      }
+
+      return self.registration.showNotification(payload.title, options);
     }),
   );
 });
