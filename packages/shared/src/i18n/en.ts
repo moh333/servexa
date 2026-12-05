@@ -25,6 +25,12 @@ export const en: Dictionary = {
     submitLogin: 'Sign In',
     submittingLogin: 'Signing in...',
     logout: 'Sign Out',
+    organization: {
+      loading: 'Loading the organization name',
+      notFoundTitle: 'Organization not found',
+      notFoundBody: 'There is no organization on Servexa at this address. Check the link your administrator sent you.',
+      notFoundLink: 'Go to servexa.site',
+    },
   },
 
   dashboard: {

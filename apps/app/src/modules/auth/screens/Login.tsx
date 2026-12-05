@@ -3,7 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   LanguageToggle,
   Logo,
+  OrganizationName,
+  TenantNotFound,
   ThemeToggle,
+  useOrganization,
 } from '@servexa/shared';
 import { useLocale } from '@servexa/shared';
 import { LoginForm } from '../components/LoginForm';
@@ -17,6 +20,7 @@ interface LoginLocationState {
 export function Login() {
   const { user } = useAuth();
   const { t } = useLocale();
+  const { code: organizationCode, state: organization } = useOrganization();
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as LoginLocationState | null;
@@ -39,10 +43,14 @@ export function Login() {
       <div className="login-body">
         <header className="login-brand">
           <Logo height={64} loading="eager" />
-          <p className="login-brand__tagline">{t.brand.tagline}</p>
+          {organizationCode ? (
+            <OrganizationName state={organization} />
+          ) : (
+            <p className="login-brand__tagline">{t.brand.tagline}</p>
+          )}
         </header>
 
-        <LoginForm />
+        {organization.status === 'not_found' ? <TenantNotFound /> : <LoginForm />}
       </div>
     </main>
   );

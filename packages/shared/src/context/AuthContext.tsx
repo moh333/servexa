@@ -20,6 +20,7 @@ import {
   setToken,
   subscribeAuthEvents,
 } from '../lib/storage';
+import { tenantFromHost } from '../lib/tenantHost';
 
 const MIN_SPLASH_DURATION_MS = 600;
 
@@ -246,7 +247,8 @@ export function AuthProvider({ children, rememberUserKey }: AuthProviderProps) {
       email,
       password,
     }: AuthLoginCredentials): Promise<AuthUser> => {
-      const cleanTenant = tenant.trim();
+      // On a tenant's subdomain the hostname decides, whatever was passed
+      const cleanTenant = tenantFromHost() ?? tenant.trim();
       setTenant(cleanTenant);
 
       const response = await client.post<AuthLoginResponse>(
@@ -264,7 +266,7 @@ export function AuthProvider({ children, rememberUserKey }: AuthProviderProps) {
 
       const { token, user: loggedInUser } = response.data.data;
 
-      setToken(token);
+      setToken(token, cleanTenant);
       acceptUser(loggedInUser);
       setSessionCheckFailed(false);
       return loggedInUser;

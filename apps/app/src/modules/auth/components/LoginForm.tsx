@@ -8,6 +8,7 @@ import {
   clearTenant,
   getTenant,
   subscribeAuthEvents,
+  tenantFromHost,
 } from '@servexa/shared';
 import { useAuth } from '../hooks/useAuth';
 import { TenantField } from './TenantField';
@@ -24,6 +25,8 @@ export function LoginForm() {
   const redirectTo =
     state?.from && state.from !== '/login' ? state.from : '/';
 
+  // On a tenant's subdomain the hostname is the tenant: no field to type it in
+  const [hostTenant] = useState<string | null>(() => tenantFromHost());
   const [storedTenant, setStoredTenant] = useState<string | null>(() =>
     getTenant(),
   );
@@ -59,7 +62,7 @@ export function LoginForm() {
   };
 
   const activeTenant = (
-    editingTenant ? tenantInput : (storedTenant ?? tenantInput)
+    hostTenant ?? (editingTenant ? tenantInput : (storedTenant ?? tenantInput))
   ).trim();
 
   const serverFieldError = (key: string): string | undefined => {
@@ -161,15 +164,17 @@ export function LoginForm() {
           </div>
         ) : null}
 
-        <TenantField
-          storedTenant={storedTenant}
-          editing={editingTenant}
-          value={tenantInput}
-          error={tenantFieldError}
-          disabled={submitting}
-          onChange={setTenantInput}
-          onClearStoredTenant={handleClearStoredTenant}
-        />
+        {hostTenant ? null : (
+          <TenantField
+            storedTenant={storedTenant}
+            editing={editingTenant}
+            value={tenantInput}
+            error={tenantFieldError}
+            disabled={submitting}
+            onChange={setTenantInput}
+            onClearStoredTenant={handleClearStoredTenant}
+          />
+        )}
 
         <Input
           label={t.auth.emailLabel}

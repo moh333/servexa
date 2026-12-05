@@ -1,14 +1,18 @@
 /* Auth Module Styles — Logical CSS & Token Colors Only */
 
+/*
+ * Only the toggles, the brand and the card take height: the screen scrolls
+ * when those do not fit, never because of spacing around them. The body
+ * centres the card in what is left, so the spacing shrinks to nothing first.
+ */
 .login-screen {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding-block-start: calc(var(--space-5) + env(safe-area-inset-top, 0px));
-  padding-block-end: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding-block-start: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+  padding-block-end: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   padding-inline: var(--space-5);
-  gap: var(--space-6);
+  gap: var(--space-4);
   min-block-size: 0;
   overflow-y: auto;
 }
@@ -26,7 +30,6 @@
   flex-direction: column;
   justify-content: center;
   gap: var(--space-6);
-  padding-block-end: var(--space-6);
 }
 
 .login-brand {

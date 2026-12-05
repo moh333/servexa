@@ -87,6 +87,7 @@ export {
   getStoredTheme,
   getTenant,
   getToken,
+  migrateLegacyToken,
   notifyAuthEvent,
   setStoredLocale,
   setStoredTheme,
@@ -98,6 +99,16 @@ export {
   type ThemeMode,
 } from './lib/storage';
 export { captureTenantFromUrl } from './lib/tenantFromUrl';
+export {
+  RESERVED_HOSTNAMES,
+  RESERVED_SUBDOMAINS,
+  TENANT_DOMAINS,
+  tenantFromHost,
+} from './lib/tenantHost';
+export { lookupOrganization, type OrganizationState } from './tenant/organization';
+export { useOrganization } from './tenant/useOrganization';
+export { OrganizationName } from './tenant/OrganizationName';
+export { SERVEXA_HOME_URL, TenantNotFound } from './tenant/TenantNotFound';
 export { useDebounce } from './lib/useDebounce';
 export {
   hasRoleAbility,

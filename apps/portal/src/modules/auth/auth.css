@@ -1,10 +1,14 @@
 /* Portal Login Styles — Centred single column max 420px on page background */
 
+/*
+ * Only the brand and the card (and, on a phone, the toggles above them)
+ * take height: the page scrolls when those do not fit, never because of
+ * spacing around them.
+ */
 .portal-login-page {
+  position: relative;
   block-size: 100vh;
   block-size: 100dvh;
-  min-block-size: 100vh;
-  min-block-size: 100dvh;
   inline-size: 100%;
   display: flex;
   flex-direction: column;
@@ -27,7 +31,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-block: var(--space-6);
+  padding-block-start: var(--space-4);
+}
+
+/* Wide enough that the corner is clear of the 420px column: the toggles float there */
+@media (min-width: 768px) {
+  .portal-login-topbar {
+    position: absolute;
+    inset-block-start: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+    inset-inline-end: var(--space-5);
+  }
+
+  .portal-login-center {
+    padding-block-start: 0;
+  }
 }
 
 .portal-login-container {

@@ -1,0 +1,75 @@
+/* Organization on the login screen — Logical CSS & token colours only */
+
+.sx-org-name {
+  min-block-size: calc(var(--text-lg) * var(--leading-normal));
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sx-org-name--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sx-org-name__bar {
+  display: block;
+  inline-size: 10rem;
+  block-size: 0.875rem;
+  border-radius: var(--radius-full);
+  background-color: var(--border);
+  animation: sx-org-name-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sx-org-name-pulse {
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-org-name__bar { animation: none; }
+}
+
+.sx-tenant-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.sx-tenant-missing__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  background-color: var(--surface-raised);
+}
+
+.sx-tenant-missing__title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}
+
+.sx-tenant-missing__body {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.sx-tenant-missing__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target-min);
+  font-weight: var(--weight-semibold);
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

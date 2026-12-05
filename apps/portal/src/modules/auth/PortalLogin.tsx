@@ -14,18 +14,27 @@ import {
   Input,
   LanguageToggle,
   Logo,
+  OrganizationName,
+  TenantNotFound,
   ThemeToggle,
   apiError,
   clearTenant,
   getTenant,
   subscribeAuthEvents,
+  tenantFromHost,
   useAuthContext,
   useLocale,
+  useOrganization,
   type ParsedApiError,
 } from '@servexa/shared';
 import './auth.css';
 
 const KNOWN_LOGIN_FIELDS = new Set(['tenant', 'email', 'password']);
+
+// The engineers' app on this organization's own subdomain, where it opens without a code
+const engineerAppUrl = tenantFromHost()
+  ? `${window.location.origin}/app/`
+  : 'https://servexa.site/app/';
 
 export function PortalLogin() {
   const { user, login, logout } = useAuthContext();
@@ -36,6 +45,7 @@ export function PortalLogin() {
   const redirectTo =
     state?.from && state.from !== '/login' ? state.from : '/';
 
+  const { code: hostTenant, state: organization } = useOrganization();
   const [storedTenant, setStoredTenant] = useState<string | null>(() =>
     getTenant(),
   );
@@ -95,8 +105,9 @@ export function PortalLogin() {
     setHasSubmitted(false);
   };
 
+  // On a tenant's subdomain the hostname is the tenant: no field to type it in
   const activeTenant = (
-    editingTenant ? tenantInput : (storedTenant ?? tenantInput)
+    hostTenant ?? (editingTenant ? tenantInput : (storedTenant ?? tenantInput))
   ).trim();
 
   const serverFieldError = (key: string): string | undefined => {
@@ -185,149 +196,157 @@ export function PortalLogin() {
         <div className="portal-login-container">
           <div className="portal-login-brand">
             <Logo height={56} loading="eager" />
-            <p className="portal-login-brand__tagline">{t.brand.tagline}</p>
+            {hostTenant ? (
+              <OrganizationName state={organization} />
+            ) : (
+              <p className="portal-login-brand__tagline">{t.brand.tagline}</p>
+            )}
           </div>
 
-          <Card>
-            <div className="portal-login-card__header">
-              <h1 className="portal-login-card__title">
-                {t.portal.auth.loginTitle}
-              </h1>
-              <p className="portal-login-card__subtitle">
-                {t.portal.auth.loginSubtitle}
-              </p>
-            </div>
-
-            {showPortalDenied ? (
-              <div className="portal-denied-alert" role="alert">
-                <div className="portal-denied-alert__header">
-                  <ShieldAlert
-                    size={22}
-                    strokeWidth={1.75}
-                    className="portal-denied-alert__icon"
-                  />
-                  <h2 className="portal-denied-alert__title">
-                    {t.portal.auth.engineerDeniedTitle}
-                  </h2>
-                </div>
-                <p className="portal-denied-alert__body">
-                  {t.portal.auth.engineerDeniedMessage}
+          {organization.status === 'not_found' ? (
+            <TenantNotFound />
+          ) : (
+            <Card>
+              <div className="portal-login-card__header">
+                <h1 className="portal-login-card__title">
+                  {t.portal.auth.loginTitle}
+                </h1>
+                <p className="portal-login-card__subtitle">
+                  {t.portal.auth.loginSubtitle}
                 </p>
-                <a
-                  href="https://servexa.site/app/"
-                  className="portal-denied-alert__link"
-                >
-                  <span>{t.portal.auth.openEngineerApp}</span>
-                  <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />
-                </a>
               </div>
-            ) : null}
 
-            <form
-              className="portal-login-form"
-              onSubmit={handleSubmit}
-              noValidate
-            >
-              {serverError?.message || unmatchedErrors.length > 0 ? (
-                <div className="portal-login-error" role="alert">
-                  <AlertCircle
-                    size={20}
-                    strokeWidth={1.75}
-                    className="portal-login-error__icon"
-                  />
-                  <div className="portal-login-error__content">
-                    {serverError?.message ? (
-                      <p className="portal-login-error__title">
-                        {serverError.message}
-                      </p>
-                    ) : null}
-                    {unmatchedErrors.length > 0 ? (
-                      <ul className="portal-login-error__list">
-                        {unmatchedErrors.map((msg, idx) => (
-                          <li key={`${idx}-${msg}`}>{msg}</li>
-                        ))}
-                      </ul>
-                    ) : null}
+              {showPortalDenied ? (
+                <div className="portal-denied-alert" role="alert">
+                  <div className="portal-denied-alert__header">
+                    <ShieldAlert
+                      size={22}
+                      strokeWidth={1.75}
+                      className="portal-denied-alert__icon"
+                    />
+                    <h2 className="portal-denied-alert__title">
+                      {t.portal.auth.engineerDeniedTitle}
+                    </h2>
                   </div>
+                  <p className="portal-denied-alert__body">
+                    {t.portal.auth.engineerDeniedMessage}
+                  </p>
+                  <a
+                    href={engineerAppUrl}
+                    className="portal-denied-alert__link"
+                  >
+                    <span>{t.portal.auth.openEngineerApp}</span>
+                    <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </a>
                 </div>
               ) : null}
 
-              {!editingTenant && storedTenant ? (
-                <div className="portal-tenant-chip">
-                  <div className="portal-tenant-chip__info">
-                    <span
-                      className="portal-tenant-chip__icon"
-                      aria-hidden="true"
-                    >
-                      <Building2 size={18} strokeWidth={1.75} />
-                    </span>
-                    <span>{t.auth.currentTenantLabel}</span>
-                    <span className="portal-tenant-chip__code">
-                      {storedTenant}
-                    </span>
+              <form
+                className="portal-login-form"
+                onSubmit={handleSubmit}
+                noValidate
+              >
+                {serverError?.message || unmatchedErrors.length > 0 ? (
+                  <div className="portal-login-error" role="alert">
+                    <AlertCircle
+                      size={20}
+                      strokeWidth={1.75}
+                      className="portal-login-error__icon"
+                    />
+                    <div className="portal-login-error__content">
+                      {serverError?.message ? (
+                        <p className="portal-login-error__title">
+                          {serverError.message}
+                        </p>
+                      ) : null}
+                      {unmatchedErrors.length > 0 ? (
+                        <ul className="portal-login-error__list">
+                          {unmatchedErrors.map((msg, idx) => (
+                            <li key={`${idx}-${msg}`}>{msg}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className="portal-tenant-chip__change"
-                    onClick={handleClearStoredTenant}
+                ) : null}
+
+                {hostTenant ? null : !editingTenant && storedTenant ? (
+                  <div className="portal-tenant-chip">
+                    <div className="portal-tenant-chip__info">
+                      <span
+                        className="portal-tenant-chip__icon"
+                        aria-hidden="true"
+                      >
+                        <Building2 size={18} strokeWidth={1.75} />
+                      </span>
+                      <span>{t.auth.currentTenantLabel}</span>
+                      <span className="portal-tenant-chip__code">
+                        {storedTenant}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="portal-tenant-chip__change"
+                      onClick={handleClearStoredTenant}
+                      disabled={submitting}
+                    >
+                      {t.auth.changeTenant}
+                    </button>
+                  </div>
+                ) : (
+                  <Input
+                    label={t.auth.tenantCodeLabel}
+                    placeholder={t.auth.tenantCodePlaceholder}
+                    helperText={t.auth.tenantCodeHelper}
+                    value={tenantInput}
+                    onChange={(e) => setTenantInput(e.target.value)}
+                    leadingIcon={<Building2 size={20} strokeWidth={1.75} />}
+                    error={tenantFieldError}
+                    autoComplete="organization"
+                    dir="ltr"
                     disabled={submitting}
-                  >
-                    {t.auth.changeTenant}
-                  </button>
-                </div>
-              ) : (
+                  />
+                )}
+
                 <Input
-                  label={t.auth.tenantCodeLabel}
-                  placeholder={t.auth.tenantCodePlaceholder}
-                  helperText={t.auth.tenantCodeHelper}
-                  value={tenantInput}
-                  onChange={(e) => setTenantInput(e.target.value)}
-                  leadingIcon={<Building2 size={20} strokeWidth={1.75} />}
-                  error={tenantFieldError}
-                  autoComplete="organization"
+                  label={t.auth.emailLabel}
+                  type="email"
+                  placeholder={t.auth.emailPlaceholder}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  leadingIcon={<Mail size={20} strokeWidth={1.75} />}
+                  error={emailFieldError}
+                  autoComplete="email"
                   dir="ltr"
                   disabled={submitting}
                 />
-              )}
 
-              <Input
-                label={t.auth.emailLabel}
-                type="email"
-                placeholder={t.auth.emailPlaceholder}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                leadingIcon={<Mail size={20} strokeWidth={1.75} />}
-                error={emailFieldError}
-                autoComplete="email"
-                dir="ltr"
-                disabled={submitting}
-              />
+                <Input
+                  label={t.auth.passwordLabel}
+                  type="password"
+                  placeholder={t.auth.passwordPlaceholder}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  leadingIcon={<Lock size={20} strokeWidth={1.75} />}
+                  showPasswordLabel={t.auth.showPassword}
+                  hidePasswordLabel={t.auth.hidePassword}
+                  error={passwordFieldError}
+                  autoComplete="current-password"
+                  dir="ltr"
+                  disabled={submitting}
+                />
 
-              <Input
-                label={t.auth.passwordLabel}
-                type="password"
-                placeholder={t.auth.passwordPlaceholder}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                leadingIcon={<Lock size={20} strokeWidth={1.75} />}
-                showPasswordLabel={t.auth.showPassword}
-                hidePasswordLabel={t.auth.hidePassword}
-                error={passwordFieldError}
-                autoComplete="current-password"
-                dir="ltr"
-                disabled={submitting}
-              />
-
-              <Button
-                type="submit"
-                variant="primary"
-                fullWidth
-                loading={submitting}
-              >
-                {submitting ? t.auth.submittingLogin : t.auth.submitLogin}
-              </Button>
-            </form>
-          </Card>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  fullWidth
+                  loading={submitting}
+                >
+                  {submitting ? t.auth.submittingLogin : t.auth.submitLogin}
+                </Button>
+              </form>
+            </Card>
+          )}
         </div>
       </main>
     </div>

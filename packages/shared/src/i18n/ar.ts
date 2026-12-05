@@ -23,6 +23,12 @@ export const ar = {
     submitLogin: 'تسجيل الدخول',
     submittingLogin: 'جاري تسجيل الدخول...',
     logout: 'تسجيل الخروج',
+    organization: {
+      loading: 'جارٍ تحميل اسم الجهة',
+      notFoundTitle: 'لم نجد هذه الجهة',
+      notFoundBody: 'لا توجد جهة على Servexa بهذا العنوان. تأكد من الرابط الذي وصلك من مسؤول جهتك.',
+      notFoundLink: 'الذهاب إلى servexa.site',
+    },
   },
 
   dashboard: {
