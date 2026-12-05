@@ -2,58 +2,35 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   CalendarPlus,
-  ArrowLeft,
-  ArrowRight,
   FileText,
   RefreshCw,
 } from 'lucide-react';
 import {
   Button,
   Card,
-  LanguageToggle,
   Spinner,
   StatusBadge,
-  ThemeToggle,
   WarrantyBadge,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { formatCoverage, useLocale, useRole } from '@servexa/shared';
 import { useDevice } from '../hooks/useDevice';
 import '../devices.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 export function DeviceDetail() {
   const { id } = useParams<{ id: string }>();
   const deviceId = id ? Number(id) : null;
   const navigate = useNavigate();
-  const { dir, t } = useLocale();
+  const { t } = useLocale();
 
   const { device, loading, error, reload } = useDevice(deviceId);
   const { can } = useRole();
 
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 
   return (
     <div className="devices-screen">
-      <header className="devices-topbar">
-        <div className="devices-topbar__row">
-          <div className="devices-topbar__title-group">
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/devices')}
-              icon={<BackIcon size={16} strokeWidth={1.75} />}
-            >
-              {t.devices.actions.back}
-            </Button>
-          </div>
-          <div className="devices-topbar__controls">
-            <ThemeToggle />
-            <LanguageToggle />
-          </div>
-        </div>
-        <div className="devices-topbar__row">
-          <h1 className="devices-topbar__title">{t.devices.deviceDetails}</h1>
-        </div>
-      </header>
+      <AppHeader title={device?.name ?? t.devices.deviceDetails} />
 
       <main className="devices-body">
         {loading ? (

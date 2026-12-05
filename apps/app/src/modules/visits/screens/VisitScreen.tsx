@@ -1,9 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   CloudUpload,
   MapPinCheck,
@@ -34,6 +32,7 @@ import { useVisitRecord } from '../hooks/useVisitData';
 import { isOverdue, withQueued } from '../lib/day';
 import type { Visit, VisitReport } from '../types';
 import '../visits.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 /**
  * The screen an engineer works from. Before arrival: everything needed to
@@ -43,8 +42,7 @@ import '../visits.css';
 export function VisitScreen() {
   const { id } = useParams<{ id: string }>();
   const visitId = id ? Number(id) : null;
-  const navigate = useNavigate();
-  const { dir, locale, t } = useLocale();
+  const { locale, t } = useLocale();
   const tv = t.field.visit;
   const { user } = useAuthContext();
   const { data: visit, loading, error, savedAt, refresh } = useVisitRecord(visitId);
@@ -55,7 +53,6 @@ export function VisitScreen() {
     }
   });
   const { queued, snapshot } = useQueuedByVisit();
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 
   const mine = snapshot.items.filter((item) => item.visitId === visitId);
   const arrival = mine.find((item) => item.kind === 'arrive');
@@ -73,21 +70,15 @@ export function VisitScreen() {
 
   return (
     <div className="field-screen">
-      <header className="field-topbar">
-        <button type="button" className="field-icon-button" onClick={() => navigate(-1)} aria-label={tv.back}>
-          <BackIcon size={20} strokeWidth={1.75} />
-        </button>
-        <div className="field-topbar__text">
-          <h1 className="field-topbar__title">{visit?.customer?.name ?? tv.title}</h1>
-          {visit ? (
-            <p className="field-topbar__subtitle">
-              {formatDateTime(visit.scheduled_at, locale)} · {visit.type_label}
-            </p>
-          ) : null}
-        </div>
-      </header>
+      <AppHeader title={visit?.customer?.name ?? tv.title} />
 
       <main className="field-body">
+        {visit ? (
+          <p className="field-intro__text">
+            {formatDateTime(visit.scheduled_at, locale)} · {visit.type_label}
+          </p>
+        ) : null}
+
         {!visit && loading ? (
           <div className="field-center">
             <Spinner size="lg" label={t.dashboard.loading} />

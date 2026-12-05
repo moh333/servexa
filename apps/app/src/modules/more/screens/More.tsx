@@ -19,20 +19,17 @@ import { useAuth } from '../../auth';
 import {
   BottomSheet,
   Button,
-  LanguageToggle,
-  Logo,
   pushShortState,
-  ThemeToggle,
   usePushStatus,
+  useLocale,
+  useTheme,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
-import { HeaderBell } from '../../notifications';
-import { useLocale } from '@servexa/shared';
-import { useTheme } from '@servexa/shared';
 import type { Locale } from '@servexa/shared';
 import { APP_VERSION } from '@servexa/shared';
 import type { ThemeMode } from '@servexa/shared';
 import '../more.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 export function More() {
   const { logout } = useAuth();
@@ -82,21 +79,7 @@ export function More() {
 
   return (
     <div className="more-screen">
-      <header className="more-topbar">
-        <div className="more-topbar__row">
-          <div className="more-topbar__title-group">
-            <Logo height={28} loading="lazy" />
-          </div>
-          <div className="more-topbar__controls">
-            <HeaderBell />
-            <ThemeToggle />
-            <LanguageToggle />
-          </div>
-        </div>
-        <div className="more-topbar__row">
-          <h1 className="more-topbar__title">{t.more.title}</h1>
-        </div>
-      </header>
+      <AppHeader title={t.more.title} />
 
       <main className="more-body">
         {/* Account */}

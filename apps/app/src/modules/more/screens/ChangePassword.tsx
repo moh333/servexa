@@ -2,8 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Lock,
 } from 'lucide-react';
@@ -12,13 +10,12 @@ import {
   Button,
   Card,
   Input,
-  LanguageToggle,
-  ThemeToggle,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
 import { apiError, type ParsedApiError } from '@servexa/shared';
 import '../more.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 const KNOWN_PASSWORD_FIELDS = new Set([
   'current_password',
@@ -27,7 +24,7 @@ const KNOWN_PASSWORD_FIELDS = new Set([
 ]);
 
 export function ChangePassword() {
-  const { dir, t } = useLocale();
+  const { t } = useLocale();
   const navigate = useNavigate();
 
   const [currentPassword, setCurrentPassword] = useState<string>('');
@@ -40,7 +37,6 @@ export function ChangePassword() {
   const [serverError, setServerError] = useState<ParsedApiError | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 
   const fieldError = (key: string): string | undefined => {
     const list = serverError?.errors?.[key];
@@ -100,26 +96,7 @@ export function ChangePassword() {
 
   return (
     <div className="more-screen">
-      <header className="more-topbar">
-        <div className="more-topbar__row">
-          <div className="more-topbar__title-group">
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/more')}
-              icon={<BackIcon size={16} strokeWidth={1.75} />}
-            >
-              {t.more.back}
-            </Button>
-          </div>
-          <div className="more-topbar__controls">
-            <ThemeToggle />
-            <LanguageToggle />
-          </div>
-        </div>
-        <div className="more-topbar__row">
-          <h1 className="more-topbar__title">{t.more.changePassword}</h1>
-        </div>
-      </header>
+      <AppHeader title={t.more.changePassword} />
 
       <main className="more-body">
         <Card>

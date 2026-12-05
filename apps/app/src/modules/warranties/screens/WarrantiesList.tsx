@@ -9,9 +9,6 @@ import {
 import {
   Button,
   Card,
-  LanguageToggle,
-  Logo,
-  ThemeToggle,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { useForegroundPush, useLocale } from '@servexa/shared';
@@ -23,6 +20,7 @@ import { useWarranties } from '../hooks/useWarranties';
 import { useWarrantySummary } from '../hooks/useWarrantySummary';
 import type { WarrantyContractFilter, WarrantyDevice, WarrantySegment } from '../types';
 import '../warranties.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 const SKELETON_KEYS = ['wsk-1', 'wsk-2', 'wsk-3', 'wsk-4'] as const;
 const EXPIRING_WINDOW_DAYS = 30;
@@ -132,30 +130,16 @@ export function WarrantiesList() {
 
   return (
     <div className="warranties-screen">
-      <header className="warranties-topbar">
-        <div className="warranties-topbar__row">
-          <div className="warranties-topbar__title-group">
-            <Logo height={28} loading="lazy" />
-          </div>
-          <div className="warranties-topbar__controls">
-            <ThemeToggle />
-            <LanguageToggle />
-          </div>
-        </div>
+      <AppHeader title={t.warranties.title} />
 
-        <div className="warranties-topbar__row">
-          <h1 className="warranties-topbar__title">{t.warranties.title}</h1>
-        </div>
-
+      <main className="warranties-body">
         <WarrantySummaryBar
           selected={filter ? null : segment}
           summary={summaryQuery.summary}
           loading={summaryQuery.loading}
           onSelect={handleSelectSegment}
         />
-      </header>
 
-      <main className="warranties-body">
         {filter ? (
           <div className="warranties-filter" role="status">
             <div className="warranties-filter__text">

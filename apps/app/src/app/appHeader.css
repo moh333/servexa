@@ -1,0 +1,60 @@
+/*
+ * The app's single header. Fixed, one height on every screen; the safe-area
+ * inset is added here and nowhere else in the header. Content areas pad
+ * their top by the same calc(var(--header-height) + inset).
+ */
+.app-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  max-inline-size: var(--container-max-width);
+  margin-inline: auto;
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  block-size: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+  padding-block-start: env(safe-area-inset-top, 0px);
+  padding-inline: var(--space-5);
+  background-color: var(--surface);
+  border-block-end: 1px solid var(--border);
+  box-shadow: none;
+  transition: box-shadow 150ms ease;
+}
+
+.app-shell[data-scrolled="true"] .app-header {
+  box-shadow: var(--shadow-sm);
+}
+
+.app-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--touch-target-min);
+}
+
+.app-header__back {
+  margin-inline-start: calc(var(--space-3) * -1);
+}
+
+/* One line, always: a long name is cut short rather than changing the height */
+.app-header__title {
+  margin: 0;
+  min-inline-size: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Toasts come in just below the header, whatever screen is showing */
+.app-shell {
+  --sx-toast-top: var(--header-height);
+}

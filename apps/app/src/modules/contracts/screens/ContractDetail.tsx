@@ -1,5 +1,5 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, RefreshCw } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import {
   Button,
   Card,
@@ -12,6 +12,7 @@ import { AppNav } from '../../../app/AppNav';
 import { useContract } from '../hooks/useContract';
 import '../contracts.css';
 import '../../devices/devices.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 /**
  * A contract, read-only: reached from a device or a visit, to see what it
@@ -20,11 +21,9 @@ import '../../devices/devices.css';
 export function ContractDetail() {
   const { id } = useParams<{ id: string }>();
   const contractId = id ? Number(id) : null;
-  const navigate = useNavigate();
-  const { dir, t } = useLocale();
+  const { t } = useLocale();
   const tc = t.contracts;
   const { contract, devices, loading, error, reload } = useContract(contractId);
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 
   const row = (label: string, value: string | null | undefined, ltr = false) => (
     <div className="device-detail-row">
@@ -37,18 +36,7 @@ export function ContractDetail() {
 
   return (
     <div className="devices-screen">
-      <header className="devices-topbar">
-        <div className="devices-topbar__row">
-          <div className="devices-topbar__title-group">
-            <Button variant="ghost" onClick={() => navigate(-1)} icon={<BackIcon size={16} strokeWidth={1.75} />}>
-              {tc.actions.back}
-            </Button>
-          </div>
-        </div>
-        <div className="devices-topbar__row">
-          <h1 className="devices-topbar__title">{tc.contractDetails}</h1>
-        </div>
-      </header>
+      <AppHeader title={contract?.reference ?? tc.contractDetails} />
 
       <main className="devices-body">
         {loading ? (

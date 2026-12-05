@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, History } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, History } from 'lucide-react';
 import {
   Button,
   Spinner,
@@ -15,6 +15,7 @@ import { listVisits } from '../api/visits.api';
 import { VisitStateChip } from '../components/VisitStateChip';
 import type { Visit } from '../types';
 import '../visits.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 const daysAgo = (days: number) => {
   const date = new Date();
@@ -24,10 +25,8 @@ const daysAgo = (days: number) => {
 
 /** My visits (under More): the engineer's past visits, newest first, filtered by date. */
 export function MyVisits() {
-  const { dir, locale, t } = useLocale();
+  const { locale, t } = useLocale();
   const th = t.field.history;
-  const navigate = useNavigate();
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 
   const [from, setFrom] = useState<string>(() => daysAgo(30));
   const [to, setTo] = useState<string>(() => daysAgo(1));
@@ -68,17 +67,11 @@ export function MyVisits() {
 
   return (
     <div className="field-screen">
-      <header className="field-topbar">
-        <button type="button" className="field-icon-button" onClick={() => navigate('/more')} aria-label={t.more.back}>
-          <BackIcon size={20} strokeWidth={1.75} />
-        </button>
-        <div className="field-topbar__text">
-          <h1 className="field-topbar__title">{th.title}</h1>
-          <p className="field-topbar__subtitle">{th.subtitle}</p>
-        </div>
-      </header>
+      <AppHeader title={th.title} />
 
       <main className="field-body">
+        <p className="field-intro__text">{th.subtitle}</p>
+
         <div className="field-date-filter">
           <label className="field-input">
             <span className="field-input__label">{th.from}</span>

@@ -1,54 +1,11 @@
 /* The field screens: today, a visit, my visits, scheduling */
 
 .field-screen {
-  --field-header-height: 64px;
   flex: 1;
   display: flex;
   flex-direction: column;
   min-block-size: 0;
   overflow: hidden;
-}
-
-.field-topbar {
-  position: fixed;
-  inset-block-start: 0;
-  inset-inline: 0;
-  inline-size: 100%;
-  max-inline-size: var(--container-max-width);
-  margin-inline: auto;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  block-size: calc(var(--field-header-height) + env(safe-area-inset-top, 0px));
-  padding-block-start: env(safe-area-inset-top, 0px);
-  padding-inline: var(--space-4);
-  background-color: var(--surface);
-  border-block-end: 1px solid var(--border);
-}
-
-.field-topbar__text {
-  flex: 1;
-  min-inline-size: 0;
-}
-
-.field-topbar__title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  color: var(--color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.field-topbar__subtitle {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .field-icon-button {
@@ -69,6 +26,26 @@
   background-color: var(--surface-subtle);
 }
 
+/* What used to crowd the header: the date, a subtitle, a refresh or mark-all action */
+.field-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--touch-target-min);
+}
+
+.field-intro--end {
+  justify-content: flex-end;
+}
+
+.field-intro__text {
+  margin: 0;
+  min-inline-size: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
 .field-body {
   flex: 1;
   min-block-size: 0;
@@ -76,7 +53,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding-block-start: calc(var(--field-header-height) + env(safe-area-inset-top, 0px) + var(--space-4));
+  padding-block-start: calc(var(--header-height) + env(safe-area-inset-top, 0px) + var(--space-4));
   padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-6));
   padding-inline: var(--space-4);
 }

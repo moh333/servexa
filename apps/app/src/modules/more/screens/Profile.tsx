@@ -1,9 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Edit3,
   LogOut,
@@ -16,21 +13,19 @@ import {
   Button,
   Card,
   Input,
-  LanguageToggle,
-  ThemeToggle,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
 import { apiError, type ParsedApiError } from '@servexa/shared';
 import { getTenant } from '@servexa/shared';
 import '../more.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 const KNOWN_PROFILE_FIELDS = new Set(['name', 'phone']);
 
 export function Profile() {
   const { user, logout, setUser } = useAuth();
-  const { dir, t } = useLocale();
-  const navigate = useNavigate();
+  const { t } = useLocale();
 
   const [editing, setEditing] = useState<boolean>(false);
   const [nameInput, setNameInput] = useState<string>(() => user?.name ?? '');
@@ -42,7 +37,6 @@ export function Profile() {
   const [confirmingSignOut, setConfirmingSignOut] = useState<boolean>(false);
   const [signingOut, setSigningOut] = useState<boolean>(false);
 
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
   const organizationCode = getTenant();
 
   const initialName = user?.name ?? '';
@@ -123,26 +117,7 @@ export function Profile() {
 
   return (
     <div className="more-screen">
-      <header className="more-topbar">
-        <div className="more-topbar__row">
-          <div className="more-topbar__title-group">
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/more')}
-              icon={<BackIcon size={16} strokeWidth={1.75} />}
-            >
-              {t.more.back}
-            </Button>
-          </div>
-          <div className="more-topbar__controls">
-            <ThemeToggle />
-            <LanguageToggle />
-          </div>
-        </div>
-        <div className="more-topbar__row">
-          <h1 className="more-topbar__title">{t.more.profile}</h1>
-        </div>
-      </header>
+      <AppHeader title={t.more.profile} />
 
       <main className="more-body">
         {savedSuccess ? (

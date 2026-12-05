@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, CalendarPlus } from 'lucide-react';
+import { AlertTriangle, CalendarPlus } from 'lucide-react';
 import {
   Button,
   DateTimePicker,
@@ -15,6 +15,7 @@ import { AppNav } from '../../../app/AppNav';
 import { createVisit, listEngineerOptions, type EngineerOption } from '../api/visits.api';
 import type { VisitType } from '../types';
 import '../visits.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 const VISIT_TYPES: readonly VisitType[] = ['preventive', 'corrective', 'installation', 'warranty_followup'];
 
@@ -35,11 +36,10 @@ export function ScheduleVisit() {
 }
 
 function ScheduleVisitForm({ deviceId }: { deviceId: number }) {
-  const { dir, t } = useLocale();
+  const { t } = useLocale();
   const ts = t.field.schedule;
   const navigate = useNavigate();
   const { user } = useAuthContext();
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 
   const [engineers, setEngineers] = useState<EngineerOption[]>(() => (user ? [{ id: user.id, name: user.name }] : []));
   const [engineerId, setEngineerId] = useState<number | null>(user?.id ?? null);
@@ -98,14 +98,7 @@ function ScheduleVisitForm({ deviceId }: { deviceId: number }) {
 
   return (
     <div className="field-screen">
-      <header className="field-topbar">
-        <button type="button" className="field-icon-button" onClick={() => navigate(-1)} aria-label={ts.cancel}>
-          <BackIcon size={20} strokeWidth={1.75} />
-        </button>
-        <div className="field-topbar__text">
-          <h1 className="field-topbar__title">{ts.title}</h1>
-        </div>
-      </header>
+      <AppHeader title={ts.title} />
 
       <main className="field-body">
         <form className="field-card field-report" onSubmit={(event) => void handleSubmit(event)} noValidate>

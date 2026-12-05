@@ -15,12 +15,12 @@ import {
   useLocale,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
-import { HeaderBell } from '../../notifications';
 import { useQueuedByVisit } from '../../../offline/useOutbox';
 import { VisitStateChip } from '../components/VisitStateChip';
 import { useTodayVisits } from '../hooks/useVisitData';
 import { addressParts, arrangeDay, isOverdue, mapsHref, telHref, type DayVisit } from '../lib/day';
 import '../visits.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 /**
  * The home screen: today's visits. At 9am, without a tap, it says what is
@@ -44,24 +44,23 @@ export function Today() {
 
   return (
     <div className="field-screen">
-      <header className="field-topbar">
-        <div className="field-topbar__text">
-          <h1 className="field-topbar__title">{tt.title}</h1>
-          <p className="field-topbar__subtitle">{formatDate(today, locale)}</p>
-        </div>
-        <button
-          type="button"
-          className="field-icon-button"
-          onClick={refresh}
-          disabled={loading}
-          aria-label={tt.refresh}
-        >
-          <RefreshCw size={20} strokeWidth={1.75} className={loading ? 'field-spin' : undefined} />
-        </button>
-        <HeaderBell />
-      </header>
+      <AppHeader title={tt.title} />
 
       <main className="field-body">
+        <div className="field-intro">
+          <p className="field-intro__text">{formatDate(today, locale)}</p>
+          <button
+            type="button"
+            className="field-icon-button"
+            onClick={refresh}
+            disabled={loading}
+            aria-label={tt.refresh}
+            title={tt.refresh}
+          >
+            <RefreshCw size={20} strokeWidth={1.75} className={loading ? 'field-spin' : undefined} />
+          </button>
+        </div>
+
         <PushOffBanner />
 
         {data && day.total > 0 ? (

@@ -7,9 +7,6 @@ import {
 import {
   Button,
   Card,
-  LanguageToggle,
-  Logo,
-  ThemeToggle,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
@@ -20,6 +17,7 @@ import { EmptyState } from '../components/EmptyState';
 import { useDevices } from '../hooks/useDevices';
 import type { Device, DeviceCategory, DeviceStatus } from '../types';
 import '../devices.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 const SKELETON_KEYS = ['dsk-1', 'dsk-2', 'dsk-3', 'dsk-4'] as const;
 
@@ -63,20 +61,7 @@ export function DevicesList() {
 
   return (
     <div className="devices-screen">
-      <header className="devices-topbar">
-        <div className="devices-topbar__row">
-          <div className="devices-topbar__title-group">
-            <Logo height={28} loading="lazy" />
-          </div>
-          <div className="devices-topbar__controls">
-            <ThemeToggle />
-            <LanguageToggle />
-          </div>
-        </div>
-        <div className="devices-topbar__row">
-          <h1 className="devices-topbar__title">{t.devices.title}</h1>
-        </div>
-      </header>
+      <AppHeader title={t.devices.title} />
 
       <main className="devices-body">
         <DeviceFilters

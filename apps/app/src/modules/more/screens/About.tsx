@@ -1,48 +1,20 @@
-import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft,
-  ArrowRight,
-} from 'lucide-react';
-import {
-  Button,
   Card,
-  LanguageToggle,
   Logo,
-  ThemeToggle,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { useLocale } from '@servexa/shared';
 import { APP_VERSION } from '@servexa/shared';
 import '../more.css';
+import { AppHeader } from '../../../app/AppHeader';
 
 export function About() {
-  const { dir, t } = useLocale();
-  const navigate = useNavigate();
+  const { t } = useLocale();
 
-  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 
   return (
     <div className="more-screen">
-      <header className="more-topbar">
-        <div className="more-topbar__row">
-          <div className="more-topbar__title-group">
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/more')}
-              icon={<BackIcon size={16} strokeWidth={1.75} />}
-            >
-              {t.more.back}
-            </Button>
-          </div>
-          <div className="more-topbar__controls">
-            <ThemeToggle />
-            <LanguageToggle />
-          </div>
-        </div>
-        <div className="more-topbar__row">
-          <h1 className="more-topbar__title">{t.more.about}</h1>
-        </div>
-      </header>
+      <AppHeader title={t.more.about} />
 
       <main className="more-body">
         <Card>
