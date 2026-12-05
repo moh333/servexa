@@ -8,7 +8,7 @@ import {
   markNotificationRead,
   type AppNotification,
 } from './api';
-import { onForegroundPush, type ForegroundPush } from './foregroundPush';
+import { debugPush, onForegroundPush, type ForegroundPush } from './foregroundPush';
 
 const CHANGED_EVENT = 'servexa:notifications-changed';
 const POLL_MS = 60_000;
@@ -95,7 +95,10 @@ export function useUnreadCount(): number {
   }, [signedIn, refresh]);
 
   // The bell moves the moment a push lands; the refresh that follows confirms it
-  const bump = useCallback((push: ForegroundPush) => setCount((previous) => previous + push.count), []);
+  const bump = useCallback((push: ForegroundPush) => {
+    debugPush('bell: bump', { by: push.count, type: push.type, notificationId: push.notificationId });
+    setCount((previous) => previous + push.count);
+  }, []);
   useRefreshSignals(refresh, signedIn, bump);
 
   return signedIn ? count : 0;

@@ -98,27 +98,39 @@ export interface ToastClaimStore {
   setItem(key: string, value: string): void;
 }
 
-const CLAIM_KEY = 'servexa_toasted_notifications';
-const CLAIM_MEMORY = 50;
+const CLAIM_KEY = 'servexa_toast_claims';
+/**
+ * Two pages receive the same push within moments of each other: a claim
+ * only has to outlive that. Kept short so a record left from an earlier
+ * session, or a notification of the same id in another company or for
+ * another user on this browser, never silences a new toast.
+ */
+export const CLAIM_WINDOW_MS = 60_000;
 
 /**
- * Records that this notification has been toasted, unless some page did it
- * already. Both apps share the origin, so the same notification reaching
- * the app and the portal still toasts once.
+ * Records that this notification is being toasted, unless another page
+ * claimed it within the last minute. Both apps share the origin, so the
+ * same notification reaching the app and the portal still toasts once.
  */
-export function claimToastIn(store: ToastClaimStore, notificationId: number): boolean {
-  let seen: number[] = [];
+export function claimToastIn(store: ToastClaimStore, notificationId: number, now: number = Date.now()): boolean {
+  let claims: { id: number; at: number }[] = [];
   try {
     const parsed: unknown = JSON.parse(store.getItem(CLAIM_KEY) ?? '[]');
-    seen = Array.isArray(parsed) ? parsed.filter((id): id is number => typeof id === 'number') : [];
+    if (Array.isArray(parsed)) {
+      claims = parsed.filter(
+        (claim): claim is { id: number; at: number } =>
+          typeof claim === 'object' && claim !== null && typeof claim.id === 'number' && typeof claim.at === 'number',
+      );
+    }
   } catch {
-    seen = [];
+    claims = [];
   }
-  if (seen.includes(notificationId)) {
+  const recent = claims.filter((claim) => now - claim.at >= 0 && now - claim.at < CLAIM_WINDOW_MS);
+  if (recent.some((claim) => claim.id === notificationId)) {
     return false;
   }
   try {
-    store.setItem(CLAIM_KEY, JSON.stringify([...seen, notificationId].slice(-CLAIM_MEMORY)));
+    store.setItem(CLAIM_KEY, JSON.stringify([...recent, { id: notificationId, at: now }]));
   } catch {
     // Storage full or blocked: toasting twice beats not toasting
   }
@@ -148,6 +160,21 @@ export async function claimToast(notificationId: number | null): Promise<boolean
   }
 }
 
+/**
+ * Turned on from the device's console with
+ * localStorage.setItem('servexa_debug_push', '1'): logs each step a push
+ * takes in the page, to diagnose against chrome://inspect.
+ */
+export function debugPush(step: string, details?: unknown): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage.getItem('servexa_debug_push') === '1') {
+      console.info(`[servexa push] ${step}`, details ?? '');
+    }
+  } catch {
+    // Storage blocked: no logging
+  }
+}
+
 /** Calls the listener for every push that reaches this page. */
 export function onForegroundPush(listener: (push: ForegroundPush) => void): () => void {
   const container = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
@@ -161,5 +188,7 @@ export function onForegroundPush(listener: (push: ForegroundPush) => void): () =
     }
   };
   container.addEventListener('message', handle);
+  // addEventListener alone does not start delivery; browsers start it when the page has loaded, this makes sure
+  container.startMessages?.();
   return () => container.removeEventListener('message', handle);
 }

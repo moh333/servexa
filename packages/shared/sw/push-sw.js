@@ -37,7 +37,11 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((all) => {
+      // includeUncontrolled returns every page of the origin, the other app's too (/app/ and /portal/ share it): keep ours
+      const scope = self.registration.scope;
+      const clients = all.filter((client) => client.url.startsWith(scope));
+
       // Visibility decides, not whether the app is running: a minimised app or a background tab gets the system banner
       const visible = clients.filter((client) => client.visibilityState === 'visible');
       const toaster = visible.find((client) => client.focused) || visible[0];
@@ -46,6 +50,15 @@ self.addEventListener('push', (event) => {
       clients.forEach((client) =>
         client.postMessage({ type: 'servexa-push', payload, toast: Boolean(toaster) && client.id === toaster.id }),
       );
+
+      // Shown at the Verbose level in chrome://inspect for this worker
+      console.debug('[servexa push]', {
+        type: payload.type,
+        notification_id: payload.notification_id,
+        pages: clients.map((client) => ({ url: client.url, visibility: client.visibilityState, focused: client.focused })),
+        toaster: toaster ? toaster.url : null,
+        systemNotification: !toaster,
+      });
 
       if (toaster) {
         return undefined;

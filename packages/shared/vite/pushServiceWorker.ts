@@ -1,9 +1,22 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 
 const SOURCE = fileURLToPath(new URL('../sw/push-sw.js', import.meta.url));
 export const PUSH_SW_FILE = 'push-sw.js';
+
+/**
+ * The address the app's worker imports the handler from, versioned by its
+ * content. Browsers may answer importScripts from the HTTP cache (the
+ * default updateViaCache is "imports"), so an unversioned name can keep a
+ * phone on an old handler after a deploy; a new version is a new address,
+ * and changes the worker itself so the update is picked up.
+ */
+export function pushServiceWorkerImport(): string {
+  const version = createHash('sha256').update(readFileSync(SOURCE)).digest('hex').slice(0, 12);
+  return `${PUSH_SW_FILE}?v=${version}`;
+}
 
 /**
  * Serves the shared push handler at <base>push-sw.js in dev and emits it

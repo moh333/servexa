@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ToastStack, type ToastItem } from '../components/ui/ToastStack';
 import { useLocale } from '../context/LocaleContext';
-import { claimToast, isOnTarget, notificationHref, stackToasts, type ForegroundPush } from './foregroundPush';
+import { claimToast, debugPush, isOnTarget, notificationHref, stackToasts, type ForegroundPush } from './foregroundPush';
 import { useForegroundPush } from './hooks';
 
 const MAX_TOASTS = 3;
@@ -35,10 +35,14 @@ export function ForegroundNotifications({ currentPath, onNavigate, enabled = tru
   }, [currentPath]);
 
   useForegroundPush((push: ForegroundPush) => {
-    if (!push.toast || isOnTarget(push.url, path.current)) {
+    const onTarget = isOnTarget(push.url, path.current);
+    debugPush('toast: received', { push, currentPath: path.current, onTarget });
+    if (!push.toast || onTarget) {
+      debugPush(push.toast ? 'toast: skipped, already on the target' : 'toast: skipped, another page was picked to toast');
       return;
     }
     void claimToast(push.notificationId).then((claimed) => {
+      debugPush('toast: claim', { notificationId: push.notificationId, claimed });
       if (!claimed) {
         return;
       }
@@ -49,7 +53,11 @@ export function ForegroundNotifications({ currentPath, onNavigate, enabled = tru
         body: push.body,
         href: notificationHref(push),
       };
-      setToasts((previous) => stackToasts(previous, toast, MAX_TOASTS));
+      setToasts((previous) => {
+        const next = stackToasts(previous, toast, MAX_TOASTS);
+        debugPush('toast: stack', next);
+        return next;
+      });
     });
   }, enabled);
 

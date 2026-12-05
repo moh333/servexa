@@ -150,6 +150,7 @@ export {
   type NotificationFeed,
 } from './notifications/hooks';
 export {
+  debugPush,
   isOnTarget,
   notificationHref,
   parseForegroundPush,

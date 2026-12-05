@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatTime,
   interpolate,
+  debugPush,
   selectPlural,
   useForegroundPush,
   useLocale,
@@ -30,7 +31,9 @@ export function Today() {
   const { data, loading, error, savedAt, refresh } = useTodayVisits();
   // A visit assigned while the list is open appears without a pull-to-refresh
   useForegroundPush((push) => {
-    if (push.type.startsWith('visit') || push.type === 'summary') {
+    const refreshes = push.type.startsWith('visit') || push.type === 'summary';
+    debugPush('today: push', { type: push.type, refreshes });
+    if (refreshes) {
       refresh();
     }
   });

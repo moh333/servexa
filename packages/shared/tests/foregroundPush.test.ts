@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  CLAIM_WINDOW_MS,
   claimToastIn,
   isOnTarget,
   notificationHref,
@@ -82,4 +83,20 @@ test('a notification is toasted once, whichever tab or app claims it first', () 
 
   const broken: ToastClaimStore = { getItem: () => '{not json', setItem: () => undefined };
   assert.equal(claimToastIn(broken, 1), true);
+});
+
+test('two notifications in a row both toast, and a claim left from earlier never silences a new one', () => {
+  const store = memoryStore();
+  const start = 1_000_000;
+  assert.equal(claimToastIn(store, 7, start), true);
+  assert.equal(claimToastIn(store, 8, start + 500), true);
+  // The same push reaching a second tab moments later
+  assert.equal(claimToastIn(store, 8, start + 900), false);
+
+  // After a reload, or the same id in another company or for another user on this browser
+  assert.equal(claimToastIn(store, 7, start + CLAIM_WINDOW_MS + 1), true);
+
+  // The old record format, or anything else left in the key, is not a reason to stay silent
+  const leftover: ToastClaimStore = { getItem: () => '[7, 8, 9]', setItem: () => undefined };
+  assert.equal(claimToastIn(leftover, 7, start), true);
 });
