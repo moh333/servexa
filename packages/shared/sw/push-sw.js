@@ -10,8 +10,27 @@
  * focused one, else the first visible) is told to show a toast. Otherwise
  * it becomes a system notification. Either way the record and the target
  * (url + ?notification=id) are the same.
+ *
+ * The page picked to toast must acknowledge the push within
+ * WORKER.ackTimeoutMs; if it does not (it cannot read the message, it is
+ * frozen, no one is listening), the system notification is shown anyway.
+ *
+ * Not served as written: the build (vite/pushServiceWorker.ts) replaces
+ * the WORKER placeholder below with the message names and timings from
+ * src/notifications/workerMessages.ts, the module the page reads them from.
  */
 /* eslint-disable no-restricted-globals */
+
+const WORKER = __SERVEXA_WORKER__;
+
+// A new version takes over at once instead of waiting for every page to close,
+// and takes control of pages opened before it: none is left uncontrolled.
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
 
 function readPayload(event) {
   if (!event.data) {
@@ -24,6 +43,41 @@ function readPayload(event) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Posts the push to a page. For the page picked to toast it resolves once
+ * that page acknowledges, or false if it has not within the timeout.
+ */
+function deliver(client, message, wantsAck) {
+  if (!wantsAck) {
+    try {
+      client.postMessage(message);
+    } catch {
+      // A page closing as we post: nothing to do
+    }
+    return Promise.resolve(true);
+  }
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const finish = (acknowledged) => {
+      clearTimeout(timer);
+      channel.port1.onmessage = null;
+      channel.port1.close();
+      resolve(acknowledged);
+    };
+    const timer = setTimeout(() => finish(false), WORKER.ackTimeoutMs);
+    channel.port1.onmessage = (event) => {
+      if (event.data && event.data.type === WORKER.messages.pushAck) {
+        finish(true);
+      }
+    };
+    try {
+      client.postMessage(message, [channel.port2]);
+    } catch {
+      finish(false);
+    }
+  });
 }
 
 function isAndroid() {
@@ -47,41 +101,53 @@ self.addEventListener('push', (event) => {
       const toaster = visible.find((client) => client.focused) || visible[0];
 
       // Every open page bumps its bell; only one toasts, so two tabs do not both pop up
-      clients.forEach((client) =>
-        client.postMessage({ type: 'servexa-push', payload, toast: Boolean(toaster) && client.id === toaster.id }),
-      );
-
-      // Shown at the Verbose level in chrome://inspect for this worker
-      console.debug('[servexa push]', {
-        type: payload.type,
-        notification_id: payload.notification_id,
-        pages: clients.map((client) => ({ url: client.url, visibility: client.visibilityState, focused: client.focused })),
-        toaster: toaster ? toaster.url : null,
-        systemNotification: !toaster,
+      const deliveries = clients.map((client) => {
+        const toast = Boolean(toaster) && client.id === toaster.id;
+        return deliver(client, { type: WORKER.messages.push, payload, toast }, toast);
       });
 
-      if (toaster) {
-        return undefined;
-      }
+      return Promise.all(deliveries).then((results) => {
+        const acknowledged = Boolean(toaster) && results[clients.indexOf(toaster)];
 
-      const options = {
-        body: payload.body || '',
-        // Monochrome status-bar mark on Android (only its alpha is used)
-        badge: new URL('brand/servexa-favicon-32x32.png', self.registration.scope).href,
-        tag: payload.notification_id ? `servexa-${payload.notification_id}` : undefined,
-        data: { url: payload.url || 'notifications', notificationId: payload.notification_id },
-      };
-      // Android already puts the app's mark on the left and draws `icon` as a
-      // second, large thumbnail on the right: the same logo twice. Desktop
-      // shows nothing but `icon`, so it keeps it.
-      if (!isAndroid()) {
-        options.icon = new URL('brand/servexa-app-icon-512x512.png', self.registration.scope).href;
-      }
+        // Shown at the Verbose level in chrome://inspect for this worker
+        console.debug('[servexa push]', {
+          type: payload.type,
+          notification_id: payload.notification_id,
+          pages: clients.map((client) => ({ url: client.url, visibility: client.visibilityState, focused: client.focused })),
+          toaster: toaster ? toaster.url : null,
+          acknowledged,
+          systemNotification: !acknowledged,
+        });
 
-      return self.registration.showNotification(payload.title, options);
+        if (acknowledged) {
+          return undefined;
+        }
+        if (toaster) {
+          console.warn('[servexa push] the page did not acknowledge the push; showing a system notification', toaster.url);
+        }
+        return showSystemNotification(payload);
+      });
     }),
   );
 });
+
+function showSystemNotification(payload) {
+  const options = {
+    body: payload.body || '',
+    // Monochrome status-bar mark on Android (only its alpha is used)
+    badge: new URL('brand/servexa-favicon-32x32.png', self.registration.scope).href,
+    tag: payload.notification_id ? `servexa-${payload.notification_id}` : undefined,
+    data: { url: payload.url || 'notifications', notificationId: payload.notification_id },
+  };
+  // Android already puts the app's mark on the left and draws `icon` as a
+  // second, large thumbnail on the right: the same logo twice. Desktop
+  // shows nothing but `icon`, so it keeps it.
+  if (!isAndroid()) {
+    options.icon = new URL('brand/servexa-app-icon-512x512.png', self.registration.scope).href;
+  }
+
+  return self.registration.showNotification(payload.title, options);
+}
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

@@ -22,7 +22,7 @@ function memoryStore(): ToastClaimStore {
 
 test('a service worker push message is read with its toast flag; anything else is ignored', () => {
   const push = parseForegroundPush({
-    type: 'servexa-push',
+    type: 'servexa:push',
     toast: true,
     payload: { title: 'زيارة جديدة', body: 'جهاز', url: 'visits/12', type: 'visit_assigned', notification_id: '7', count: '1' },
   });
@@ -37,11 +37,11 @@ test('a service worker push message is read with its toast flag; anything else i
   });
 
   assert.equal(parseForegroundPush({ type: 'other', payload: { title: 'x' } }), null);
-  assert.equal(parseForegroundPush({ type: 'servexa-push', payload: { body: 'no title' } }), null);
+  assert.equal(parseForegroundPush({ type: 'servexa:push', payload: { body: 'no title' } }), null);
   assert.equal(parseForegroundPush(null), null);
 
   // A summary for several notifications moves the bell by all of them; no flag means no toast
-  const summary = parseForegroundPush({ type: 'servexa-push', payload: { title: '3 new', url: '', type: 'summary', count: '3' } });
+  const summary = parseForegroundPush({ type: 'servexa:push', payload: { title: '3 new', url: '', type: 'summary', count: '3' } });
   assert.equal(summary?.count, 3);
   assert.equal(summary?.url, 'notifications');
   assert.equal(summary?.toast, false);

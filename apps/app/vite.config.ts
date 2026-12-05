@@ -23,6 +23,9 @@ export default defineConfig({
       // The PWA's worker also shows pushes and opens what was tapped
       workbox: {
         importScripts: [pushServiceWorkerImport()],
+        // A new version takes over open pages at once rather than after they all close
+        skipWaiting: true,
+        clientsClaim: true,
       },
       includeAssets: [
         'brand/servexa-favicon.svg',

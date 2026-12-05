@@ -1,3 +1,5 @@
+import { SERVEXA_MESSAGES } from './workerMessages.ts';
+
 /**
  * A push that reached an open page. The service worker (push-sw.js) is the
  * only place a push is judged: when a page of the app is visible it sends
@@ -5,7 +7,7 @@
  * and marks exactly one of them to toast. Both paths carry the same
  * payload, so the record and the target cannot drift.
  */
-export const PUSH_MESSAGE_TYPE = 'servexa-push';
+export const PUSH_MESSAGE_TYPE = SERVEXA_MESSAGES.push;
 
 export interface ForegroundPush {
   title: string;
@@ -51,6 +53,50 @@ export function parseForegroundPush(message: unknown): ForegroundPush | null {
     count: Number.isInteger(count) && count > 0 ? count : 1,
     toast: toast === true,
   };
+}
+
+/** Where a page's warnings go; replaced in tests. */
+export interface WorkerMessageLog {
+  warn(message: string, details?: unknown): void;
+}
+
+/**
+ * Handles one message from the service worker: parses it, hands a push to
+ * every listener, and acknowledges it on the port it came with, so the
+ * worker knows not to fall back to a system notification. Anything it does
+ * not recognise is logged as a warning naming what arrived: a silent drop is
+ * what hid a mismatch between the two sides before.
+ */
+export function receiveWorkerMessage(
+  data: unknown,
+  ports: readonly MessagePort[],
+  listeners: Iterable<(push: ForegroundPush) => void>,
+  log: WorkerMessageLog = console,
+): ForegroundPush | null {
+  const type = data && typeof data === 'object' ? (data as { type?: unknown }).type : undefined;
+  if (type !== PUSH_MESSAGE_TYPE) {
+    log.warn(`[servexa push] unrecognised service worker message: ${JSON.stringify(type ?? null)}`, data);
+    return null;
+  }
+  const push = parseForegroundPush(data);
+  if (!push) {
+    log.warn('[servexa push] unreadable push from the service worker', data);
+    return null;
+  }
+  let handled = false;
+  for (const listener of listeners) {
+    handled = true;
+    try {
+      listener(push);
+    } catch (error) {
+      log.warn('[servexa push] a push listener failed', error);
+    }
+  }
+  // No one on this page took it (signed out, say): leave it to the system notification
+  if (handled && ports[0]) {
+    ports[0].postMessage({ type: SERVEXA_MESSAGES.pushAck, notificationId: push.notificationId });
+  }
+  return push;
 }
 
 /**
@@ -175,20 +221,34 @@ export function debugPush(step: string, details?: unknown): void {
   }
 }
 
-/** Calls the listener for every push that reaches this page. */
+const listeners = new Set<(push: ForegroundPush) => void>();
+let stopListening: (() => void) | null = null;
+
+/**
+ * Calls the listener for every push that reaches this page. One worker
+ * listener serves them all, so a push is read, warned about and
+ * acknowledged once however many screens are listening.
+ */
 export function onForegroundPush(listener: (push: ForegroundPush) => void): () => void {
   const container = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
   if (!container) {
     return () => undefined;
   }
-  const handle = (event: MessageEvent) => {
-    const push = parseForegroundPush(event.data);
-    if (push) {
-      listener(push);
+  listeners.add(listener);
+  if (!stopListening) {
+    const handle = (event: MessageEvent) => {
+      receiveWorkerMessage(event.data, event.ports, [...listeners]);
+    };
+    container.addEventListener('message', handle);
+    // addEventListener alone does not start delivery; browsers start it when the page has loaded, this makes sure
+    container.startMessages?.();
+    stopListening = () => container.removeEventListener('message', handle);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0 && stopListening) {
+      stopListening();
+      stopListening = null;
     }
   };
-  container.addEventListener('message', handle);
-  // addEventListener alone does not start delivery; browsers start it when the page has loaded, this makes sure
-  container.startMessages?.();
-  return () => container.removeEventListener('message', handle);
 }

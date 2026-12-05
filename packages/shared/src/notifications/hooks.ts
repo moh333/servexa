@@ -9,8 +9,9 @@ import {
   type AppNotification,
 } from './api';
 import { debugPush, onForegroundPush, type ForegroundPush } from './foregroundPush';
+import { SERVEXA_MESSAGES } from './workerMessages';
 
-const CHANGED_EVENT = 'servexa:notifications-changed';
+const CHANGED_EVENT = SERVEXA_MESSAGES.notificationsChanged;
 const POLL_MS = 60_000;
 
 /** Tells every bell and list on the page to refresh. */
