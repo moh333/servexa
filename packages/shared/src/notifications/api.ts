@@ -100,6 +100,18 @@ export async function registerPushToken(token: string, platform: string): Promis
   await client.post('/push/tokens', { token, platform });
 }
 
+export interface PushTokenStatus {
+  /** This browser's token is registered to the signed-in user. */
+  this_device: boolean;
+  /** Browsers the user receives pushes on, in all. */
+  devices: number;
+}
+
+export async function fetchPushTokenStatus(token: string | null): Promise<PushTokenStatus> {
+  const response = await client.post<{ data: PushTokenStatus }>('/push/tokens/status', { token });
+  return response.data.data;
+}
+
 export async function unregisterPushToken(token: string): Promise<void> {
   await client.delete('/push/tokens', { data: { token } });
 }

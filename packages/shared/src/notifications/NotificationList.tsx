@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarClock, ClipboardCheck, FileSpreadsheet, FileWarning, ShieldAlert, Trash2 } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CalendarClock, ClipboardCheck, FileSpreadsheet, FileWarning, ShieldAlert, Trash2 } from 'lucide-react';
 import { useLocale } from '../context/LocaleContext';
 import { formatDateTime } from '../lib/format';
 import { Button } from '../components/ui/Button';
@@ -113,26 +113,29 @@ export interface NotificationBellProps {
   count: number;
   onClick: () => void;
   expanded?: boolean;
+  /** Notifications do not (all) reach this device: the bell shows a slash, on every screen. */
+  muted?: boolean;
 }
 
-/** The bell with its unread badge. */
-export function NotificationBell({ count, onClick, expanded }: NotificationBellProps) {
+/** The bell with its unread badge, slashed while notifications are off here. */
+export function NotificationBell({ count, onClick, expanded, muted = false }: NotificationBellProps) {
   const { t, locale } = useLocale();
-  const label = count > 0
-    ? t.notifications.bellUnread.replace('{n}', String(count))
-    : t.notifications.bell;
+  const label = muted
+    ? (count > 0 ? t.notifications.bellOffUnread.replace('{n}', String(count)) : t.notifications.bellOff)
+    : (count > 0 ? t.notifications.bellUnread.replace('{n}', String(count)) : t.notifications.bell);
+  const Icon = muted ? BellOff : Bell;
   const badge = count > 99 ? '99+' : new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en').format(count);
 
   return (
     <button
       type="button"
-      className="notif-bell"
+      className={`notif-bell${muted ? ' notif-bell--muted' : ''}`}
       onClick={onClick}
       aria-label={label}
       title={label}
       aria-expanded={expanded}
     >
-      <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
+      <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
       {count > 0 ? <span className="notif-bell__badge" aria-hidden="true">{badge}</span> : null}
     </button>
   );

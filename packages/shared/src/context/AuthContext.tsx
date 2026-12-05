@@ -11,6 +11,7 @@ import axios from 'axios';
 import { client, type ApiErrorBody, type ApiMeta } from '../lib/client';
 import { authEffectOf } from '../lib/authPolicy';
 import { forgetPushOnSignOut } from '../notifications/push';
+import { resetPushStatus } from '../notifications/usePushStatus';
 import {
   clearToken,
   getTenant,
@@ -278,6 +279,7 @@ export function AuthProvider({ children, rememberUserKey }: AuthProviderProps) {
       // Ignore network/token errors during logout and clear local session
     } finally {
       clearToken();
+      resetPushStatus();
       acceptUser(null);
       setSessionCheckFailed(false);
     }

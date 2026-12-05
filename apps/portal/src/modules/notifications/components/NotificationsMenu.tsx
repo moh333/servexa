@@ -6,6 +6,7 @@ import {
   NotificationList,
   useLocale,
   useNotificationFeed,
+  usePushStatus,
   useUnreadCount,
   type AppNotification,
 } from '@servexa/shared';
@@ -19,6 +20,7 @@ export function NotificationsMenu() {
   const { t } = useLocale();
   const navigate = useNavigate();
   const count = useUnreadCount();
+  const { muted } = usePushStatus();
   const [open, setOpen] = useState<boolean>(false);
   const feed = useNotificationFeed(open);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -52,7 +54,7 @@ export function NotificationsMenu() {
 
   return (
     <div ref={containerRef} className="portal-notif">
-      <NotificationBell count={count} onClick={() => setOpen((previous) => !previous)} expanded={open} />
+      <NotificationBell count={count} muted={muted} onClick={() => setOpen((previous) => !previous)} expanded={open} />
       {open ? (
         <div className="portal-notif__panel" role="dialog" aria-label={t.notifications.title}>
           <div className="portal-notif__head">

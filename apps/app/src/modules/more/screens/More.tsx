@@ -21,7 +21,9 @@ import {
   Button,
   LanguageToggle,
   Logo,
+  pushShortState,
   ThemeToggle,
+  usePushStatus,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
 import { HeaderBell } from '../../notifications';
@@ -37,6 +39,7 @@ export function More() {
   const { dir, locale, setLocale, t } = useLocale();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
+  const pushStatus = usePushStatus();
 
   const [languageSheetOpen, setLanguageSheetOpen] = useState<boolean>(false);
   const [themeSheetOpen, setThemeSheetOpen] = useState<boolean>(false);
@@ -163,6 +166,7 @@ export function More() {
                 <span className="more-row__label">{t.notifications.settings.title}</span>
               </span>
               <span className="more-row__trail">
+                <span className={pushStatus.muted ? 'more-row__state--off' : undefined}>{pushShortState(t, pushStatus)}</span>
                 <ChevronIcon size={16} strokeWidth={1.75} aria-hidden="true" />
               </span>
             </button>

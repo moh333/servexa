@@ -6,6 +6,7 @@ import {
   type PushClientConfig,
 } from './api';
 import { detectPushSupport, platformOf, type PushSupport } from './pushSupport';
+import { SERVEXA_MESSAGES } from './workerMessages';
 
 /**
  * The service worker that receives pushes for this app. The engineers' app
@@ -62,6 +63,19 @@ function environment() {
 
 export function pushSupport(): PushSupport {
   return detectPushSupport(environment());
+}
+
+/** Which phone or computer this is, and whether the app runs from its home screen. */
+export function pushDevice(): { platform: 'android' | 'ios' | 'desktop'; standalone: boolean } {
+  const env = environment();
+  return { platform: platformOf(env), standalone: env.standalone };
+}
+
+/** Tells the push status (bell, banner, settings) to read itself again. */
+function announcePushChange(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(SERVEXA_MESSAGES.pushStatusChanged));
+  }
 }
 
 export function pushPermission(): PushPermission {
@@ -146,6 +160,14 @@ async function fetchToken(config: PushClientConfig): Promise<string> {
  * otherwise), then registers this browser with the server.
  */
 export async function enablePush(): Promise<PushPermission> {
+  try {
+    return await requestAndRegister();
+  } finally {
+    announcePushChange();
+  }
+}
+
+async function requestAndRegister(): Promise<PushPermission> {
   markPushPromptOffered();
   const config = await pushConfig();
   if (!config.enabled || pushSupport() !== 'supported') {
@@ -165,6 +187,7 @@ export async function enablePush(): Promise<PushPermission> {
 export async function disablePush(): Promise<void> {
   const token = storedPushToken();
   storePushToken(null);
+  announcePushChange();
   if (token) {
     await unregisterPushToken(token).catch(() => undefined);
   }

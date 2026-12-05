@@ -170,6 +170,11 @@ button.more-row:hover:not(:disabled) {
   flex-shrink: 0;
 }
 
+.more-row__state--off {
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold, 600);
+}
+
 .more-row__value--ltr {
   direction: ltr;
   unicode-bidi: isolate;

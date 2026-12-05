@@ -14,6 +14,8 @@ export const SERVEXA_MESSAGES = {
   pushAck: 'servexa:push-ack',
   /** Within a page: something changed the notifications; bells and lists refresh. */
   notificationsChanged: 'servexa:notifications-changed',
+  /** Within a page: push was enabled, disabled or forgotten here; the push status is re-read. */
+  pushStatusChanged: 'servexa:push-status-changed',
 } as const;
 
 /**

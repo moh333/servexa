@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, CalendarCheck, MapPin, Navigation, Phone, RefreshCw, WifiOff } from 'lucide-react';
 import {
   Button,
+  PushOffBanner,
   Spinner,
   formatDate,
   formatNumber,
@@ -61,6 +62,8 @@ export function Today() {
       </header>
 
       <main className="field-body">
+        <PushOffBanner />
+
         {data && day.total > 0 ? (
           <p className="field-day-summary">
             {selectPlural(tt.visits, day.total, locale)}
