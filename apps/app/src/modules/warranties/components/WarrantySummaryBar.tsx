@@ -6,7 +6,8 @@ import '../warranties.css';
 const EXPIRING_WINDOW_DAYS = 30;
 
 export interface WarrantySummaryBarProps {
-  selected: WarrantySegment;
+  /** None while the list is narrowed to one contract instead of a segment. */
+  selected: WarrantySegment | null;
   summary: WarrantySummaryCounts | null;
   loading?: boolean;
   onSelect: (segment: WarrantySegment) => void;

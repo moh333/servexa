@@ -51,6 +51,7 @@ interface SettingsForm {
   week_starts_on: number;
   visit_reminder_days: string;
   contract_alert_days: string;
+  engineer_alert_days: string;
 }
 
 const LOCALES: readonly TenantLocale[] = ['ar', 'en'];
@@ -66,6 +67,7 @@ function toForm(settings: TenantSettings): SettingsForm {
     week_starts_on: settings.week_starts_on,
     visit_reminder_days: String(settings.visit_reminder_days),
     contract_alert_days: String(settings.contract_alert_days),
+    engineer_alert_days: String(settings.engineer_alert_days),
   };
 }
 
@@ -90,6 +92,7 @@ function toPayload(form: SettingsForm): TenantSettingsPayload {
     week_starts_on: form.week_starts_on,
     visit_reminder_days: optionalInteger(form.visit_reminder_days),
     contract_alert_days: optionalInteger(form.contract_alert_days),
+    engineer_alert_days: optionalInteger(form.engineer_alert_days),
   };
 }
 
@@ -305,6 +308,7 @@ export function SettingsScreen() {
   const reminderPreview =
     form.visit_reminder_days.trim() === '0' ? ts.alerts.sameDay : days(form.visit_reminder_days);
   const alertPreview = days(form.contract_alert_days);
+  const engineerAlertPreview = days(form.engineer_alert_days);
   const errorFor = (key: keyof SettingsForm) => fieldError(saveError, key);
   const fieldErrorCount = saveError ? Object.keys(saveError.errors ?? {}).length : 0;
 
@@ -444,6 +448,25 @@ export function SettingsScreen() {
             {alertPreview ? (
               <span className="portal-settings-days__preview" aria-live="polite">
                 {alertPreview}
+              </span>
+            ) : null}
+          </div>
+          <div className="portal-settings-days">
+            <Input
+              label={ts.alerts.engineerAlertDays}
+              helperText={ts.alerts.engineerAlertDaysHint}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={180}
+              step={1}
+              value={form.engineer_alert_days}
+              onChange={(event) => update('engineer_alert_days', event.target.value)}
+              error={errorFor('engineer_alert_days')}
+            />
+            {engineerAlertPreview ? (
+              <span className="portal-settings-days__preview" aria-live="polite">
+                {engineerAlertPreview}
               </span>
             ) : null}
           </div>

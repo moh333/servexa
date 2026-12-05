@@ -28,6 +28,7 @@ export { WarrantiesList } from './screens/WarrantiesList';
 export type {
   PaginatedWarrantyDevicesResponse,
   WarrantyActiveContract,
+  WarrantyContractFilter,
   WarrantyCustomerSummary,
   WarrantyDevice,
   WarrantyPaginationMeta,

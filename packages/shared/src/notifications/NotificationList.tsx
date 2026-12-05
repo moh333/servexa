@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarClock, ClipboardCheck, FileSpreadsheet, FileWarning, Trash2 } from 'lucide-react';
+import { AlertTriangle, Bell, CalendarClock, ClipboardCheck, FileSpreadsheet, FileWarning, ShieldAlert, Trash2 } from 'lucide-react';
 import { useLocale } from '../context/LocaleContext';
 import { formatDateTime } from '../lib/format';
 import { Button } from '../components/ui/Button';
@@ -12,6 +12,7 @@ const ICONS: Record<NotificationType, typeof Bell> = {
   visit_reminder: CalendarClock,
   visit_overdue: AlertTriangle,
   contract_expiring: FileWarning,
+  contract_expiring_engineer: ShieldAlert,
   import_completed: FileSpreadsheet,
 };
 

@@ -3,6 +3,15 @@ import type { ApiMeta } from '@servexa/shared';
 
 export type WarrantySegment = 'expired' | 'expiring' | 'active';
 
+/**
+ * One contract's devices, optionally only some of them: where a warranty
+ * notification sends the engineer who last visited them.
+ */
+export interface WarrantyContractFilter {
+  contractId: number;
+  deviceIds: number[];
+}
+
 export type WarrantyUrgencyTone = 'danger' | 'warning' | 'neutral';
 
 export interface WarrantyCustomerSummary {

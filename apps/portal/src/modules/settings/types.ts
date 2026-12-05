@@ -14,6 +14,7 @@ export interface TenantSettings {
   week_starts_on: number;
   visit_reminder_days: number;
   contract_alert_days: number;
+  engineer_alert_days: number;
   can_update: boolean;
 }
 
@@ -32,6 +33,7 @@ export interface TenantSettingsPayload {
   week_starts_on: number;
   visit_reminder_days: number | null;
   contract_alert_days: number | null;
+  engineer_alert_days: number | null;
 }
 
 export interface TimezoneOption {

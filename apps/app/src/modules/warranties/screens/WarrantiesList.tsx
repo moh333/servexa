@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   RefreshCw,
   ShieldAlert,
+  X,
 } from 'lucide-react';
 import {
   Button,
@@ -20,11 +21,27 @@ import { WarrantyRow } from '../components/WarrantyRow';
 import { WarrantySummaryBar } from '../components/WarrantySummaryBar';
 import { useWarranties } from '../hooks/useWarranties';
 import { useWarrantySummary } from '../hooks/useWarrantySummary';
-import type { WarrantyDevice, WarrantySegment } from '../types';
+import type { WarrantyContractFilter, WarrantyDevice, WarrantySegment } from '../types';
 import '../warranties.css';
 
 const SKELETON_KEYS = ['wsk-1', 'wsk-2', 'wsk-3', 'wsk-4'] as const;
 const EXPIRING_WINDOW_DAYS = 30;
+
+/**
+ * ?contract=12&devices=3,8: the devices a warranty notification was about.
+ * Anything malformed is ignored and the usual list shows.
+ */
+function parseContractFilter(contract: string | null, devices: string | null): WarrantyContractFilter | null {
+  const contractId = Number(contract);
+  if (!Number.isInteger(contractId) || contractId < 1) {
+    return null;
+  }
+  const deviceIds = (devices ?? '')
+    .split(',')
+    .map(Number)
+    .filter((id) => Number.isInteger(id) && id > 0);
+  return { contractId, deviceIds };
+}
 
 export function WarrantiesList() {
   const { locale, t } = useLocale();
@@ -32,9 +49,30 @@ export function WarrantiesList() {
 
   // The expiring segment is selected on entry
   const [segment, setSegment] = useState<WarrantySegment>('expiring');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const contractParam = searchParams.get('contract');
+  const devicesParam = searchParams.get('devices');
+  const filter = useMemo(() => parseContractFilter(contractParam, devicesParam), [contractParam, devicesParam]);
 
   const summaryQuery = useWarrantySummary();
-  const listQuery = useWarranties(segment);
+  const listQuery = useWarranties(segment, filter);
+
+  const clearFilter = () => {
+    setSearchParams({}, { replace: true });
+  };
+
+  const handleSelectSegment = (next: WarrantySegment) => {
+    setSegment(next);
+    if (filter) {
+      clearFilter();
+    }
+  };
+
+  const filterReference =
+    filter === null
+      ? null
+      : (listQuery.devices.find((device) => device.active_contract?.id === filter.contractId)?.active_contract
+          ?.reference ?? null);
 
   const handleSelectDevice = (device: WarrantyDevice) => {
     navigate(`/devices/${device.id}`);
@@ -64,15 +102,17 @@ export function WarrantiesList() {
 
   const formattedWindowDays = formatNumber(EXPIRING_WINDOW_DAYS, locale);
 
-  const emptyTitle =
-    segment === 'expiring'
+  const emptyTitle = filter
+    ? t.warranties.contractFilter.emptyTitle
+    : segment === 'expiring'
       ? t.warranties.empty.expiringTitle
       : segment === 'expired'
         ? t.warranties.empty.expiredTitle
         : t.warranties.empty.activeTitle;
 
-  const emptyDescription =
-    segment === 'expiring'
+  const emptyDescription = filter
+    ? t.warranties.contractFilter.emptyDescription
+    : segment === 'expiring'
       ? interpolate(t.warranties.empty.expiringDescription, {
           n: formattedWindowDays,
         })
@@ -102,14 +142,30 @@ export function WarrantiesList() {
         </div>
 
         <WarrantySummaryBar
-          selected={segment}
+          selected={filter ? null : segment}
           summary={summaryQuery.summary}
           loading={summaryQuery.loading}
-          onSelect={setSegment}
+          onSelect={handleSelectSegment}
         />
       </header>
 
       <main className="warranties-body">
+        {filter ? (
+          <div className="warranties-filter" role="status">
+            <div className="warranties-filter__text">
+              <p className="warranties-filter__title">{t.warranties.contractFilter.title}</p>
+              {filterReference ? (
+                <p className="warranties-filter__description">
+                  {interpolate(t.warranties.contractFilter.contract, { reference: filterReference })}
+                </p>
+              ) : null}
+            </div>
+            <Button variant="ghost" onClick={clearFilter} icon={<X size={16} strokeWidth={1.75} />}>
+              {t.warranties.contractFilter.clear}
+            </Button>
+          </div>
+        ) : null}
+
         {listQuery.loading ? (
           <div
             className="warranty-group__list"
@@ -155,7 +211,7 @@ export function WarrantiesList() {
           </Card>
         ) : (
           <>
-            {segment === 'active' ? (
+            {segment === 'active' || filter ? (
               <div className="warranty-group__list">
                 {listQuery.devices.map((device) => (
                   <WarrantyRow

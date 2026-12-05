@@ -2,6 +2,7 @@ import { client } from '../lib/client';
 
 export type NotificationType =
   | 'contract_expiring'
+  | 'contract_expiring_engineer'
   | 'visit_assigned'
   | 'visit_reminder'
   | 'visit_overdue'
@@ -16,6 +17,8 @@ export interface AppNotification {
     visit_id?: number;
     visit_ids?: number[];
     device_id?: number;
+    /** contract_expiring_engineer: the devices this engineer last visited. */
+    device_ids?: number[];
     contract_id?: number;
     customer_id?: number;
     import_id?: number;

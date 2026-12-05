@@ -144,6 +144,39 @@
   padding-inline: var(--space-5);
 }
 
+/* Narrowed to one contract's devices, from a warranty notification */
+.warranties-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.warranties-filter__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.warranties-filter__title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.warranties-filter__description {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
 /* WarrantyGroup with sticky header */
 .warranty-group {
   display: flex;

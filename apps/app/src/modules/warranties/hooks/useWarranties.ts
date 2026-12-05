@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from '@servexa/shared';
 import { apiError } from '@servexa/shared';
 import { listWarrantyDevices } from '../api/warranties.api';
-import type { WarrantyDevice, WarrantySegment } from '../types';
+import type { WarrantyContractFilter, WarrantyDevice, WarrantySegment } from '../types';
 
 export interface UseWarrantiesResult {
   devices: WarrantyDevice[];
@@ -14,7 +14,10 @@ export interface UseWarrantiesResult {
   refresh: () => void;
 }
 
-export function useWarranties(segment: WarrantySegment): UseWarrantiesResult {
+export function useWarranties(
+  segment: WarrantySegment,
+  filter: WarrantyContractFilter | null = null,
+): UseWarrantiesResult {
   const { locale, t } = useLocale();
   const [devices, setDevices] = useState<WarrantyDevice[]>([]);
   const [page, setPage] = useState<number>(1);
@@ -27,7 +30,7 @@ export function useWarranties(segment: WarrantySegment): UseWarrantiesResult {
   useEffect(() => {
     let active = true;
 
-    listWarrantyDevices({ warranty: segment, page: 1 })
+    listWarrantyDevices({ warranty: segment, page: 1, filter })
       .then((res) => {
         if (active) {
           setDevices(res.data);
@@ -50,7 +53,7 @@ export function useWarranties(segment: WarrantySegment): UseWarrantiesResult {
     return () => {
       active = false;
     };
-  }, [segment, locale, refreshTick, t.errors.warrantiesLoadFailed]);
+  }, [segment, filter, locale, refreshTick, t.errors.warrantiesLoadFailed]);
 
   const loadMore = useCallback(() => {
     if (loading || loadingMore || page >= lastPage) {
@@ -60,7 +63,7 @@ export function useWarranties(segment: WarrantySegment): UseWarrantiesResult {
     const nextPage = page + 1;
     setLoadingMore(true);
 
-    listWarrantyDevices({ warranty: segment, page: nextPage })
+    listWarrantyDevices({ warranty: segment, page: nextPage, filter })
       .then((res) => {
         setDevices((prev) => {
           const existingIds = new Set(prev.map((d) => d.id));
@@ -82,6 +85,7 @@ export function useWarranties(segment: WarrantySegment): UseWarrantiesResult {
     page,
     lastPage,
     segment,
+    filter,
     t.errors.warrantiesLoadFailed,
   ]);
 
