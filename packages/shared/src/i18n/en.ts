@@ -1735,6 +1735,10 @@ export const en: Dictionary = {
     retry: 'Retry',
     loadMore: 'Load more',
     markAllRead: 'Mark all as read',
+    toast: {
+      region: 'New notifications',
+      dismiss: 'Dismiss',
+    },
     delete: 'Delete notification',
     viewAll: 'Open notifications',
     settings: {

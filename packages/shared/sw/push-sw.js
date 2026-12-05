@@ -2,7 +2,14 @@
  * Shows Servexa's pushes and opens the right screen when one is tapped.
  * Loaded into the engineers' app service worker (importScripts) and
  * registered on its own by the portal. Messages arrive from FCM as data
- * only: { title, body, url, type, notification_id }.
+ * only: { title, body, url, type, notification_id, count }.
+ *
+ * This is the one place a push is judged. If a page of the app is visible
+ * the message goes to the open pages and no system notification is shown:
+ * the page bumps its bell, refreshes what it shows, and one page (the
+ * focused one, else the first visible) is told to show a toast. Otherwise
+ * it becomes a system notification. Either way the record and the target
+ * (url + ?notification=id) are the same.
  */
 /* eslint-disable no-restricted-globals */
 
@@ -31,12 +38,16 @@ self.addEventListener('push', (event) => {
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      // Open pages refresh their bell
-      clients.forEach((client) => client.postMessage({ type: 'servexa-push', payload }));
+      // Visibility decides, not whether the app is running: a minimised app or a background tab gets the system banner
+      const visible = clients.filter((client) => client.visibilityState === 'visible');
+      const toaster = visible.find((client) => client.focused) || visible[0];
 
-      // Someone looking at the app right now sees the bell change; no system banner needed
-      const watching = clients.some((client) => client.visibilityState === 'visible' && client.focused);
-      if (watching) {
+      // Every open page bumps its bell; only one toasts, so two tabs do not both pop up
+      clients.forEach((client) =>
+        client.postMessage({ type: 'servexa-push', payload, toast: Boolean(toaster) && client.id === toaster.id }),
+      );
+
+      if (toaster) {
         return undefined;
       }
 

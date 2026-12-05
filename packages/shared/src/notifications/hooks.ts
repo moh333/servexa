@@ -8,6 +8,7 @@ import {
   markNotificationRead,
   type AppNotification,
 } from './api';
+import { onForegroundPush, type ForegroundPush } from './foregroundPush';
 
 const CHANGED_EVENT = 'servexa:notifications-changed';
 const POLL_MS = 60_000;
@@ -18,22 +19,40 @@ export function notifyNotificationsChanged(): void {
 }
 
 /**
+ * Calls the listener for every push that reaches this page while it is
+ * open: screens use it to refresh what they show. The latest listener is
+ * always the one called, without resubscribing.
+ */
+export function useForegroundPush(listener: (push: ForegroundPush) => void, enabled = true): void {
+  const latest = useRef(listener);
+  useEffect(() => {
+    latest.current = listener;
+  });
+  useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
+    return onForegroundPush((push) => latest.current(push));
+  }, [enabled]);
+}
+
+/**
  * Refreshes on the events that mean something may have changed: our own
  * changes, a push arriving (the service worker posts it), the tab coming
  * back, the network returning, and a slow poll while visible.
  */
-function useRefreshSignals(refresh: () => void, enabled: boolean): void {
+function useRefreshSignals(refresh: () => void, enabled: boolean, onPush?: (push: ForegroundPush) => void): void {
+  useForegroundPush((push) => {
+    onPush?.(push);
+    refresh();
+  }, enabled);
+
   useEffect(() => {
     if (!enabled) {
       return;
     }
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        refresh();
-      }
-    };
-    const onWorkerMessage = (event: MessageEvent) => {
-      if ((event.data as { type?: string } | null)?.type === 'servexa-push') {
         refresh();
       }
     };
@@ -46,14 +65,12 @@ function useRefreshSignals(refresh: () => void, enabled: boolean): void {
     window.addEventListener(CHANGED_EVENT, refresh);
     window.addEventListener('online', refresh);
     document.addEventListener('visibilitychange', onVisible);
-    navigator.serviceWorker?.addEventListener('message', onWorkerMessage);
 
     return () => {
       window.clearInterval(timer);
       window.removeEventListener(CHANGED_EVENT, refresh);
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', onVisible);
-      navigator.serviceWorker?.removeEventListener('message', onWorkerMessage);
     };
   }, [refresh, enabled]);
 }
@@ -77,7 +94,9 @@ export function useUnreadCount(): number {
     }
   }, [signedIn, refresh]);
 
-  useRefreshSignals(refresh, signedIn);
+  // The bell moves the moment a push lands; the refresh that follows confirms it
+  const bump = useCallback((push: ForegroundPush) => setCount((previous) => previous + push.count), []);
+  useRefreshSignals(refresh, signedIn, bump);
 
   return signedIn ? count : 0;
 }

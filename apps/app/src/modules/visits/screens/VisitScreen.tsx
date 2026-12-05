@@ -19,6 +19,7 @@ import {
   formatTime,
   interpolate,
   useAuthContext,
+  useForegroundPush,
   useLocale,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
@@ -47,6 +48,12 @@ export function VisitScreen() {
   const tv = t.field.visit;
   const { user } = useAuthContext();
   const { data: visit, loading, error, savedAt, refresh } = useVisitRecord(visitId);
+  // A push about this very visit (no toast: the user is looking at it) shows its latest state
+  useForegroundPush((push) => {
+    if (push.url === `visits/${visitId}`) {
+      refresh();
+    }
+  });
   const { queued, snapshot } = useQueuedByVisit();
   const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
 

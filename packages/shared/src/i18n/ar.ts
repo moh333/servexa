@@ -1733,6 +1733,10 @@ export const ar = {
     retry: 'إعادة المحاولة',
     loadMore: 'تحميل المزيد',
     markAllRead: 'تعليم الكل كمقروء',
+    toast: {
+      region: 'إشعارات جديدة',
+      dismiss: 'إغلاق',
+    },
     delete: 'حذف الإشعار',
     viewAll: 'فتح الإشعارات',
     settings: {

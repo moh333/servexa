@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
-import { AuthProvider, markNotificationRead, notifyNotificationsChanged, syncPush, useAuthContext } from '@servexa/shared';
+import {
+  AuthProvider,
+  ForegroundNotifications,
+  markNotificationRead,
+  notifyNotificationsChanged,
+  syncPush,
+  useAuthContext,
+} from '@servexa/shared';
 import { outboxOwnerFor, setOutboxOwner, startOutboxSync } from '../offline/outbox';
 import { SyncNotices } from '../modules/visits';
 import { LocaleProvider, useLocale } from '@servexa/shared';
@@ -63,7 +70,8 @@ function OutboxSync() {
 
 /**
  * Keeps this browser's push registration current for the signed-in user,
- * and marks a notification read when the app was opened by tapping it.
+ * marks a notification read when the app was opened by tapping it, and
+ * shows pushes that arrive while it is open.
  */
 function PushSync() {
   const { user } = useAuthContext();
@@ -89,7 +97,14 @@ function PushSync() {
     markNotificationRead(notificationId).then(notifyNotificationsChanged).catch(() => undefined);
   }, [location.pathname, location.search, navigate, userId]);
 
-  return null;
+  // A push while the app is open becomes a toast; tapping it lands here with ?notification=, like a system notification
+  return (
+    <ForegroundNotifications
+      currentPath={`${location.pathname}${location.search}`}
+      onNavigate={navigate}
+      enabled={userId !== null}
+    />
+  );
 }
 
 function AppShell() {

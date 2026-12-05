@@ -14,7 +14,7 @@ import {
   ThemeToggle,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
-import { useLocale } from '@servexa/shared';
+import { useForegroundPush, useLocale } from '@servexa/shared';
 import { formatNumber, interpolate } from '@servexa/shared';
 import { WarrantyGroup } from '../components/WarrantyGroup';
 import { WarrantyRow } from '../components/WarrantyRow';
@@ -56,6 +56,12 @@ export function WarrantiesList() {
 
   const summaryQuery = useWarrantySummary();
   const listQuery = useWarranties(segment, filter);
+  useForegroundPush((push) => {
+    if (push.type === 'contract_expiring_engineer') {
+      summaryQuery.refresh();
+      listQuery.refresh();
+    }
+  });
 
   const clearFilter = () => {
     setSearchParams({}, { replace: true });

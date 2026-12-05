@@ -1,10 +1,17 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { markNotificationRead, notifyNotificationsChanged, syncPush, useAuthContext } from '@servexa/shared';
+import {
+  ForegroundNotifications,
+  markNotificationRead,
+  notifyNotificationsChanged,
+  syncPush,
+  useAuthContext,
+} from '@servexa/shared';
 
 /**
  * Keeps this browser's push registration current, and marks a notification
- * read when the portal was opened by tapping it.
+ * read when the portal was opened by tapping it, and shows pushes that
+ * arrive while it is open.
  */
 export function PushSync() {
   const { user } = useAuthContext();
@@ -30,5 +37,12 @@ export function PushSync() {
     markNotificationRead(notificationId).then(notifyNotificationsChanged).catch(() => undefined);
   }, [location.pathname, location.search, navigate, userId]);
 
-  return null;
+  // A push while the app is open becomes a toast; tapping it lands here with ?notification=, like a system notification
+  return (
+    <ForegroundNotifications
+      currentPath={`${location.pathname}${location.search}`}
+      onNavigate={navigate}
+      enabled={userId !== null}
+    />
+  );
 }

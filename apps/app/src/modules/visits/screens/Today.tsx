@@ -9,6 +9,7 @@ import {
   formatTime,
   interpolate,
   selectPlural,
+  useForegroundPush,
   useLocale,
 } from '@servexa/shared';
 import { AppNav } from '../../../app/AppNav';
@@ -27,6 +28,12 @@ export function Today() {
   const { locale, t } = useLocale();
   const tt = t.field.today;
   const { data, loading, error, savedAt, refresh } = useTodayVisits();
+  // A visit assigned while the list is open appears without a pull-to-refresh
+  useForegroundPush((push) => {
+    if (push.type.startsWith('visit') || push.type === 'summary') {
+      refresh();
+    }
+  });
   const { queued } = useQueuedByVisit();
   const day = useMemo(() => arrangeDay(data ?? [], queued), [data, queued]);
   const [today] = useState<string>(() => new Date().toISOString());

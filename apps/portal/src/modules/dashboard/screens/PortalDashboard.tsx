@@ -7,6 +7,7 @@ import {
   formatDate,
   formatTime,
   interpolate,
+  useForegroundPush,
   useLocale,
 } from '@servexa/shared';
 import { ActivityBand } from '../components/ActivityBand';
@@ -34,6 +35,12 @@ export function PortalDashboard() {
     loadedAt,
     refresh,
   } = usePortalDashboard();
+  // Overdue visits and expiring contracts land in the attention list as they are announced
+  useForegroundPush((push) => {
+    if (push.type === 'visit_overdue' || push.type === 'contract_expiring' || push.type === 'summary') {
+      refresh();
+    }
+  });
 
   const header = (
     <PageHeader

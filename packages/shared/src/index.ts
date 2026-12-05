@@ -144,10 +144,21 @@ export {
 } from './notifications/pushSupport';
 export {
   notifyNotificationsChanged,
+  useForegroundPush,
   useNotificationFeed,
   useUnreadCount,
   type NotificationFeed,
 } from './notifications/hooks';
+export {
+  isOnTarget,
+  notificationHref,
+  parseForegroundPush,
+  type ForegroundPush,
+} from './notifications/foregroundPush';
+export {
+  ForegroundNotifications,
+  type ForegroundNotificationsProps,
+} from './notifications/ForegroundNotifications';
 export {
   NotificationBell,
   NotificationList,
